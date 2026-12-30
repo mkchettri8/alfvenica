@@ -63,6 +63,20 @@ assert.doesNotMatch(appSource, /ion_mass_number/, 'Plot files call the mass rati
   assert.deepEqual(carried({ 'ion-number-density': 7, 'electron-number-density': 6 }, ['electron-number-density']), [{ 'electron-number-density': 6 }, '']);
   assert.deepEqual(carried({ 'ion-number-density': 7 }, ['ion-number-density']), [{ 'ion-number-density': 7 }, '']);
 }
+// The known events stand in groups that open one at a time, and the group of the event on the page is open.
+{
+  const page = fs.readFileSync(path.join(root, 'spacecraft-page.js'), 'utf8');
+  assert.match(page, /<details name="known-events"><summary><h2>/);
+  assert.match(page, /button\.closest\('details'\)\.open = true/);
+  // The date on every button lies inside the interval that the button loads.
+  const events = [...page.matchAll(/\{ id: '(\w+)', source: [^\n]*?from: '([\d-]+)[^\n]*?to: '([\d-]+)[^\n]*?menu: '[^']+', date: '([^']+)'/g)];
+  assert.equal(events.length, 16);
+  for (const [, id, from, to, date] of events) {
+    const [day, month, year] = date.split(' ');
+    const written = `${year}-${String('JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3 + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
+    assert.ok(written >= from && written <= to, `${id}: ${written} is outside ${from} to ${to}`);
+  }
+}
 // Cross helicity lies between −1 and 1, so its panel never has a logarithmic axis.
 assert.match(fs.readFileSync(path.join(root, 'spacecraft-page.js'), 'utf8'), /const log = id !== 'waves' && minimum > 0/);
 assert.doesNotMatch(formulaSource, /Ion mass number/i, 'Formula input metadata still exposes the incorrect mu term');

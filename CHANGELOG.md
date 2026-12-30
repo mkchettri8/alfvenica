@@ -2,6 +2,13 @@
 
 All notable changes to Alfvenica are recorded here.
 
+## Unreleased
+
+### Changed
+
+- The known events stand in four groups, and one group is open at a time. Every event
+  is a button with its name and its date, and the chosen event is dark.
+
 ## 2.3.1 — 2026-12-30
 
 No constant and no calculation of the 70 calculators changed. Two formulas are now written
@@ -56,9 +63,12 @@ with the absolute value that was always calculated.
 - Two details for screen readers: the order of the headings in the list of known
   events, and the name of the button at the top left.
 
-The release source tag is `v2.3.1`.
+The release source tag is `v2.3.1`. Zenodo DOI: https://doi.org/10.5281/zenodo.25799004
 
 ## 2.3.0 — 2026-12-30
+
+Withdrawn on the same day and replaced by 2.3.1, which contains everything listed here.
+The measured density did not reach the calculators that ask only for the electron density.
 
 No formula, constant or calculated number of the 70 calculators changed.
 
@@ -121,9 +131,13 @@ No formula, constant or calculated number of the 70 calculators changed.
 - The caption of the anisotropy figure names the angular gyrofrequency and the
   range for which Hellinger et al. (2006) give the contours.
 
-The release source tag is `v2.3.0`.
+The source tag `v2.3.0` remains. The GitHub release and the Zenodo record
+(10.5281/zenodo.25797820) were removed; please cite 2.3.1.
 
 ## 2.2.0 — 2026-12-30
+
+Withdrawn on the same day and replaced by 2.3.1, which contains everything listed here.
+The measured density did not reach the calculators that ask only for the electron density.
 
 No formula, constant or calculated number of the 70 calculators changed.
 
@@ -151,7 +165,8 @@ No formula, constant or calculated number of the 70 calculators changed.
 
 - `release-metadata.js` named the all-versions DOI of the separate v1.1.0 record.
 
-The release source tag is `v2.2.0`. Zenodo DOI: https://doi.org/10.5281/zenodo.25780103
+The source tag `v2.2.0` remains. The GitHub release and the Zenodo record
+(10.5281/zenodo.25780103) were removed; please cite 2.3.1.
 
 ## 2.1.0 — 2026-12-30
 
