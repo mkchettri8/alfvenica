@@ -2,6 +2,36 @@
 
 All notable changes to Alfvenica are recorded here.
 
+## 2.2.0 — 2026-12-30
+
+No formula, constant or calculated number of the 70 calculators changed.
+
+### Added
+
+- Spacecraft page: public data of Wind, ACE, OMNI, Parker Solar Probe, Solar
+  Orbiter and MMS 1 come directly from NASA CDAWeb, without a file upload. The
+  page shows the time series, the plasma parameters with their 10th and 90th
+  percentiles, and how many measurements were left out and why.
+- Two time windows can be compared, for example before and after a shock.
+- Proton temperature anisotropy against parallel beta for Wind and MMS, with the
+  contours of Hellinger et al. (2006).
+- Medians can be used in all calculators. Results can be kept as a link, a CSV
+  file, a figure (SVG) and a methods text with the dataset DOIs.
+- Tests with recorded CDAWeb files, compared with the CfA Interplanetary Shock
+  Database, a published MMS interval and the values in OMNI.
+
+### Changed
+
+- The former Wind data page, for files prepared by the user, is linked at the end
+  of the Spacecraft page.
+- The citation uses the DOI for all versions, 10.5281/zenodo.23061642.
+
+### Fixed
+
+- `release-metadata.js` named the all-versions DOI of the separate v1.1.0 record.
+
+The release source tag is `v2.2.0`.
+
 ## 2.1.0 — 2026-12-30
 
 No formula, constant or calculated number changed.
@@ -37,7 +67,7 @@ No formula, constant or calculated number changed.
 - The Parker Solar Probe example no longer gives a distance of 0.3 AU, because
   its field of 500 nT belongs much closer to the Sun.
 
-The release source tag is `v2.1.0`. A version-specific DOI is pending.
+The release source tag is `v2.1.0`. Zenodo DOI: https://doi.org/10.5281/zenodo.25779045
 
 ## 2.0.0 — 2026-09-30
 
@@ -52,7 +82,7 @@ The release source tag is `v2.1.0`. A version-specific DOI is pending.
 - Improved the research-facing calculator and Wind workbench presentation and
   expanded reproduction instructions, source conventions, and known limits.
 
-The designated release source tag is `v2.0.0`. A version-specific DOI is pending. The
+The release source tag is `v2.0.0`. Zenodo DOI: https://doi.org/10.5281/zenodo.23061643. The
 v1.1.0 DOI below identifies only the previous release.
 
 ## 1.1.0 — 2026-08-22

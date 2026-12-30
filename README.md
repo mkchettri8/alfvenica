@@ -5,11 +5,13 @@
 Every calculator has a **Symbols and units** table, and the application has a searchable **Symbols** page. Names, symbols and units come from `symbol-registry.js`; the short meanings shown on the page are in `page-text.js`, and a test checks that every symbol and calculator has one. Equations are drawn by `math-display.js`, and a test reads each drawn equation back and compares its value with the calculator.
 
 - **Live site:** [alfvenica.org](https://alfvenica.org/)
-- **Current version:** 2.1.0 (released 2026-12-30; version-specific DOI pending)
+- **Current version:** 2.2.0 (released 2026-12-30; DOI for all versions [10.5281/zenodo.23061642](https://doi.org/10.5281/zenodo.23061642))
 - **Creator and maintainer:** [Mani K Chettri](https://mkchettri.in/) ([ORCID](https://orcid.org/0009-0000-1368-9263))
 
 Alfvenica runs entirely in the browser. It needs no server-side code, account,
-database, or analytics service, and user inputs are not transmitted. The project
+database, or analytics service, and values typed into the calculators are not
+transmitted. The Spacecraft page asks NASA CDAWeb for the public data that the user
+chooses; it sends only the dataset, variable names and time interval. The project
 is independently developed; no institutional endorsement is claimed.
 
 ## Scientific scope
@@ -22,6 +24,7 @@ is independently developed; no institutional endorsement is claimed.
 - Kinetic Alfvén-wave diagnostics
 - Instability thresholds and anisotropy criteria
 - Scale-hierarchy and parameter-dependence plots
+- Plasma parameters from public Wind, ACE, OMNI, Parker Solar Probe, Solar Orbiter and MMS data
 
 Reduced models and empirical contours are labelled explicitly. Alfvenica is a transparent calculation and interpretation aid, not a replacement for kinetic dispersion solvers, instrument pipelines, or event-specific uncertainty analysis.
 
@@ -30,6 +33,8 @@ Reduced models and empirical contours are labelled explicitly. Alfvenica is a tr
 - `index.html` — semantic page structure and public metadata
 - `styles.css` — light and dark appearance
 - `plasma-physics.js` — canonical SI physics functions
+- `spacecraft-data.js` — datasets, requests to NASA CDAWeb, quality rules, joining of plasma and field data, and derived parameters
+- `spacecraft-page.js` — the Spacecraft page: figure, windows, table and downloads
 - `unit-registry.js` — canonical display-unit families, conversion factors, selector descriptions, and adaptive output units
 - `symbol-registry.js` — canonical semantic symbol IDs, names, representations, definitions, units, species/index meanings, aliases, and convention-review status
 - `formula-registry.js` — formulas, semantic symbol uses and local roles, inputs, outputs, assumptions, keywords, and references
@@ -156,7 +161,7 @@ identically. No digest is currently claimed; a standard hash can be layered on
 this canonical serialization when the release build has a verified fingerprint
 path. The browser build does not embed a self-referential source commit, so the
 field is explicitly null and marked unavailable rather than inferred from a
-checkout. The v2.1.0 Git tag identifies the release source;
+checkout. The v2.2.0 Git tag identifies the release source;
 the historical v1.1.0 tag remains immutable.
 
 For formulas using μ, the record identifies the canonical semantic ID
@@ -182,12 +187,14 @@ Scientific corrections, independent benchmarks, documentation improvements, and 
 ## Citation
 
 GitHub displays a **Cite this repository** panel from `CITATION.cff`. The current
-metadata identifies Alfvenica v2.1.0, dated 2026-12-30. Its version-specific
-DOI is pending; the v1.1.0 DOI belongs only to that release.
+metadata identifies Alfvenica v2.2.0, dated 2026-12-30. The DOI
+`10.5281/zenodo.23061642` covers all versions since 2.0.0 and leads to the newest
+one; the Zenodo page lists the DOI of each version. The v1.1.0 DOI belongs only
+to that release.
 
 Suggested citation:
 
-> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.1.0) [Computer software]. https://github.com/mkchettri8/alfvenica
+> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.2.0) [Computer software]. https://doi.org/10.5281/zenodo.23061642
 
 Previous v1.1.0 archive: [https://zenodo.org/records/22061119](https://zenodo.org/records/22061119)
 

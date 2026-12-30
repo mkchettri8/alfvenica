@@ -30,7 +30,7 @@ assert.deepEqual(v2.record.replay.producer, {
   component: 'Alfvenica research runner',
   status: 'DEVELOPMENT_UNRELEASED',
   recordSchema: { name: 'org.alfvenica.reproducible-calculation-record', version: '2.0.0' },
-  baseApplicationVersion: '2.1.0',
+  baseApplicationVersion: '2.2.0',
   historicalReleaseMembership: 'NOT_PART_OF_BASE_RELEASE',
 });
 assert.equal(Runner.replay(JSON.parse(JSON.stringify(v2.record))).status, 'MATCH');

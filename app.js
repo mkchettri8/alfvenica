@@ -19,7 +19,7 @@
     get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* local file or privacy mode */ } },
   };
-  const validViews = new Set(['calculator', 'plots', 'wind', 'examples', 'notation', 'about']);
+  const validViews = new Set(['calculator', 'plots', 'data', 'wind', 'examples', 'notation', 'about']);
   const hellingerFormulaIds = new Set([
     'hellinger-proton-cyclotron',
     'hellinger-mirror',
@@ -1153,7 +1153,7 @@
     ['sweepMin','sweepMax'].forEach(id=>$(id).addEventListener('input',event=>{if(event.target.value.trim()!=='')schedulePlotRender();}));
     ['sweepYScale','plotOutput1','plotOutput2','plotOutput3'].forEach(id=>$(id).addEventListener('change',schedulePlotRender));
     let plotViewWidth = window.innerWidth;
-    window.addEventListener('resize',()=>{if(state.view==='plots'&&window.innerWidth!==plotViewWidth)schedulePlotRender();plotViewWidth=window.innerWidth;});
+    window.addEventListener('resize',()=>{if(window.innerWidth!==plotViewWidth){if(state.view==='plots')schedulePlotRender();if(state.view==='data')spacecraft.render();}plotViewWidth=window.innerWidth;});
     $('frequencyCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.csv',state.plotCache.hierarchy.frequency.csv,'text/csv;charset=utf-8'));
     $('frequencySvg').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.svg',state.plotCache.hierarchy.frequency.svg,'image/svg+xml;charset=utf-8'));
     $('lengthCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-lengths.csv',state.plotCache.hierarchy.length.csv,'text/csv;charset=utf-8'));
@@ -1161,6 +1161,23 @@
     $('sweepCsv').addEventListener('click',()=>{if(state.plotCache.sweep)downloadTextFile('alfvenica-parameter-sweep.csv',state.plotCache.sweep.csv,'text/csv;charset=utf-8');});
     $('sweepSvg').addEventListener('click',()=>{if(state.plotCache.sweep)downloadTextFile('alfvenica-parameter-sweep.svg',state.plotCache.sweep.svg,'image/svg+xml;charset=utf-8');});
   }
+
+  // Medians of a spacecraft interval become the plasma state of every calculator.
+  function useInCalculators(values, withoutElectrons) {
+    state.plasma.clear();
+    values.forEach(([semanticId, value]) => rememberPlasmaValue(semanticId, value));
+    setView('calculator');
+    selectFormula(state.formulaId);
+    showToast(withoutElectrons ? 'The medians are now in all calculators. The electron temperature was not measured: please enter your own.' : 'The medians are now in all calculators.');
+  }
+  function hellingerContour(id, beta) {
+    try { return formulaById(`hellinger-${id}`).calculate({ beta, A:1 })[0].value; } catch { return NaN; }
+  }
+  const spacecraft = window.AlfvenicaSpacecraftPage.create({
+    $, escapeXml, toDisplay, unitLabel, formatNumber, plotSymbol, plotColors, plotFont, plotWidth, copyText, downloadTextFile, showToast, useInCalculators,
+    axisTransform, rangeWithPadding, niceLinearTicks, fullLogTicks, tickLabel, meta:Meta, hellinger:hellingerContour,
+    symbolHtml: semanticId => MathDisplay.symbol(semanticSymbol(semanticId)), theme: () => state.theme, updateUrl: () => updateViewUrl('data', 'replace'),
+  });
 
   function viewFromUrl() {
     const view = new URLSearchParams(location.search).get('view');
@@ -1170,6 +1187,8 @@
 
   function updateViewUrl(view, mode = 'push') {
     const url = new URL(location.href);
+    ['sc', 'from', 'to', 'rows', 'w1', 'w2'].forEach(name => url.searchParams.delete(name));
+    if (view === 'data') Object.entries(spacecraft.urlParameters()).forEach(([name, value]) => url.searchParams.set(name, value));
     if (view === 'calculator') {
       url.searchParams.delete('view');
       url.hash = state.formulaId || '';
@@ -1177,7 +1196,7 @@
       url.searchParams.set('view', view);
       url.hash = '';
     }
-    const next = `${url.pathname}${url.search}${url.hash}`;
+    const next = `${url.pathname}${url.search.replaceAll('%3A', ':')}${url.hash}`;
     const current = `${location.pathname}${location.search}${location.hash}`;
     if (next === current) return;
     history[mode === 'replace' ? 'replaceState' : 'pushState'](null, '', next);
@@ -1188,9 +1207,10 @@
     state.view = view;
     if (view !== 'calculator') closeSearchSuggestions();
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.viewSection === view || v.id === `${view}View`));
-    document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === (view === 'wind' ? 'data' : view === 'examples' ? 'plots' : view)));
     if (view === 'plots') renderPlotsPage();
     if (view === 'examples') renderExamples();
+    if (view === 'data') spacecraft.render();
     if (view === 'notation') renderNotation();
     if (updateUrl) updateViewUrl(view);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1243,8 +1263,10 @@
     renderPlotStateInputs();
     bindPlotEvents();
     window.AlfvenicaWindWorkbench.init();
+    spacecraft.bind();
     document.querySelector('[data-symbol-glossary-search]').addEventListener('input', renderSymbolGlossary);
     setView(state.view, { updateUrl: false, scroll: false });
+    if (state.view === 'data') spacecraft.openFromUrl(location.search);
 
     $('formulaSearch').addEventListener('input', event => {
       state.search = event.target.value;
@@ -1258,8 +1280,8 @@
     $('formulaSearch').addEventListener('focus', renderSearchSuggestions);
     $('formulaSearch').addEventListener('keydown', onSearchKeydown);
     $('categorySelect').addEventListener('change', e => { state.category = e.target.value; renderCategories(); renderFormulaList(); });
-    $('unitSystem').addEventListener('change', e => { state.unitSystem = Units.hasSystem(e.target.value) ? e.target.value : 'space'; storage.set('alfvenica-units', state.unitSystem); renderFormula(); renderPlotStateInputs(); if (state.view === 'plots') renderPlots(); if (state.view === 'examples') renderExamples(); if (state.view === 'notation') renderNotation(); });
-    $('themeToggle').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; storage.set('alfvenica-theme', state.theme); applyTheme(); if (state.view === 'plots') renderPlots(); });
+    $('unitSystem').addEventListener('change', e => { state.unitSystem = Units.hasSystem(e.target.value) ? e.target.value : 'space'; storage.set('alfvenica-units', state.unitSystem); renderFormula(); renderPlotStateInputs(); if (state.view === 'plots') renderPlots(); if (state.view === 'examples') renderExamples(); if (state.view === 'data') spacecraft.render(); if (state.view === 'notation') renderNotation(); });
+    $('themeToggle').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; storage.set('alfvenica-theme', state.theme); applyTheme(); if (state.view === 'plots') renderPlots(); if (state.view === 'data') spacecraft.render(); });
     $('resetInputs').addEventListener('click', resetInputs);
     $('presetSelect').addEventListener('change', applyPreset);
     $('browseToggle').addEventListener('click', () => setBrowseOpen(!$('browsePanel').classList.contains('open')));
@@ -1275,6 +1297,7 @@
       const id = location.hash.slice(1);
       if (formulaById(id)) selectFormula(id, false);
       setView(viewFromUrl(), { updateUrl: false, scroll: false });
+      if (state.view === 'data') spacecraft.openFromUrl(location.search);
     });
     document.addEventListener('pointerdown', event => {
       if (!event.target.closest('.global-search')) closeSearchSuggestions();

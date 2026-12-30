@@ -1,16 +1,20 @@
 cff-version: 1.2.0
 title: "Alfvenica: Interactive Space Plasma Toolkit"
-message: "If you use Alfvenica in research, please cite this version; its version-specific DOI is pending."
+message: "If you use Alfvenica in research, please cite the version that you used. The DOI below covers all versions."
 type: software
 authors:
   - family-names: Chettri
     given-names: Mani Kumar
     orcid: "https://orcid.org/0009-0000-1368-9263"
-version: 2.1.0
+version: 2.2.0
 date-released: 2026-12-30
 url: "https://alfvenica.org/"
 repository-code: "https://github.com/mkchettri8/alfvenica"
 license: MIT
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23061642
+    description: "All versions since 2.0.0"
 keywords:
   - plasma physics
   - space plasma

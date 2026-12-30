@@ -30,7 +30,7 @@
     "applicationCategory": "ScientificApplication",
     "applicationSubCategory": "Space and astrophysical plasma physics",
     "operatingSystem": "Any modern web browser",
-    "softwareVersion": "2.1.0",
+    "softwareVersion": "2.2.0",
     "datePublished": "2026-08-05",
     "dateModified": "2026-12-30",
     "isAccessibleForFree": true,
@@ -64,6 +64,8 @@
   <script src="page-text.js" defer></script>
   <script src="research-browser.js" defer></script>
   <script src="wind-workbench.js" defer></script>
+  <script src="spacecraft-data.js" defer></script>
+  <script src="spacecraft-page.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -80,7 +82,7 @@
       <nav class="top-nav" aria-label="Primary">
         <button class="nav-button active" type="button" data-view="calculator">Calculator</button>
         <button class="nav-button" type="button" data-view="plots">Plots</button>
-        <button class="nav-button" type="button" data-view="wind">Wind data</button>
+        <button class="nav-button" type="button" data-view="data">Spacecraft</button>
         <button class="nav-button" type="button" data-view="notation">Symbols</button>
         <button class="nav-button" type="button" data-view="about">About</button>
       </nav>
@@ -264,10 +266,75 @@
       </div>
     </section>
 
+    <section class="view" data-view-section="data" aria-labelledby="craftHeading">
+      <div class="page-column">
+        <header class="page-header">
+          <h1 id="craftHeading">Spacecraft data</h1>
+          <p>Choose a spacecraft and a time interval. The public data come straight from NASA CDAWeb, and your browser calculates the plasma parameters.</p>
+        </header>
+        <section class="card" aria-label="Choose data">
+          <form id="craftForm" class="craft-form" novalidate>
+            <label class="craft-wide">Example intervals <select id="craftExample" class="select"></select></label>
+            <label>Spacecraft <select id="craftSource" class="select"></select></label>
+            <label>Start (UTC) <input id="craftFrom" class="search-input" type="text" autocomplete="off" placeholder="2022-01-10 00:00"></label>
+            <label>End (UTC) <input id="craftTo" class="search-input" type="text" autocomplete="off" placeholder="2022-01-11 00:00"></label>
+            <label id="craftQualityWrap">Measurements to use <select id="craftQuality" class="select"></select></label>
+            <p id="craftSourceLine" class="craft-wide"></p>
+            <div class="craft-wide craft-buttons"><button id="craftLoad" class="button button-main" type="submit">Get data</button><button id="craftCancel" class="button" type="button" hidden>Stop</button></div>
+          </form>
+          <p id="craftStatus" class="craft-status" role="status" aria-live="polite"></p>
+        </section>
+        <div id="craftResults" hidden>
+          <section class="card" aria-label="Time series">
+            <h2 id="craftTitle"></h2>
+            <p id="craftInterval" class="card-line"></p>
+            <p id="craftCounts" class="card-line"></p>
+            <p id="craftWarning" class="plot-warning" hidden></p>
+            <div id="craftFigure" class="plot-canvas craft-figure"></div>
+            <details id="craftCompare" class="fold">
+              <summary>Compare two windows</summary>
+              <p class="card-line">Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times.</p>
+              <div class="craft-windows">
+                <span>Window 1</span><label>from <input id="craftW1From" class="search-input" type="text" autocomplete="off"></label><label>to <input id="craftW1To" class="search-input" type="text" autocomplete="off"></label>
+                <span>Window 2</span><label>from <input id="craftW2From" class="search-input" type="text" autocomplete="off"></label><label>to <input id="craftW2To" class="search-input" type="text" autocomplete="off"></label>
+              </div>
+              <p id="craftWindowError" class="calculation-error" hidden></p>
+              <button id="craftClear" class="button" type="button">Clear windows</button>
+            </details>
+          </section>
+          <section class="card" aria-label="Plasma parameters">
+            <h2>Plasma parameters</h2>
+            <p id="craftTableNote" class="card-line"></p>
+            <p id="craftTableWarning" class="plot-warning" hidden></p>
+            <div id="craftTable" class="craft-table-wrap"></div>
+            <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button></div>
+          </section>
+          <section id="craftAnisotropyCard" class="card" aria-label="Temperature anisotropy" hidden>
+            <h2>Temperature anisotropy</h2>
+            <p class="card-line">Each point is one measurement. The curves are the instability contours of Hellinger et al. (2006) for a growth rate of 10⁻³ of the proton gyrofrequency. A point beyond a curve does not prove that the plasma is unstable.</p>
+            <div id="craftAnisotropy" class="plot-canvas craft-anisotropy"></div>
+            <div class="plot-actions"><button id="craftAnisotropySvg" class="button" type="button">Download SVG</button></div>
+          </section>
+          <section class="card" aria-label="Save and share">
+            <h2>Save and share</h2>
+            <p class="card-line">The link opens the same interval and windows again. The archive may revise its data later; the CSV file keeps the values used here.</p>
+            <div class="plot-actions"><button id="craftLink" class="button" type="button">Copy link</button><button id="craftCsv" class="button" type="button">Download CSV</button><button id="craftSvg" class="button" type="button">Download figure (SVG)</button><button id="craftMethods" class="button" type="button">Copy methods text</button></div>
+          </section>
+          <section class="card" aria-label="About these data">
+            <h2>About these data</h2>
+            <ul id="craftNotes" class="craft-notes"></ul>
+            <h3>Datasets</h3>
+            <ul id="craftDatasets" class="craft-notes"></ul>
+          </section>
+        </div>
+        <p class="page-end">You can also analyse <a href="?view=wind">a Wind file that you prepared yourself</a>.</p>
+      </div>
+    </section>
+
     <section class="view wind-workbench" data-view-section="wind" data-wind-workbench aria-label="Wind interval workbench">
       <div class="page-column">
         <header class="page-header">
-          <h1>Wind data</h1>
+          <h1>Prepared Wind file</h1>
           <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Files stay in your browser. This page is experimental.</p>
         </header>
         <section class="card" aria-label="Local import">
@@ -367,7 +434,7 @@
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
           <h2>Sources and privacy</h2>
-          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere.</p>
+          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere. The Spacecraft page asks NASA CDAWeb for the data you choose; only the dataset names and the time interval are sent.</p>
           <h2>AI-assisted development</h2>
           <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
           <h2>Corrections and contributions</h2>
@@ -375,14 +442,14 @@
         </div>
         <section class="card">
           <h2>How to cite</h2>
-          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.1.0) [Computer software]. <a href="https://github.com/mkchettri8/alfvenica">https://github.com/mkchettri8/alfvenica</a></p>
+          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.2.0) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
           <div class="citation-actions">
             <button id="copyCitation" class="button" type="button">Copy citation</button>
             <button id="copyBibtex" class="button" type="button">Copy BibTeX</button>
           </div>
         </section>
         <aside class="about-identity" aria-label="Project identity">
-          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.1.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.1.0">v2.1.0</a><br>Version DOI pending</p>
+          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.2.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.2.0">v2.2.0</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
         </aside>
       </div>
     </section>

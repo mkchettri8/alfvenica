@@ -39,7 +39,7 @@ assert.match(nodeBundle.scaleFigureSvg, /Scale proximity\/order alone does not i
 assert.match(nodeBundle.scaleFigureSvg, /Perpendicular proton gyroradius/);
 assert.match(nodeBundle.methodsDraft, /10\.48322\/nasd-j276/);
 assert.match(nodeBundle.methodsDraft, /fit_flag=10/);
-assert.match(nodeBundle.methodsDraft, /Release 2 DOI is PENDING \/ AUTHOR REVIEW/);
+assert.match(nodeBundle.methodsDraft, /DOI for all versions since 2\.0\.0 is https:\/\/doi\.org\/10\.5281\/zenodo\.23061642/);
 assert.match(nodeBundle.methodsDraft, /AUTHOR REVIEW REQUIRED/);
 assert.match(nodeBundle.methodsDraft, /Proton beta is not total beta/);
 assert.match(nodeBundle.methodsDraft, /proton-only mass density/);

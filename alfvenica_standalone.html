@@ -30,7 +30,7 @@
     "applicationCategory": "ScientificApplication",
     "applicationSubCategory": "Space and astrophysical plasma physics",
     "operatingSystem": "Any modern web browser",
-    "softwareVersion": "2.1.0",
+    "softwareVersion": "2.2.0",
     "datePublished": "2026-08-05",
     "dateModified": "2026-12-30",
     "isAccessibleForFree": true,
@@ -277,6 +277,30 @@ input::placeholder{color:var(--hint);opacity:1}
 .wind-workbench details>summary{cursor:pointer;font-weight:600;margin:8px 0}
 .wind-chart svg,.wind-figure svg{display:block;width:100%;height:auto;border-radius:8px}
 
+/* Spacecraft data */
+.craft-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;align-items:end}
+.craft-form label:not([hidden]){display:grid;gap:6px;font-weight:600;min-width:0}
+.craft-form .select,.craft-form .search-input{font-weight:400}
+.craft-wide{grid-column:1/-1}
+.craft-buttons{display:flex;gap:8px}
+.craft-status:not(:empty){margin-top:14px}
+#craftResults:not([hidden]){margin-top:18px}
+.craft-figure svg{cursor:crosshair}
+.craft-band{fill:var(--line);fill-opacity:.2}
+.craft-windows{display:grid;justify-content:start;grid-template-columns:auto minmax(0,240px) minmax(0,240px);gap:10px 18px;align-items:center;margin-bottom:14px}
+.craft-windows span{font-weight:600}
+.craft-windows label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.craft-table-wrap{overflow-x:auto}
+.craft-table{width:100%;border-collapse:collapse}
+.craft-table th,.craft-table td{text-align:left;vertical-align:baseline;padding:9px 14px 9px 0;border-top:1px solid var(--border)}
+.craft-table thead th{border-top:0;font-weight:600}
+.craft-table td{font-variant-numeric:tabular-nums}
+.craft-range{display:block}
+.craft-anisotropy{max-width:760px}
+.craft-notes{margin:8px 0 0;padding-left:20px}
+.craft-notes li+li{margin-top:5px}
+#craftResults h3{margin-top:20px}
+
 .site-footer{border-top:1px solid var(--border);padding:20px 22px;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--heading);color:var(--surface);border-radius:8px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -315,6 +339,11 @@ input::placeholder{color:var(--hint);opacity:1}
   .wind-table{min-width:560px}
 }
 @media(max-width:560px){
+  .craft-form{grid-template-columns:minmax(0,1fr)}
+  .craft-table th,.craft-table td{padding-right:7px}
+  .craft-table th:last-child,.craft-table td:last-child{padding-right:0}
+  .craft-windows{justify-content:stretch;grid-template-columns:minmax(0,1fr)}
+  .craft-windows label{grid-template-columns:3em minmax(0,1fr)}
   h1{font-size:1.6rem}
   .formula-header h2{font-size:1.5rem}
   .equation{font-size:1.15rem}
@@ -354,10 +383,10 @@ input::placeholder{color:var(--hint);opacity:1}
 
   return Object.freeze({
     applicationName: 'Alfvenica',
-    version: '2.1.0',
+    version: '2.2.0',
     releaseStatus: 'RELEASED',
     releaseDate: '2026-12-30',
-    releaseTag: 'v2.1.0',
+    releaseTag: 'v2.2.0',
     validationDate: '2026-12-30',
     constantsRevision: 'NIST CODATA 2022',
     constantsSourceLabel: 'NIST CODATA 2022 constants',
@@ -371,21 +400,22 @@ input::placeholder{color:var(--hint);opacity:1}
     physicsCoreSha256: 'e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756',
     formulaSmokeCount: 70,
     plotMetricCount: 28,
-    htmlIdCount: 91,
+    htmlIdCount: 130,
     repositoryUrl: 'https://github.com/mkchettri8/alfvenica',
     versionDoi: null,
     versionDoiStatus: 'PENDING',
     versionDoiUrl: null,
     zenodoRecordUrl: null,
-    conceptDoi: '10.5281/zenodo.22061118',
+    // Zenodo keeps 2.0.0 and later under this DOI for all versions; v1.1.0 is a separate record.
+    conceptDoi: '10.5281/zenodo.23061642',
     baseApplicationVersion: '1.1.0',
     baseVersionDoi: '10.5281/zenodo.22061119',
     physicsBaselineUrl: 'https://github.com/mkchettri8/alfvenica/commit/9ad37ae88fddba4cf898099cf96b821a75829ee9',
     ciUrl: 'https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml',
     formulaAuditUrl: 'https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md',
     scientificIssueUrl: 'https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml',
-    citation: 'Chettri, M. K. (2026). Alfvenica: Interactive Space Plasma Toolkit (Version 2.1.0) [Computer software]. https://github.com/mkchettri8/alfvenica',
-    bibtex: '@software{chettri_alfvenica_2026_v2_1,\n  author  = {Chettri, Mani K},\n  title   = {Alfvenica: Interactive Space Plasma Toolkit},\n  version = {2.1.0},\n  year    = {2026},\n  url     = {https://github.com/mkchettri8/alfvenica}\n}',
+    citation: 'Chettri, M. K. (2026). Alfvenica: Interactive Space Plasma Toolkit (Version 2.2.0) [Computer software]. https://doi.org/10.5281/zenodo.23061642',
+    bibtex: '@software{chettri_alfvenica_2026_v2_2,\n  author  = {Chettri, Mani K},\n  title   = {Alfvenica: Interactive Space Plasma Toolkit},\n  version = {2.2.0},\n  year    = {2026},\n  doi     = {10.5281/zenodo.23061642},\n  url     = {https://github.com/mkchettri8/alfvenica}\n}',
   });
 }));
 
@@ -4567,8 +4597,8 @@ input::placeholder{color:var(--hint);opacity:1}
 
 const factories = Object.create(null), cache = Object.create(null);
 const formulaIdentities = {"electron-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"36e7761c71c7fa89f28582bf3b98d233d94d52fe5a1211c62589640f2a39bcda"},"ion-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"74eee4caab024c779038e4be0c158ff01eb9b8cb6c4347eb4c3e04ca5367c0f6"},"electron-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"0b3a0a97ab55dd25e77e41ee837224751b2c8000e4b418a11ceb043e3da2a76d"},"ion-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7d5936730fd36c23faebc1ceb8a14139e13df48688cc67ae4cf7736ed8fc36f5"},"upper-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"07bb395d2408da4d410dd0feae2a7e5dd8eefab498bb2375b3a7e46b90773579"},"lower-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"3d8843ed65d7dfecff3f6d962101b4127f7f1eb346d15222a23d0a449978e003"},"electron-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9746f632ab77d62894603e619428df3f195ae2a0132b557470b373e095146021"},"total-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4e913e0a2c970751c6ebd7826d60b6754a52fe918bad934f4a7bcc434c060670"},"electron-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fab375419d3d2db1e9aa3a2b5f61f533fd9dd1a62c38fb461ae4fb590e59ea2"},"ion-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"401577a59cef63344f32f43d192cd6137e350a0109039e75392af1b25ee8f291"},"electron-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b2a3a7137e79524b84405e2b6bdd7384b0549396cf321256431ce61abffa8c4a"},"ion-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8082e22ee2cf1a77e8aaad1f752e29087dfd900c989edbd742bf52eada4955f7"},"ion-sound-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5b90dad0b78796ad53f923cecbf3cd2620c29cc1eefc8a1dbe0ecc5001b8a8de"},"debye-sphere-population":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"ba6d3d858a84e9566fc6812e16b66c4c449fcc0436fa0fa926a1448ace9f31c3"},"electron-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e093f6e80f006bc65ccab842e16c707a007e2ed72ec463fb61960308f73c082"},"ion-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"af1e7d04d5e3e823f25e572fa833b2476a2cc9a98e9ca5b3cea6c168b6e92b00"},"alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b24ca535eea8dca45b0d4f14797f1e5fa2b6ada72e582bb490648acacb4b5935"},"relativistic-alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f3c3416a91823524cb726933f4121c1347996e6ffd24347a0c9ce09625362ed"},"ion-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1a732158f26e9847f6c61276c07a48e95e7fd13bc45678e93f03d0a37fdc8c60"},"mhd-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"66e658f18e914307433a88516f85919696404485d75fcf177de73391cfd2fc2d"},"magnetosonic-speeds":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"958c69c0afbb2fd95f7a54d1ceae89927e1824dda32d4163260cf486ac859c50"},"exb-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b8c6d054e2276f769bc86c2e07cbc6c1f955963e794c04c5686fa1cd1c4e850d"},"diamagnetic-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"42257172f1e0d6f580d87effffd8c41b1953e780579a598e33daa87e66ec99c1"},"species-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"25fd66f92a6d5dd4d538814897848792101d7316f36cc9f5a5d4cd9284132564"},"total-thermal-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e99d88b0de62dc23c9878c87c5bccf910753571a13e7d92b9c0ba7b63feabef0"},"magnetic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e6c918ff2976a94e9d95a9be0530071fd2835c2c89f5deedd0024895eb73d8b4"},"dynamic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a4a3c34ef0a4f3bc7111f9638fad2b5f95003ec1f79ab113ccbb49a1616d905e"},"field-energy-density":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b14ac8ab7245bb3e5860dcc0bee96f785465b4db6eb4a55dd620f485724559e0"},"poynting-flux":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d17172ad15fb347e6391b4026f8a8450b5cc497eddb78c7194dfa37bdf6d5865"},"pressure-balance-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a1b3d30546feb725ede090e70aab5e9f5e1a9ebbbc247cf19877ad39069aecde"},"species-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b5bb2642b2f4429ed48e48e346660e22301ab3926feb9b8637251126edf6cf0a"},"total-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f079739fe03625d7bf9cfd7ac10e01e4853f908367873748a3f4c360a98ffc9"},"mach-numbers":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"c8f0fcdfcb61df88d72055ff557d56016f4e6601435d43180c964be4347daff5"},"magnetization-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2ed4791c298e40f447d7301287decfaf514e1c7c910f1da53db63521fd3e30f2"},"electron-magnetization-ratio":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dcaca358527e80051552cf76cbc48a91bccfd082e53862a37b98d6d75b76be0c"},"plasma-coupling":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"816028773377fe17e41ea478fb277b4e744500a8d519bb0be82c416ef4d08beb"},"electron-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72329891d3b96556530fd7d0fc9106db36c47d9cfb72c5f6b69a32ec35663100"},"ion-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"efc592c41182eca8ebab0e06baea41e9e8f100b62717d8588ee4319f2d4137d2"},"knudsen-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"411dc45085f76e8919921554c5576011e1e5a9db8513727de67c27767e17d856"},"coulomb-log-ei":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dfa6ec3df684913c8aa83c860f020d44ff31aeb43ca0c70945e7d4c97f20a527"},"coulomb-log-ii":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f6e7d1bb1207d45549714bad95cb87d1e8a960572289a3b90614fbd71527dd6f"},"electron-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"138a9373f5c5227055af9ea1c785d39875724f3bcf1fe7df8a646da45f2d8319"},"ion-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2d484416b54e86ae88b77fa86f6e980fa6e31242d79fe9efc71c5563995adfc9"},"electron-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6dafbfcf1e540583d248c3b9e08f6ab7413bb17061deaf28f1d02052b9f123bc"},"ion-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4aad0a689ce990099f6e41fe09a94c093a5451d97a3734105be00cf34132feac"},"spitzer-transport":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"254f84e5067f3aaa7ffe4208c28bee6ea74eb827ab161072eef157e3e777bce9"},"shock-compression":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"21d38a947f4062712961b0b48ca499cbb0db9742fd690bc9608e83d9710b25b9"},"lundquist-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"386ee50a338b2b07a9fdb532d759744bdd0a1663db9660d0d78c76bbc7270ec8"},"magnetic-reynolds-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"242fb859ec6155d51f2f6b8b703521b8955443c62adac89b2cfcfc021a76adde"},"sweet-parker":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5370a002f52df3c0ec57ac53bea9ab9829cc8eb6de8757a00239c08a2378a55f"},"alfven-transit-time":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a385de5b35a6f4fe13952ece4bd9e17639f0655c1d50c6fd085f1ad8e5265a9a"},"taylor-mapping":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dd079c2cbdafad014796ee8530c0f335437110d92339a00eff4b19538bb851e3"},"doppler-shift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72f99d882b8d8311404d4a1e1d38d68e89dc44c225a71fcbc8accaf64ededd2f"},"kinetic-break-frequencies":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d9d0f7c6cf77a6774740829738e20bb595cb1a39e9129fde4511047d77e95070"},"eb-phase-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1d9d06c6e8029f48ef1f9b30d25fcb7e3c4700a166f5c1b65a3139b21a80d1e9"},"current-sheet-crossing":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"01828db017f93d3828647e4f96a27f068b7443a8d7cbf2e79da9eda904745d96"},"current-density-sheet":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e855eda3aa5bf903605e2c48d6e2478b3db522498ae8458a7cdf31c35584dc8"},"alfvenicity":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"19046a7e57732bf461f5469e7e960fcc5d3a467fc3db4a293572646a5124321b"},"kaw-regime":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"743a578aca94afe165865073af71d596e26091b8f028ec85413999f96da1d8c2"},"kaw-normalizations":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"204b0386765909634329aeb4b74f96ac38e3b0836b6935ebd3c71beb77252147"},"kaw-dispersion":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f88631d1c85cb538dc77252b60c00f01a5210cee76e9ea294d62978f72c663ad"},"kaw-landau-accessibility":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6c6bff0a4b743cbb8bbb22f87d78a93f1bfaeae7cef31af9cf1e3a1e34374dbb"},"kaw-eb-diagnostic":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2c521bff69b61accf548f26efa0b43e843f30e64ec152173ce10e5ed9fcbcb7c"},"kaw-parallel-electric-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"943affc1cbd066a6866105fc996e56e6fd0834cb285c3fbf520705a27850d43b"},"fluid-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9fae2fd0c2d25f77f2103dc73584b747854fe7bbe4b25b93c73ad74454b8a7b4"},"fluid-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"da318971c8dff315928ff5c2068b4bae03072348f1b03e10631a223c4d830ca8"},"hellinger-proton-cyclotron":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"00e802c018b8e27020e6457e40639816fbaa0ffbfa36398152815b062df07d9f"},"hellinger-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"35ba91f3937516b114ca431bc80408b551ee00b48750cbb123891659c41267f3"},"hellinger-parallel-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"928590bf375d3d83c7e49fb432250d60dcff6f94bad1149245608ef31f8885eb"},"hellinger-oblique-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7f647f381c7be46d5170b4ca82131e5520e847df7f30cb7bbc51fad2e300cb1c"}};
-const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"fdfe0f1759217d2b426452ef83e033714a82f91767f752aacee8af0f6395b75b","files":[{"file":"release-metadata.js","sha256":"f489f1cb259a1258488ce6803867664f65d057f98ed2b76424075a78c862efc0"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"2ef3d575f4e61ac93c8373693d1717cf82dce48b91c284337b3f00fc205f0256"},{"file":"formula-registry.js","sha256":"5395ea97313e9623231b69d76b20d22adea0c5642d528f3d856e15a2237c6245"},{"file":"domain-guardrails.js","sha256":"a1ebbe97e4515321b4134735563c92baa9a5f74cf0a0f4b334c06ede114ee203"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"5b892b3e330a3e7192a92d0c28271e6d282c5e4c6d0c74e81c4c539274fa03e7"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
-const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"1da9ce311746383b1f726cd65470031719f0219de768257b0a8620f1778b403b","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"893f8dc014fd6003c6385e59a73be5c0bbfd64036a088198f6e67e371039f401"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"1a3830ccacbf6c9eae5ae718874696074603419cd7750377e5818437f39bd0ae"},{"file":"index.html","sha256":"7404080db67ce35b67d8d5a801a0c305fe89d1de51500446e7913b40a877b1df"},{"file":"styles.css","sha256":"d5e8f3df2ceaf817c688971942e73e89c32773f3b3ba43d6b0b2e57d2d4d445a"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
+const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"18989bc1a6deb75b5292380431f252197ea62d592d6d6d552e159dde2118db50","files":[{"file":"release-metadata.js","sha256":"db140f0c1e0d7c1067f43cd2340117bf2d33282997216c288ba5afbb8ddf2aef"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"2ef3d575f4e61ac93c8373693d1717cf82dce48b91c284337b3f00fc205f0256"},{"file":"formula-registry.js","sha256":"5395ea97313e9623231b69d76b20d22adea0c5642d528f3d856e15a2237c6245"},{"file":"domain-guardrails.js","sha256":"a1ebbe97e4515321b4134735563c92baa9a5f74cf0a0f4b334c06ede114ee203"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"5b892b3e330a3e7192a92d0c28271e6d282c5e4c6d0c74e81c4c539274fa03e7"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
+const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"8da956e4f5f04563458ceeb98397ffba1c43fd68d814916a371f9e89750fd98f","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"5416acbe9dd624b41e3526a33104c5d9c28d2348901606b6b1e67519fb76001f"},{"file":"index.html","sha256":"793aa27e812ddda86d76df70970c774f23367779244a906ba3dc29b28fc6a177"},{"file":"styles.css","sha256":"85012f36330862e613c235f79ad83693898cf4766dbbd0a2545b0b29f4faa5f0"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
 factories['./research-runner.js'] = function(require, module) {
   const Registry = root.PlasmaFormulaRegistry, Units = root.PlasmaUnitRegistry;
   const Exporter = root.AlfvenicaReproducibleExport;
@@ -5704,7 +5734,7 @@ function methodsDraft(intake, analysis, uncertainty, identity, software) {
     `Perpendicular proton gyroradius (sigma-speed convention): rho_p,perp,sigma = sqrt(k_B T_perp / m_p) / Omega_cp = W_perp / (sqrt(2) Omega_cp). With consistent constants and conventions, rho_p,perp,sigma / d_p = sqrt(beta_p,perp / 2); perpendicular beta is not separately reported here, and this scale ratio is not an independent physical-mode diagnostic.\n\n` +
     `Formulas (existing Alfvenica calculation path):\n${formulas}\n\n` +
     `Uncertainty: ${uncertainty.summary.proton_inertial_length.measurement_uncertainty.method}; only the nonlinear density-fit one-sigma component is available where source attributes and sigma are verified. Full measurement uncertainty remains unavailable. Magnetic-field one-sigma, fitted covariance, and calibration/systematic errors are unavailable. Interval variation is median/min/max over calculated retained samples; it is not instrument error. Sensitivity states are the full accepted window and two equal-duration halves; H0 and non-10 flags remain not assessed. No Monte Carlo.\n\n` +
-    `Software: Alfvenica development research workbench, base released application ${software.baseApplicationVersion}; source-set content SHA-256 ${identity.sha256} (${identity.kind}) covers only its listed files, source commit not claimed. Calculator core identity ${analysis.calculatorSourceIdentity.sha256} covers its separately listed files. Record the verified full Git commit and source manifest separately to identify the complete reviewed checkout. The base v1.1.0 software DOI is https://doi.org/${software.baseVersionDoi}; a Release 2 DOI is PENDING / AUTHOR REVIEW.\n\n` +
+    `Software: Alfvenica development research workbench, base released application ${software.baseApplicationVersion}; source-set content SHA-256 ${identity.sha256} (${identity.kind}) covers only its listed files, source commit not claimed. Calculator core identity ${analysis.calculatorSourceIdentity.sha256} covers its separately listed files. Record the verified full Git commit and source manifest separately to identify the complete reviewed checkout. The base v1.1.0 software DOI is https://doi.org/${software.baseVersionDoi}; the DOI for all versions since 2.0.0 is https://doi.org/10.5281/zenodo.23061642.\n\n` +
     `Active warning IDs: ${warningIds.join(', ') || 'none'}. Model and source limitations remain recorded in the bundle.\n\n` +
     `AUTHOR REVIEW REQUIRED: publication wording, citations, and scientific interpretation. This draft makes no physical-mode, turbulence, instability, novelty, or publication claim.\n`;
 }
@@ -6027,6 +6057,859 @@ root.AlfvenicaResearch = Object.freeze({
 
   </script>
   <script>
+/* Public spacecraft data from NASA CDAWeb: requests, quality rules, joining and derived plasma parameters. */
+(function initSpacecraftData(root, factory) {
+  const api = factory(typeof module === 'object' && module.exports ? require('./plasma-physics.js') : root.PlasmaPhysics);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AlfvenicaSpacecraft = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftData(P) {
+  'use strict';
+
+  if (!P) throw new Error('Spacecraft data require the physics core');
+
+  const serviceUrl = 'https://cdaweb.gsfc.nasa.gov/WS/cdasr/1/dataviews/sp_phys/datasets';
+  const { electronVolt: EV, protonMass: MP, boltzmannConstant: KB } = P.constants;
+  const HOUR = 3600e3;
+
+  // Unit conversions into the units of the physics core: m⁻³, T, eV, m/s.
+  const perCc = value => value * 1e6;
+  const nanotesla = value => value * 1e-9;
+  const kms = value => value * 1e3;
+  const kelvin = value => value * KB / EV;
+  // The archive defines W by W² = 2 k_B T / m_p.
+  const mostProbableSpeed = value => MP * (value * 1e3) ** 2 / (2 * EV);
+  const size = (x, y, z) => Math.hypot(x, y, z);
+
+  /*
+   * Each request names one dataset. `columns` maps our names to the column labels of the CDAWeb text file, which
+   * are checked when the file arrives. `cadence` is in seconds; `bin` asks CDAWeb to average before sending.
+   */
+  const sources = Object.freeze({
+    wind: {
+      name: 'Wind', region: 'Solar wind; near L1 since 2004', maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
+      requests: [{
+        dataset: 'WI_H1_SWE', doi: '10.48322/nasd-j276', investigator: 'K. Ogilvie', instrument: 'SWE and MFI', cadence: 97,
+        variables: ['fit_flag', 'Proton_V_nonlin', 'Proton_W_nonlin', 'Proton_Wperp_nonlin', 'Proton_Wpar_nonlin', 'Proton_Np_nonlin', 'BX', 'BY', 'BZ'],
+        columns: { flag: 'FIT_FLAG_(10=He_OK,>1=P_OK)', V: 'PROTON_BULK_SPEED_km/s', W: 'P+_W_NONLIN_km/s', Wperp: 'P+_WPERP_NONLIN_km/s', Wpar: 'P+_WPAR_NONLIN_km/s', n: 'P+_DENSITY_cm^{-3}', Bx: 'BX_nT', By: 'BY_nT', Bz: 'BZ_nT' },
+        fill: { flag: -128, V: 99999.9, W: 99999.9, Wperp: 99999.9, Wpar: 99999.9, n: 100000, Bx: 100000, By: 100000, Bz: 100000 },
+      }],
+      qualityChoices: [
+        { id: 'strict', label: 'Fit flag 10 only', test: flag => flag === 10 },
+        { id: 'wide', label: 'Fit flags 2 to 10', test: flag => flag >= 2 && flag <= 10 },
+      ],
+      rejects: 'fit flag outside the chosen rule',
+      // A few spectra with a good flag have an implausible fit, for example a parallel thermal speed of 0.06 km/s.
+      screen: r => { const ratio = (r.Wperp / r.Wpar) ** 2; return !(ratio < .1 || ratio > 10); },
+      screens: 'T⊥/T∥ below 0.1 or above 10',
+      row: r => ({ n: perCc(r.n), V: kms(r.V), T: mostProbableSpeed(r.W), Tperp: mostProbableSpeed(r.Wperp), Tpar: mostProbableSpeed(r.Wpar), B: nanotesla(size(r.Bx, r.By, r.Bz)) }),
+      notes: [
+        'Proton values come from fits to 92-second spectra; B is the average field during the same spectrum.',
+        'Measurements with T⊥/T∥ below 0.1 or above 10 are left out, whatever their flag. This limit is a choice made in Alfvenica, not a rule of the archive.',
+        'Flags 3 to 5 set the proton temperature equal to the alpha-particle temperature. Flags 2 and 6 to 9 mark problems with the alpha particles.',
+      ],
+    },
+    ace: {
+      name: 'ACE', region: 'Solar wind near L1', maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
+      requests: [{
+        dataset: 'AC_H0_SWE', doi: '10.48322/tsfn-6v47', investigator: 'D. J. McComas', instrument: 'SWEPAM', cadence: 64,
+        variables: ['Np', 'Vp', 'Tpr'], columns: { n: 'H_DENSITY_#/cc', V: 'SW_H_SPEED_km/s', T: 'H_TEMP_RADIAL_Kelvin' },
+      }, {
+        dataset: 'AC_H0_MFI', doi: '10.48322/e0dc-0h53', investigator: 'N. Ness', instrument: 'MAG', cadence: 16,
+        variables: ['Magnitude'], columns: { B: '<|B|>_nT' }, pad: [0, 64e3],
+      }],
+      join: { from: 0, to: 64e3, minimum: 3 },
+      row: r => ({ n: perCc(r.n), V: kms(r.V), T: kelvin(r.T), B: nanotesla(r.B) }),
+      notes: [
+        'The temperature is the radial component only, so beta and the gyroradius are estimates when the plasma is anisotropic.',
+        'The proton density is often missing in fast or disturbed wind. The rows that remain may then not represent the interval.',
+        'B is the average field strength within each 64-second plasma measurement, from at least 3 of its 4 values.',
+      ],
+    },
+    omni: {
+      name: 'OMNI, 1 minute', region: 'Solar wind shifted to the nose of the Earth’s bow shock', maximumHours: 240, cadence: 60, support: 60, first: '1981-01-01',
+      requests: [{
+        dataset: 'OMNI_HRO_1MIN', doi: '10.48322/45bb-8792', investigator: 'J. H. King and N. Papitashvili', instrument: 'several spacecraft', cadence: 60,
+        variables: ['F', 'flow_speed', 'proton_density', 'T', 'Beta', 'Mach_num'],
+        columns: { B: 'MAG_AVG_B-VECTOR_nT', V: 'FLOW_SPEED__GSE_km/s', n: 'PROTON_DENSITY_n/cc', T: 'TEMPERATURE_K', omniBeta: 'PLASMA_BETA_', omniMach: 'ALFVEN_MACH_NO._' },
+        fill: { B: 9999.99, V: 99999.9, n: 999.99, T: 9999999, omniBeta: 999.99, omniMach: 999.9 },
+      }],
+      row: r => ({ n: perCc(r.n), V: kms(r.V), T: kelvin(r.T), B: nanotesla(r.B) }),
+      notes: [
+        'The data are shifted in time to the bow shock. They are not measured there, and the field and plasma can come from different spacecraft.',
+        'OMNI’s own beta also contains assumed electrons and alpha particles, so it is larger than the proton beta shown here.',
+      ],
+    },
+    psp: {
+      name: 'Parker Solar Probe', region: 'Inner heliosphere', maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
+      requests: [{
+        dataset: 'PSP_SWP_SPI_SF00_L3_MOM', doi: '10.48322/vw42-m541', investigator: 'M. L. Stevens', instrument: 'SPAN-I, with FIELDS magnetic field', cadence: 7,
+        variables: ['QUALITY_FLAG', 'DENS', 'VEL_RTN_SUN', 'TEMP', 'SUN_DIST', 'MAGF_SC'],
+        columns: { flag: 'QUALITY_FLAG_', n: 'DENSITY_cm^-3', T: 'TEMPERATURE_eV', distance: 'SUN_DISTANCE_km', Vx: 'VX_RTN_km/s', Vy: 'VY_RTN_km/s', Vz: 'VZ_RTN_km/s', Bx: 'BX_SC_nT', By: 'BY_SC_nT', Bz: 'BZ_SC_nT' },
+      }],
+      // Counter overflow, spoiler test, over-deflection, bad energy table and detector test (bits 0, 3, 8, 10, 11).
+      quality: r => (r.flag & 0b110100001001) === 0,
+      rejects: 'instrument test or fault flag',
+      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, B: nanotesla(size(r.Bx, r.By, r.Bz)), distance: r.distance * 1e3 }),
+      notes: [
+        'These are partial moments: the heat shield can hide part of the protons from the instrument, mostly far from the closest approach. The density is then too low and the temperature is wrong. No flag marks this.',
+        'Even with a sufficient view, the instrument team estimates systematic uncertainties of 25–30% in density and 10–15% in temperature.',
+        'The speed is in the frame of the Sun.',
+      ],
+    },
+    solo: {
+      name: 'Solar Orbiter', region: 'Inner heliosphere', maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
+      requests: [{
+        dataset: 'SOLO_L2_SWA-PAS-GRND-MOM', doi: null, investigator: 'C. J. Owen', instrument: 'SWA-PAS', cadence: 4,
+        variables: ['quality_factor', 'N', 'V_RTN', 'T'], columns: { quality: 'QUALITY_FACTOR_', n: 'DENSITY_cm^-3', T: 'TEMPERATURE_eV', Vx: 'VR_RTN_km/s', Vy: 'VT_RTN_km/s', Vz: 'VN_RTN_km/s' }, pad: [30e3, 30e3],
+      }, {
+        dataset: 'SOLO_L2_MAG-RTN-NORMAL-1-MINUTE', doi: null, investigator: 'T. Horbury', instrument: 'MAG', cadence: 60,
+        variables: ['B_RTN'], columns: { Bx: 'B_R_nT', By: 'B_T_nT', Bz: 'B_N_nT' },
+      }],
+      join: { from: -30e3, to: 30e3, minimum: 8, averagePlasma: true },
+      averagedQuality: r => r.quality < .2,
+      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, B: nanotesla(size(r.Bx, r.By, r.Bz)) }),
+      notes: [
+        'Plasma values, measured about every 4 seconds, are averaged over the same minute as the magnetic field vector, from at least 8 values.',
+        'Only measurements with a quality factor below 0.2 are used, the usual limit for this instrument. Below about 300 km s⁻¹ the instrument misses part of the protons.',
+        'The magnetic field has its own quality flag, but CDAWeb does not pass it on, so it is not checked here. Look at it in the original files before you publish.',
+      ],
+    },
+    mms: {
+      name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, first: '2015-09-01', electrons: true,
+      requests: [{
+        dataset: 'MMS1_FPI_FAST_L2_DIS-MOMS', doi: '10.48322/kgr0-yb53', investigator: 'J. Burch, C. Pollock and B. Giles', instrument: 'FPI-DIS', cadence: 4.5,
+        variables: ['mms1_dis_errorflags_fast', 'mms1_dis_numberdensity_fast', 'mms1_dis_bulkv_gse_fast', 'mms1_dis_temppara_fast', 'mms1_dis_tempperp_fast'],
+        columns: { flag: 'ERRFLAGS_32-bit_error_flags', n: 'N_cm^-3', Tpar: 'ET_PARA_eV', Tperp: 'ET_PERP_eV', Vx: 'VX_GSE_km/s', Vy: 'VY_GSE_km/s', Vz: 'VZ_GSE_km/s' },
+      }, {
+        dataset: 'MMS1_FPI_FAST_L2_DES-MOMS', doi: '10.48322/550t-zy35', investigator: 'J. Burch, C. Pollock and B. Giles', instrument: 'FPI-DES', cadence: 4.5, role: 'electrons',
+        variables: ['mms1_des_errorflags_fast', 'mms1_des_numberdensity_fast', 'mms1_des_temppara_fast', 'mms1_des_tempperp_fast'],
+        columns: { flagE: 'FPI1/DES_32-BIT_ERROR_FLAGS_(0=Good)', ne: 'N_cm^-3', TparE: 'ET_PARA_eV', TperpE: 'ET_PERP_eV' },
+      }, {
+        dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'FGM', cadence: 1, bin: 1,
+        variables: ['mms1_fgm_b_gse_srvy_l2_clean'], columns: { B: 'BT_nT' }, pad: [0, 5e3],
+      }],
+      join: { from: 0, to: 4500, minimum: 4 },
+      quality: r => r.flag === 0 && r.flagE === 0,
+      rejects: 'ion or electron quality flag not zero',
+      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: (r.Tpar + 2 * r.Tperp) / 3, Tpar: r.Tpar, Tperp: r.Tperp, ne: perCc(r.ne), Te: (r.TparE + 2 * r.TperpE) / 3, TePerp: r.TperpE, B: nanotesla(r.B) }),
+      notes: [
+        'The ions are taken as protons. The speed is in the frame of the spacecraft.',
+        'FPI is made for the hot plasma of the magnetosheath and magnetosphere. In the solar wind its ion temperature and density are not reliable, and in very thin plasma the moments are uncertain.',
+        'Only measurements with all ion and electron quality flags at zero are used. One of these flags marks ion flows faster than 2.5 times the thermal speed, so cold fast plasma is left out.',
+        'B is the average field strength within each 4.5-second plasma measurement, from at least 4 averages of 1 second.',
+      ],
+    },
+  });
+
+  function parseTime(text) {
+    const match = String(text ?? '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s/]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.0+)?)?)?\s*(?:Z|UTC|UT)?$/i);
+    if (!match) return NaN;
+    const [, year, month, day, hour = 0, minute = 0, second = 0] = match.map((part, index) => index && part !== undefined ? Number(part) : part);
+    const time = Date.UTC(year, month - 1, day, hour, minute, second);
+    const date = new Date(time);
+    const same = date.getUTCMonth() === month - 1 && date.getUTCDate() === day && hour < 24 && minute < 60 && second < 60;
+    return same ? time : NaN;
+  }
+  const timeText = time => new Date(time).toISOString().slice(0, time % 60e3 ? 19 : 16).replace('T', ' ');
+
+  function checkInterval(source, start, end) {
+    if (!Number.isFinite(start)) return 'Write the start as year-month-day hour:minute, for example 2022-01-10 06:00.';
+    if (!Number.isFinite(end)) return 'Write the end as year-month-day hour:minute, for example 2022-01-10 18:00.';
+    if (end <= start) return 'The end must be later than the start.';
+    if (end - start > source.maximumHours * HOUR) return `Choose at most ${source.maximumHours >= 48 ? `${source.maximumHours / 24} days` : `${source.maximumHours} hours`} for ${source.name}.`;
+    if (end <= Date.parse(`${source.first}T00:00:00Z`)) return `${source.name} data start on ${source.first}.`;
+    if (source.last && start > Date.parse(`${source.last}T23:59:59Z`)) return `This ${source.name} dataset ends on ${source.last}.`;
+    return '';
+  }
+
+  function requestBody(request, start, end) {
+    const text = {
+      // Data that are averaged over another instrument's measurement reach a little beyond the interval, so its edges are complete.
+      TimeInterval: { Start: new Date(start - (request.pad?.[0] || 0)).toISOString(), End: new Date(end + (request.pad?.[1] || 0)).toISOString() },
+      DatasetRequest: { DatasetId: request.dataset, VariableName: request.variables },
+      Format: 'CSV',
+    };
+    if (request.bin) text.BinData = { Interval: request.bin, InterpolateMissingValues: false, SigmaMultiplier: 0, OverrideDefaultBinning: true };
+    return { TextRequest: text };
+  }
+
+  // −10³¹ marks a missing value in most archives; the others are listed with their dataset.
+  function isMissing(value, fill) {
+    return !Number.isFinite(value) || value <= -1e30 || fill !== undefined && Math.abs(value - fill) <= 1e-5 * Math.abs(fill);
+  }
+
+  // Some CDAWeb column names contain a comma inside brackets, for example “FIT_FLAG_(10=He_OK,>1=P_OK)”.
+  function splitHeader(line) {
+    const labels = [];
+    for (const part of line.split(',')) {
+      const last = labels[labels.length - 1];
+      if (last !== undefined && last.split('(').length > last.split(')').length) labels[labels.length - 1] = `${last},${part}`;
+      else labels.push(part);
+    }
+    return labels.map(label => label.trim());
+  }
+
+  function parseCsv(text, request) {
+    const lines = text.split(/\r?\n/);
+    const headerIndex = lines.findIndex(line => line && !line.startsWith('#') && /yyyy-mm-dd/i.test(line));
+    if (headerIndex < 0) throw new Error(`${request.dataset}: the file from CDAWeb has no column names`);
+    const labels = splitHeader(lines[headerIndex]);
+    const positions = Object.entries(request.columns).map(([key, label]) => {
+      const position = labels.indexOf(label);
+      if (position < 0) throw new Error(`${request.dataset}: the column “${label}” is missing. The archive may have changed its format.`);
+      return [key, position];
+    });
+    const rows = [];
+    for (let index = headerIndex + 1; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!/^\d{4}-/.test(line)) continue;
+      const cells = line.split(',');
+      if (cells.length !== labels.length) throw new Error(`${request.dataset}: a row of the file does not match its column names, so it was not used.`);
+      const time = Date.parse(cells[0].trim().replace(/(\.\d{3})\d*Z$/, '$1Z'));
+      if (!Number.isFinite(time)) continue;
+      const row = { time };
+      for (const [key, position] of positions) {
+        const cell = (cells[position] ?? '').trim();
+        const value = cell === '' ? NaN : Number(cell);
+        row[key] = isMissing(value, request.fill?.[key]) ? NaN : value;
+      }
+      rows.push(row);
+    }
+    rows.sort((a, b) => a.time - b.time);
+    return rows.filter((row, index) => index === 0 || row.time !== rows[index - 1].time);
+  }
+
+  // Mean of the samples with time in [from, to); null when fewer than `minimum` complete samples are there.
+  function windowMean(rows, keys, from, to, minimum, cursor) {
+    while (cursor.index < rows.length && rows[cursor.index].time < from) cursor.index += 1;
+    const sums = Object.fromEntries(keys.map(key => [key, 0]));
+    let count = 0;
+    for (let index = cursor.index; index < rows.length && rows[index].time < to; index += 1) {
+      if (!keys.every(key => Number.isFinite(rows[index][key]))) continue;
+      keys.forEach(key => { sums[key] += rows[index][key]; });
+      count += 1;
+    }
+    if (count < minimum) return null;
+    return Object.fromEntries(keys.map(key => [key, sums[key] / count]));
+  }
+
+  function joinRows(source, tables) {
+    if (source.averagedQuality) tables = [tables[0].filter(source.averagedQuality), ...tables.slice(1)];
+    if (tables.length === 1) return tables[0];
+    const { from, to, minimum, averagePlasma } = source.join;
+    const magneticIndex = tables.length - 1;
+    const plasma = tables[0], field = tables[magneticIndex];
+    const base = averagePlasma ? field : plasma;
+    const averaged = averagePlasma ? plasma : field;
+    const keys = Object.keys(source.requests[averagePlasma ? 0 : magneticIndex].columns);
+    const cursor = { index: 0 };
+    const electrons = tables.length === 3 ? tables[1] : null;
+    let electronIndex = 0;
+    return base.map(row => {
+      const mean = windowMean(averaged, keys, row.time + from, row.time + to, minimum, cursor);
+      const joined = { ...row, ...(mean || Object.fromEntries(keys.map(key => [key, NaN]))), unmatched: !mean };
+      if (electrons) {
+        // Ions and electrons of FPI share their measurement times.
+        while (electronIndex < electrons.length && electrons[electronIndex].time < row.time - 100) electronIndex += 1;
+        const partner = electrons[electronIndex];
+        if (partner && Math.abs(partner.time - row.time) <= 100) Object.assign(joined, partner, { time: row.time });
+        else joined.unmatched = true;
+      }
+      return joined;
+    });
+  }
+
+  function derive(values) {
+    const { n, V, T, B, Tpar, Tperp, ne, Te, TePerp } = values;
+    const vA = P.alfvenSpeed(B, n, 1);
+    const result = {
+      ...values, vA, betaI: P.speciesBeta(n, T, B), machA: P.alfvenMach(V, vA), di: P.ionInertialLength(n, 1, 1),
+      rhoI: P.ionGyroradius(Tperp > 0 ? Tperp : T, B, 1, 1), fci: P.ionGyroAngular(B, 1, 1) / (2 * Math.PI), pressure: P.dynamicPressure(n, V, 1),
+    };
+    if (Tpar > 0 && Tperp > 0) Object.assign(result, { anisotropy: Tperp / Tpar, betaPar: P.speciesBeta(n, Tpar, B) });
+    if (ne > 0 && Te > 0) Object.assign(result, { betaE: P.speciesBeta(ne, Te, B), betaTotal: P.totalBeta(ne, Te, n, T, B), de: P.electronInertialLength(ne), rhoE: P.electronGyroradius(TePerp > 0 ? TePerp : Te, B) });
+    return result;
+  }
+
+  function analyse(sourceId, tables, options = {}) {
+    const source = sources[sourceId];
+    const choice = source.qualityChoices?.find(item => item.id === options.quality) || source.qualityChoices?.[0];
+    const joined = joinRows(source, tables).filter(row => (options.start === undefined || row.time >= options.start) && (options.end === undefined || row.time < options.end));
+    const counts = { total: joined.length, used: 0, flagged: 0, screened: 0, unmatched: 0, missing: 0 };
+    const rows = [];
+    for (const raw of joined) {
+      const good = (!choice || choice.test(raw.flag)) && (!source.quality || source.quality(raw));
+      if (raw.unmatched) { counts.unmatched += 1; continue; }
+      if (!good) { counts.flagged += 1; continue; }
+      if (source.screen && !source.screen(raw)) { counts.screened += 1; continue; }
+      const values = source.row(raw);
+      const needed = [values.n, values.V, values.T, values.B];
+      if ('Tperp' in values) needed.push(values.Tperp, values.Tpar);
+      if (source.electrons) needed.push(values.ne, values.Te, values.TePerp);
+      if (!needed.every(value => Number.isFinite(value) && value > 0)) { counts.missing += 1; continue; }
+      rows.push({ time: raw.time, ...derive(values), ...(raw.omniBeta > 0 && raw.omniBeta < 999 ? { omniBeta: raw.omniBeta, omniMach: raw.omniMach } : {}) });
+      counts.used += 1;
+    }
+    return { sourceId, quality: choice?.id || null, counts, rows };
+  }
+
+  function quantile(sorted, fraction) {
+    const position = (sorted.length - 1) * fraction, lower = Math.floor(position);
+    return sorted[lower] + (sorted[Math.min(lower + 1, sorted.length - 1)] - sorted[lower]) * (position - lower);
+  }
+  function summarise(rows, key) {
+    const values = rows.map(row => row[key]).filter(Number.isFinite).sort((a, b) => a - b);
+    if (!values.length) return null;
+    return { count: values.length, median: quantile(values, .5), low: quantile(values, .1), high: quantile(values, .9) };
+  }
+
+  // Longest time between used measurements, counted from the start to the end of the interval.
+  function longestGap(rows, start, end) {
+    let last = start, longest = 0;
+    for (const row of rows) { longest = Math.max(longest, row.time - last); last = row.time; }
+    return Math.max(longest, end - last);
+  }
+
+  async function fetchTables(sourceId, start, end, { fetcher = fetch, signal, onProgress = () => {} } = {}) {
+    const source = sources[sourceId];
+    const tables = [];
+    for (const [index, request] of source.requests.entries()) {
+      const describe = { index: index + 1, count: source.requests.length, request };
+      onProgress({ ...describe, step: 'asking' });
+      const answer = await fetcher(serviceUrl, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(requestBody(request, start, end)) });
+      if (!answer.ok) throw new Error(`CDAWeb answered with error ${answer.status} for ${request.dataset}. Please try again in a few minutes.`);
+      const description = await answer.json();
+      const file = description.FileDescription?.[0]?.Name;
+      if (!file) {
+        const empty = /no data/i.test((description.Status || []).join(' '));
+        throw Object.assign(new Error(empty ? `CDAWeb has no ${request.instrument} data for this interval.` : `CDAWeb could not prepare ${request.dataset}: ${(description.Error || []).join(' ') || 'no reason given'}`), { empty });
+      }
+      if (new URL(file).origin !== new URL(serviceUrl).origin) throw new Error('CDAWeb pointed to a file on another server; it was not opened.');
+      onProgress({ ...describe, step: 'loading' });
+      const data = await fetcher(file, { signal });
+      if (!data.ok) throw new Error(`The file for ${request.dataset} could not be loaded (error ${data.status}). Please try again.`);
+      tables.push(parseCsv(await data.text(), request));
+    }
+    return tables;
+  }
+
+  return Object.freeze({ serviceUrl, sources, parseTime, timeText, checkInterval, requestBody, parseCsv, joinRows, derive, analyse, summarise, longestGap, fetchTables });
+}));
+
+  </script>
+  <script>
+/* The Spacecraft page: choose an interval, look at the data, compare windows and take the results away. */
+(function initSpacecraftPage(root, factory) {
+  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data) {
+  'use strict';
+
+  // [key, symbol, quantity, name, short name for the figure]
+  const quantities = [
+    ['B', 'magnetic-field-magnitude', 'magneticField', 'Magnetic field strength'],
+    ['n', 'ion-number-density', 'density', 'Proton density'],
+    ['V', 'bulk-flow-speed', 'speed', 'Flow speed'],
+    ['T', 'ion-temperature', 'temperature', 'Proton temperature'],
+    ['Te', 'electron-temperature', 'temperature', 'Electron temperature'],
+    ['anisotropy', 'proton-temperature-anisotropy', 'dimensionless', 'Temperature anisotropy'],
+    ['betaI', 'ion-plasma-beta', 'dimensionless', 'Proton beta'],
+    ['betaE', 'electron-plasma-beta', 'dimensionless', 'Electron beta'],
+    ['betaTotal', 'total-electron-ion-plasma-beta', 'dimensionless', 'Total beta'],
+    ['vA', 'alfven-speed', 'speed', 'Alfvén speed'],
+    ['machA', 'alfven-mach-number', 'dimensionless', 'Alfvén Mach number'],
+    ['di', 'ion-inertial-length', 'length', 'Proton inertial length'],
+    ['rhoI', 'ion-gyroradius', 'length', 'Proton gyroradius'],
+    ['de', 'electron-inertial-length', 'length', 'Electron inertial length'],
+    ['rhoE', 'electron-gyroradius', 'length', 'Electron gyroradius'],
+    ['fci', 'ion-cyclotron-frequency', 'frequency', 'Proton gyrofrequency'],
+  ].map(([key, id, quantity, name]) => ({ key, id, quantity, name }));
+  const byKey = Object.fromEntries(quantities.map(item => [item.key, item]));
+  const panels = [['B'], ['n'], ['V'], ['T', 'Te'], ['betaI'], ['machA'], ['di', 'rhoI']];
+
+  const examples = [
+    { id: 'shock', source: 'wind', from: '2012-01-21 01:00', to: '2012-01-21 07:00', windows: ['2012-01-21 03:00', '2012-01-21 03:55', '2012-01-21 04:10', '2012-01-21 05:05'], label: 'Interplanetary shock, Wind, 21 January 2012', paper: ['the CfA shock database', 'https://lweb.cfa.harvard.edu/shocks/wi_data/00510/wi_00510.html'] },
+    { id: 'corona', source: 'psp', from: '2021-04-28 09:33', to: '2021-04-28 14:42', label: 'Sub-Alfvénic wind, Parker Solar Probe, 28 April 2021', paper: ['Kasper et al. (2021)', 'https://doi.org/10.1103/PhysRevLett.127.255101'] },
+    { id: 'slow', source: 'solo', from: '2022-09-30 12:00', to: '2022-10-01 00:00', label: 'Alfvénic slow wind, Solar Orbiter, 30 September 2022', paper: ['D’Amicis et al. (2025), interval AS3', 'https://arxiv.org/abs/2512.20098'] },
+    { id: 'sheath', source: 'mms', from: '2015-12-28 01:48', to: '2015-12-28 01:52:30', label: 'Magnetosheath turbulence, MMS 1, 28 December 2015', paper: ['Chettri et al. (2026)', 'https://arxiv.org/abs/2605.25199'] },
+  ];
+
+  function create(app) {
+    const { $, escapeXml, toDisplay, unitLabel, formatNumber, symbolHtml, plotSymbol, plotColors, plotFont, copyText, downloadTextFile, showToast, useInCalculators, theme, meta, hellinger, inline } = app;
+    const svgEscape = escapeXml;
+    const page = { tables: null, request: null, result: null, windows: [null, null], controller: null, timer: null };
+
+    const field = name => $(`craft${name}`);
+    const source = () => Data.sources[field('Source').value];
+    const unitText = quantity => { const unit = unitLabel(quantity); return unit && unit !== 'dimensionless' ? unit : ''; };
+    const shown = (item, value, digits = 3) => formatNumber(toDisplay(item.quantity, value), digits);
+    const number = value => value.toLocaleString('en-GB');
+    const available = () => quantities.filter(item => page.result.rows.some(row => Number.isFinite(row[item.key])));
+
+    /* Form */
+    function renderForm() {
+      field('Source').innerHTML = Object.entries(Data.sources).map(([id, item]) => `<option value="${id}">${escapeXml(item.name)}</option>`).join('');
+      field('Example').innerHTML = '<option value="">Choose …</option>' + examples.map(item => `<option value="${item.id}">${escapeXml(item.label)}</option>`).join('');
+      field('Quality').innerHTML = Data.sources.wind.qualityChoices.map(choice => `<option value="${choice.id}">${escapeXml(choice.label)}</option>`).join('');
+      renderSourceLine();
+    }
+    function renderSourceLine() {
+      const item = source();
+      field('QualityWrap').hidden = !item.qualityChoices;
+      const limit = item.maximumHours >= 48 ? `${item.maximumHours / 24} days` : `${item.maximumHours} hours`;
+      const example = examples.find(entry => entry.id === field('Example').value);
+      field('SourceLine').innerHTML = `${escapeXml(item.region)}. Data from ${item.first}${item.last ? ` to ${item.last}` : ''}; at most ${limit} at a time.${example?.paper ? ` This interval is described in <a href="${example.paper[1]}">${escapeXml(example.paper[0])}</a>.` : ''}`;
+    }
+    function chooseExample() {
+      const example = examples.find(item => item.id === field('Example').value);
+      if (!example) return;
+      field('Source').value = example.source;
+      field('From').value = example.from;
+      field('To').value = example.to;
+      renderSourceLine();
+      load(example.windows);
+    }
+    function status(message, kind = '') {
+      field('Status').textContent = message;
+      field('Status').classList.toggle('calculation-error', kind === 'error');
+    }
+    function busy(on) {
+      field('Load').disabled = on;
+      field('Cancel').hidden = !on;
+      if (!on) { clearInterval(page.timer); page.timer = null; }
+    }
+
+    async function load(windowTexts = null) {
+      const sourceId = field('Source').value, item = Data.sources[sourceId];
+      const start = Data.parseTime(field('From').value), end = Data.parseTime(field('To').value);
+      const problem = Data.checkInterval(item, start, end);
+      if (problem) { status(problem, 'error'); return; }
+      page.controller?.abort();
+      const controller = new AbortController();
+      page.controller = controller;
+      // Nothing of the earlier interval stays, also when the new request fails.
+      Object.assign(page, { tables: null, request: null, result: null, windows: [null, null] });
+      field('Results').hidden = true;
+      clearInterval(page.timer);
+      busy(true);
+      let current = 'Asking NASA CDAWeb …';
+      const began = Date.now();
+      const tell = () => status(`${current}${Date.now() - began > 4000 ? ` ${Math.round((Date.now() - began) / 1000)} s. This can take up to a minute.` : ''}`);
+      tell();
+      page.timer = setInterval(tell, 1000);
+      const limit = setTimeout(() => controller.abort('timeout'), 180e3);
+      try {
+        const tables = await Data.fetchTables(sourceId, start, end, {
+          signal: controller.signal,
+          onProgress: ({ index, count, request, step }) => {
+            current = `${step === 'asking' ? 'Asking NASA CDAWeb for' : 'Loading'} ${request.instrument} data${count > 1 ? ` (${index} of ${count})` : ''} …`;
+            tell();
+          },
+        });
+        if (page.controller !== controller) return;
+        Object.assign(page, { tables, request: { sourceId, start, end, retrieved: new Date() }, windows: [null, null] });
+        if (Array.isArray(windowTexts)) page.windows = windowPairs(windowTexts).map(pair => pair || null);
+        busy(false);
+        analyse();
+        app.updateUrl();
+      } catch (error) {
+        if (page.controller !== controller) return;
+        busy(false);
+        if (controller.signal.aborted) status(controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter interval.' : 'Stopped.', controller.signal.reason === 'timeout' ? 'error' : '');
+        else status(error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message, 'error');
+      } finally { clearTimeout(limit); }
+    }
+
+    function analyse() {
+      const { sourceId, start, end } = page.request;
+      page.result = Data.analyse(sourceId, page.tables, { start, end, quality: field('Quality').value });
+      const item = Data.sources[sourceId], { counts } = page.result;
+      if (!counts.used) {
+        field('Results').hidden = true;
+        const reason = counts.missing > counts.flagged ? 'density, speed, temperature or magnetic field is missing' : counts.flagged ? item.rejects : 'there is no magnetic field at the same time';
+        status(`None of the ${number(counts.total)} measurements can be used: ${reason}.${sourceId === 'ace' ? ' ACE often has no proton density; Wind or OMNI may have it.' : ''}${sourceId === 'mms' ? ' These flags are usually set in the solar wind, where the ion data of MMS are not reliable.' : ''}${item.qualityChoices && page.result.quality === item.qualityChoices[0].id && counts.flagged ? ` You can choose “${item.qualityChoices[1].label}” above.` : ''}`, 'error');
+        return;
+      }
+      status('');
+      field('Results').hidden = false;
+      renderResults();
+    }
+
+    /* Results */
+    function countText(counts, item) {
+      const parts = [];
+      if (counts.flagged) parts.push(`${number(counts.flagged)} left out: ${item.rejects}`);
+      if (counts.screened) parts.push(`${number(counts.screened)} left out: ${item.screens}`);
+      if (counts.missing) parts.push(`${number(counts.missing)} left out: a value is missing`);
+      if (counts.unmatched) parts.push(`${number(counts.unmatched)} left out: not enough data to join plasma and magnetic field`);
+      return `${number(counts.used)} of ${number(counts.total)} measurements are used.${parts.length ? ` ${parts.join('. ')}.` : ''}`;
+    }
+    const durationText = time => time < 120e3 ? `${Math.round(time / 1e3)} seconds` : time < 7200e3 ? `${Math.round(time / 60e3)} minutes` : `${Number((time / 3600e3).toPrecision(2))} hours`;
+    const intervalText = (start, end) => `${Data.timeText(start)} to ${Data.timeText(end)} UTC`;
+    function renderResults() {
+      const { sourceId, start, end } = page.request, item = Data.sources[sourceId], { counts } = page.result;
+      field('Title').textContent = item.name;
+      field('Interval').textContent = intervalText(start, end);
+      field('Counts').textContent = countText(counts, item);
+      const share = counts.used / counts.total, gap = Data.longestGap(page.result.rows, start, end);
+      const reasons = [];
+      if (share < .5) reasons.push(`Only ${Math.max(1, Math.round(share * 100))}% of the measurements are used.`);
+      if (gap > .1 * (end - start)) reasons.push(`There are no usable data for ${durationText(gap)} at a stretch.`);
+      field('Warning').hidden = !reasons.length;
+      field('Warning').textContent = reasons.length ? `${reasons.join(' ')} The medians may not represent the whole interval.` : '';
+      field('Notes').innerHTML = [...item.notes, 'Protons stand for all ions here, so the index i means protons. Every value is calculated for each measurement first; the median is taken afterwards. The Alfvén speed counts protons only: alpha particles at 4% of the proton number would lower it by about 7%.']
+        .map(note => `<li>${escapeXml(note)}</li>`).join('');
+      field('Datasets').innerHTML = item.requests.map(request => `<li>${escapeXml(request.dataset)}, ${escapeXml(request.instrument)}, ${escapeXml(request.investigator)}${request.doi ? `, <a href="https://doi.org/${request.doi}">doi:${request.doi}</a>` : ''}</li>`).join('');
+      renderFigure();
+      renderWindows();
+      renderTable();
+      renderAnisotropy();
+    }
+
+    function windowRows(range) { return range ? page.result.rows.filter(row => row.time >= range[0] && row.time < range[1]) : page.result.rows; }
+    function renderTable() {
+      const chosen = page.windows.filter(Boolean);
+      const columns = chosen.length ? page.windows.map((range, index) => range && { title: `Window ${index + 1}`, rows: windowRows(range), range }).filter(Boolean) : [{ title: 'Median', rows: page.result.rows, range: [page.request.start, page.request.end] }];
+      const both = columns.length === 2;
+      field('TableNote').textContent = chosen.length ? 'Medians in each window, with the 10th and 90th percentiles below.' : 'Medians of the whole interval, with the 10th and 90th percentiles.';
+      const head = `<tr><th>Quantity</th>${columns.map(column => `<th>${column.title}</th>`).join('')}${both ? '<th>Ratio 2 : 1</th>' : ''}</tr>`;
+      const body = available().map(item => {
+        const stats = columns.map(column => Data.summarise(column.rows, item.key));
+        const unit = unitText(item.quantity);
+        const cells = stats.map(value => `<td>${value ? `<strong>${shown(item, value.median)}</strong><span class="craft-range">${shown(item, value.low)}–<wbr>${shown(item, value.high)}</span>` : 'no data'}</td>`).join('');
+        return `<tr><td><span class="craft-name">${escapeXml(item.name)}</span> <span class="nowrap">${symbolHtml(item.id)}${unit ? ` (${unit})` : ''}</span></td>${cells}${both ? `<td>${stats[0] && stats[1] ? formatNumber(stats[1].median / stats[0].median, 3) : ''}</td>` : ''}</tr>`;
+      }).join('');
+      const used = `<tr><td>Measurements used</td>${columns.map(column => `<td>${number(column.rows.length)}</td>`).join('')}${both ? '<td></td>' : ''}</tr><tr><td>Longest time without data</td>${columns.map(column => `<td>${durationText(Data.longestGap(column.rows, ...column.range))}</td>`).join('')}${both ? '<td></td>' : ''}</tr>`;
+      field('Table').innerHTML = `<table class="craft-table"><thead>${head}</thead><tbody>${body}${used}</tbody></table>`;
+      const few = columns.filter(column => column.rows.length < 10);
+      field('TableWarning').hidden = !few.length;
+      field('TableWarning').textContent = few.map(column => `${column.title === 'Median' ? 'This interval' : column.title} has only ${column.rows.length} usable measurement${column.rows.length === 1 ? '' : 's'}.`).join(' ') + (few.length ? ' Medians of so few points are uncertain.' : '');
+      field('Use').disabled = !columns[0].rows.length;
+      field('Use2').disabled = both && !columns[1].rows.length;
+      field('Use').textContent = chosen.length ? `Use ${columns[0].title.toLowerCase()} in the calculators` : 'Use these medians in the calculators';
+      field('Use2').hidden = !both;
+    }
+
+    function renderWindows() {
+      page.windows.forEach((range, index) => {
+        field(`W${index + 1}From`).value = range ? Data.timeText(range[0]) : '';
+        field(`W${index + 1}To`).value = range ? Data.timeText(range[1]) : '';
+      });
+      if (page.windows.some(Boolean)) field('Compare').open = true;
+      field('Clear').disabled = !page.windows.some(Boolean);
+      field('WindowError').hidden = true;
+    }
+    // Four texts give two windows: null when empty, undefined when wrong or not completely inside the interval.
+    function windowPairs(texts) {
+      return [0, 2].map(first => {
+        if (!texts[first] && !texts[first + 1]) return null;
+        const [from, to] = [Data.parseTime(texts[first]), Data.parseTime(texts[first + 1])];
+        return from >= page.request.start && to <= page.request.end && to > from ? [from, to] : undefined;
+      });
+    }
+    function readWindows() {
+      const next = windowPairs(['W1From', 'W1To', 'W2From', 'W2To'].map(name => field(name).value.trim()));
+      const wrong = next.findIndex(pair => pair === undefined);
+      field('WindowError').hidden = wrong < 0;
+      if (wrong >= 0) { field('WindowError').textContent = `Window ${wrong + 1} needs a start and a later end inside the interval, written like ${Data.timeText(page.request.start)}.`; return; }
+      setWindows(next);
+    }
+    function setWindows(windows) {
+      page.windows = windows;
+      renderFigure(); renderWindows(); renderTable();
+      app.updateUrl();
+    }
+
+    /* Figure */
+    const minute = 60e3, hour = 60 * minute, day = 24 * hour;
+    const timeSteps = [10e3, 30e3, minute, 2 * minute, 5 * minute, 10 * minute, 15 * minute, 30 * minute, hour, 2 * hour, 3 * hour, 6 * hour, 12 * hour, day, 2 * day];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function timeTicks(start, end, maximum) {
+      const step = timeSteps.find(value => (end - start) / value <= maximum) || timeSteps[timeSteps.length - 1];
+      const ticks = [];
+      for (let time = Math.ceil(start / step) * step; time <= end; time += step) ticks.push(time);
+      return { ticks, step };
+    }
+    function tickText(time, step) {
+      const iso = new Date(time).toISOString();
+      if (step >= day) return `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]}`;
+      return iso.slice(11, step < minute ? 19 : 16);
+    }
+    const dateText = time => { const iso = new Date(time).toISOString(); return `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`; };
+
+    function spacing(rows) {
+      const steps = rows.slice(1).map((row, index) => row.time - rows[index].time).sort((a, b) => a - b);
+      return steps.length ? steps[steps.length >> 1] : 60e3;
+    }
+    // A line joins neighbours only; one or two missing measurements are bridged, longer gaps stay open.
+    function tracePath(rows, key, quantity, x, y, gap) {
+      const segments = [];
+      let segment = [], last = -Infinity;
+      for (const row of rows) {
+        const value = toDisplay(quantity, row[key]);
+        if (!Number.isFinite(value)) continue;
+        if (row.time - last > gap && segment.length) { segments.push(segment); segment = []; }
+        segment.push([x(row.time), y(value)]);
+        last = row.time;
+      }
+      if (segment.length) segments.push(segment);
+      let path = '', dots = '';
+      for (const points of segments) {
+        if (points.length === 1) { dots += `M${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}h0`; continue; }
+        // Many points per pixel: keep the first, lowest, highest and last of each half pixel.
+        const kept = [];
+        for (let index = 0; index < points.length;) {
+          const column = Math.floor(points[index][0] * 2);
+          let end = index, low = index, high = index;
+          while (end < points.length && Math.floor(points[end][0] * 2) === column) {
+            if (points[end][1] < points[low][1]) low = end;
+            if (points[end][1] > points[high][1]) high = end;
+            end += 1;
+          }
+          [...new Set([index, low, high, end - 1])].sort((a, b) => a - b).forEach(position => kept.push(points[position]));
+          index = end;
+        }
+        path += `M${kept.map(point => `${point[0].toFixed(1)},${point[1].toFixed(1)}`).join('L')}`;
+      }
+      return { path, dots };
+    }
+
+    // At least two numbers on every axis, so that its scale can be read.
+    function axisTicks(range, log, first = 4) {
+      let ticks = [];
+      for (let maximum = first; maximum <= first + 4 && ticks.length < 2; maximum += 1) {
+        ticks = (log ? app.fullLogTicks : app.niceLinearTicks)(range.minimum, range.maximum, maximum).filter(tick => tick >= range.minimum && tick <= range.maximum);
+      }
+      return ticks;
+    }
+
+    function figureSvg(width, colors) {
+      const { rows } = page.result, { start, end, sourceId } = page.request;
+      const narrow = width < 640, left = narrow ? 52 : 66, right = narrow ? 10 : 18, plotHeight = narrow ? 82 : 92, gap = 38, top = page.windows.some(Boolean) ? 58 : 36;
+      const used = panels.map(keys => keys.filter(key => rows.some(row => Number.isFinite(row[key])))).filter(keys => keys.length);
+      const height = top + used.length * (plotHeight + gap) - gap + 52;
+      const x = time => left + (time - start) / (end - start) * (width - left - right);
+      const { ticks, step } = timeTicks(start, end, narrow ? 4 : 8);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const allRows = page.tables[0].length > 1 ? page.tables[page.tables.length > 1 && Data.sources[sourceId].join?.averagePlasma ? 1 : 0] : rows;
+      const joinGap = 3.4 * spacing(allRows);
+      const bottom = top + used.length * (plotHeight + gap) - gap;
+      const shades = page.windows.map((range, index) => range ? `<rect x="${x(Math.max(range[0], start)).toFixed(1)}" y="${top - 28}" width="${Math.max(1, x(Math.min(range[1], end)) - x(Math.max(range[0], start))).toFixed(1)}" height="${bottom - top + 28}" fill="${colors.series[index]}" fill-opacity="0.13"/>${text(String(index + 1), `x="${((x(Math.max(range[0], start)) + x(Math.min(range[1], end))) / 2).toFixed(1)}" y="${top - 34}" text-anchor="middle" font-weight="600"`)}` : '').join('');
+      const drawn = used.map((keys, index) => {
+        const y0 = top + index * (plotHeight + gap), base = y0 + plotHeight;
+        const quantity = byKey[keys[0]].quantity;
+        const values = keys.flatMap(key => rows.map(row => toDisplay(quantity, row[key])).filter(Number.isFinite));
+        let minimum = Infinity, maximum = -Infinity;
+        for (const value of values) { if (value < minimum) minimum = value; if (value > maximum) maximum = value; }
+        const log = minimum > 0 && maximum / minimum > 25;
+        const range = app.rangeWithPadding([minimum, maximum], log);
+        if (!log && range.minimum < 0) range.minimum = 0;
+        const y = app.axisTransform(range.minimum, range.maximum, base, y0, log);
+        const yTicks = axisTicks(range, log);
+        const grid = yTicks.map(tick => `<line x1="${left}" y1="${y(tick).toFixed(1)}" x2="${width - right}" y2="${y(tick).toFixed(1)}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(y(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('');
+        const vertical = ticks.map(tick => `<line x1="${x(tick).toFixed(1)}" y1="${y0}" x2="${x(tick).toFixed(1)}" y2="${base}" stroke="${colors.grid}"/>`).join('');
+        const lines = keys.map((key, series) => {
+          const { path, dots } = tracePath(rows, key, quantity, x, y, joinGap);
+          const color = colors.series[keys.length > 1 ? series : 0];
+          return `${path ? `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/>` : ''}${dots ? `<path d="${dots}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>` : ''}`;
+        }).join('');
+        const unit = unitText(quantity);
+        let offset = left;
+        const names = keys.map((key, series) => {
+          const label = narrow && keys.length > 1 ? '' : byKey[key].name;
+          const mark = keys.length > 1 ? `<line x1="${offset}" y1="${y0 - 14}" x2="${offset + 18}" y2="${y0 - 14}" stroke="${colors.series[series]}" stroke-width="2.4"/>` : '';
+          const from = offset + (keys.length > 1 ? 24 : 0);
+          const part = `${mark}${text(`${plotSymbol(byKey[key].id, 16)}${label ? `<tspan dx="7">${svgEscape(label)}</tspan>` : ''}${series === keys.length - 1 && unit ? `<tspan dx="5">(${svgEscape(unit)})</tspan>` : ''}`, `x="${from}" y="${y0 - 9}"`)}`;
+          offset = from + (label ? label.length * 7.4 + 44 : 46);
+          return part;
+        }).join('');
+        return `<g data-panel="${index}">${vertical}${grid}<path d="M${left},${y0}V${base}H${width - right}" fill="none" stroke="${colors.axis}"/>${lines}${names}<text data-reading="${keys.join(' ')}" fill="${colors.text}" font-size="14" font-weight="600" x="${width - right}" y="${y0 - 9}" text-anchor="end"></text></g>`;
+      }).join('');
+      const labels = ticks.map((tick, index) => {
+        const label = tickText(tick, step), half = label.length * 4;
+        return text(label, `x="${Math.min(width - 2 - half, Math.max(half + 2, x(tick))).toFixed(1)}" y="${bottom + 20}" text-anchor="middle"`);
+      }).join('');
+      const caption = step >= day ? 'Time (UTC)' : `Time on ${dateText(start)}${dateText(end - 1) !== dateText(start) ? ` to ${dateText(end - 1)}` : ''} (UTC)`;
+      const title = `${Data.sources[sourceId].name}, ${intervalText(start, end)}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}" data-left="${left}" data-right="${width - right}" data-top="${top - 6}" data-base="${bottom}"><title>${svgEscape(title)}</title><desc>${svgEscape(methodsText())}</desc><rect width="${width}" height="${height}" fill="${colors.surface}"/>${shades}${drawn}${labels}${text(svgEscape(caption), `x="${(left + width - right) / 2}" y="${bottom + 43}" text-anchor="middle"`)}</svg>`;
+    }
+
+    function renderFigure() {
+      const host = field('Figure');
+      host.innerHTML = figureSvg(app.plotWidth('craftFigure', 270, 1000), plotColors[theme()]);
+      bindFigure(host.querySelector('svg'));
+    }
+
+    function bindFigure(svg) {
+      const make = (name, attributes) => { const element = document.createElementNS('http://www.w3.org/2000/svg', name); Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value)); svg.append(element); return element; };
+      const edge = name => Number(svg.dataset[name]);
+      const { start, end } = page.request, { rows } = page.result;
+      const line = make('line', { y1: edge('top'), y2: edge('base'), class: 'plot-crosshair', visibility: 'hidden' });
+      const band = make('rect', { y: edge('top'), height: edge('base') - edge('top'), class: 'craft-band', visibility: 'hidden' });
+      const at = event => { const frame = svg.getBoundingClientRect(); return (event.clientX - frame.left) * svg.viewBox.baseVal.width / frame.width; };
+      const inside = position => Math.min(edge('right'), Math.max(edge('left'), position));
+      const toTime = position => start + (inside(position) - edge('left')) / (edge('right') - edge('left')) * (end - start);
+      const toX = time => edge('left') + (time - start) / (end - start) * (edge('right') - edge('left'));
+      const readings = [...svg.querySelectorAll('[data-reading]')];
+      let from = null;
+      const nearest = time => {
+        let low = 0, high = rows.length - 1;
+        while (high - low > 1) { const middle = (low + high) >> 1; if (rows[middle].time < time) low = middle; else high = middle; }
+        return time - rows[low].time < rows[high].time - time ? rows[low] : rows[high];
+      };
+      const show = event => {
+        const position = at(event);
+        if (from !== null) {
+          const a = inside(from), b = inside(position);
+          band.setAttribute('x', Math.min(a, b)); band.setAttribute('width', Math.abs(b - a)); band.setAttribute('visibility', 'visible');
+        }
+        if (position < edge('left') - 6 || position > edge('right') + 6) { hide(); return; }
+        const row = nearest(toTime(position));
+        line.setAttribute('x1', toX(row.time)); line.setAttribute('x2', toX(row.time)); line.setAttribute('visibility', 'visible');
+        readings.forEach((reading, index) => {
+          const values = reading.dataset.reading.split(' ').map(key => shown(byKey[key], row[key])).join(' and ');
+          reading.textContent = index === 0 ? `${new Date(row.time).toISOString().slice(11, 19)}   ${values}` : values;
+        });
+      };
+      const hide = () => { line.setAttribute('visibility', 'hidden'); readings.forEach(reading => { reading.textContent = ''; }); };
+      svg.addEventListener('pointerdown', event => { if (event.button) return; from = at(event); svg.setPointerCapture?.(event.pointerId); show(event); });
+      svg.addEventListener('pointermove', show);
+      svg.addEventListener('pointerleave', () => { if (from === null) hide(); });
+      svg.addEventListener('pointercancel', () => { from = null; band.setAttribute('visibility', 'hidden'); hide(); });
+      svg.addEventListener('pointerup', event => {
+        const begin = from, finish = at(event);
+        from = null;
+        band.setAttribute('visibility', 'hidden');
+        if (begin === null || Math.abs(finish - begin) < 8) return;
+        const round = time => Math.round(time / 1000) * 1000;
+        const range = [round(toTime(Math.min(begin, finish))), round(toTime(Math.max(begin, finish)))];
+        const [first, second] = page.windows;
+        setWindows(!first ? [range, null] : !second ? [first, range] : [range, null]);
+      });
+    }
+
+    /* Temperature anisotropy against parallel beta, with the contours of the instability calculators. */
+    function anisotropySvg(width, colors) {
+      const narrow = width < 640, left = narrow ? 48 : 62, right = narrow ? 12 : 20, top = 14, base = narrow ? 300 : 390, height = base + (narrow ? 166 : 118);
+      const points = page.result.rows.filter(row => row.anisotropy > 0 && row.betaPar > 0);
+      const extent = (key, low, high) => points.reduce((range, row) => [Math.min(range[0], row[key]), Math.max(range[1], row[key])], [low, high]);
+      const beta = extent('betaPar', .05, 10), ratio = extent('anisotropy', .2, 5);
+      const x = app.axisTransform(beta[0] / 1.15, beta[1] * 1.15, left, width - right, true), y = app.axisTransform(ratio[0] / 1.15, ratio[1] * 1.15, base, top, true);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const inX = tick => tick >= beta[0] / 1.15 && tick <= beta[1] * 1.15, inY = tick => tick >= ratio[0] / 1.15 && tick <= ratio[1] * 1.15;
+      const grid = axisTicks({ minimum: beta[0] / 1.15, maximum: beta[1] * 1.15 }, true, narrow ? 4 : 7).map(tick => `<line x1="${x(tick).toFixed(1)}" y1="${top}" x2="${x(tick).toFixed(1)}" y2="${base}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${Math.min(width - 14, x(tick)).toFixed(1)}" y="${base + 20}" text-anchor="middle"`)}`).join('')
+        + axisTicks({ minimum: ratio[0] / 1.15, maximum: ratio[1] * 1.15 }, true, 6).map(tick => `<line x1="${left}" y1="${y(tick).toFixed(1)}" x2="${width - right}" y2="${y(tick).toFixed(1)}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(y(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('');
+      const dots = points.map(row => `M${x(row.betaPar).toFixed(1)},${y(row.anisotropy).toFixed(1)}h0`).join('');
+      const curves = [['mirror', 'Mirror', 1, ''], ['proton-cyclotron', 'Proton cyclotron', 1, '7 5'], ['oblique-firehose', 'Oblique firehose', 2, ''], ['parallel-firehose', 'Parallel firehose', 2, '7 5']];
+      const lines = curves.map(([id, , color, dash]) => {
+        let path = '', pen = 'M';
+        for (let step = 0; step <= 240; step += 1) {
+          const value = .01 * 3000 ** (step / 240);
+          const threshold = hellinger(id, value);
+          if (inX(value) && Number.isFinite(threshold) && threshold >= .1 && threshold <= 10 && inY(threshold)) { path += `${pen}${x(value).toFixed(1)},${y(threshold).toFixed(1)}`; pen = 'L'; } else pen = 'M';
+        }
+        return path ? `<path d="${path}" fill="none" stroke="${colors.series[color]}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''}/>` : '';
+      }).join('');
+      const column = (width - left - right) / 2;
+      const legend = curves.map(([, name, color, dash], index) => {
+        const lx = left + (narrow ? 0 : index % 2) * column, ly = base + 74 + (narrow ? index : Math.floor(index / 2)) * 24;
+        return `<line x1="${lx}" y1="${ly}" x2="${lx + 26}" y2="${ly}" stroke="${colors.series[color]}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''}/>${text(name, `x="${lx + 33}" y="${ly + 5}"`)}`;
+      }).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="Proton temperature anisotropy against parallel beta"><title>Proton temperature anisotropy against parallel beta</title><rect width="${width}" height="${height}" fill="${colors.surface}"/>${grid}<path d="${dots}" stroke="${colors.series[0]}" stroke-width="${points.length > 1500 ? 2.6 : 3.6}" stroke-linecap="round" stroke-opacity="${points.length > 1500 ? .35 : .55}"/>${lines}<path d="M${left},${top}V${base}H${width - right}" fill="none" stroke="${colors.axis}"/>${text(`${plotSymbol('parallel-proton-plasma-beta', 17)}`, `x="${(left + width - right) / 2}" y="${base + 45}" text-anchor="middle"`)}${text(plotSymbol('proton-temperature-anisotropy', 17), `x="14" y="${(top + base) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(top + base) / 2})"`)}${legend}</svg>`;
+    }
+    function renderAnisotropy() {
+      const has = page.result.rows.some(row => row.anisotropy > 0);
+      field('AnisotropyCard').hidden = !has;
+      if (has) field('Anisotropy').innerHTML = anisotropySvg(app.plotWidth('craftAnisotropy', 270, 760), plotColors[theme()]);
+    }
+
+    /* Taking results away */
+    function summaryPhrase(rows) {
+      const say = (key, label, unit, scale, digits = 3) => { const value = Data.summarise(rows, key); return value ? `${label} = ${[value.median, value.low, value.high].map(item => formatNumber(item * scale, digits)).join('|').replace(/^([^|]+)\|([^|]+)\|(.+)$/, '$1 ($2–$3)')}${unit ? ` ${unit}` : ''}` : ''; };
+      return [say('B', 'B', 'nT', 1e9), say('n', 'n_p', 'cm⁻³', 1e-6), say('V', 'V', 'km s⁻¹', 1e-3), say('T', 'T_p', 'eV', 1), say('Te', 'T_e', 'eV', 1), say('betaI', 'β_p', '', 1), say('betaE', 'β_e', '', 1), say('vA', 'v_A', 'km s⁻¹', 1e-3), say('machA', 'M_A', '', 1), say('di', 'd_p', 'km', 1e-3), say('rhoI', 'ρ_p', 'km', 1e-3)].filter(Boolean).join(', ');
+    }
+    function methodsText() {
+      const { sourceId, start, end, retrieved } = page.request, item = Data.sources[sourceId], { counts, quality } = page.result;
+      const sets = item.requests.map(request => `${request.dataset}${request.doi ? ` (https://doi.org/${request.doi})` : ''}`).join(', ');
+      const choice = item.qualityChoices?.find(entry => entry.id === quality);
+      const parts = page.windows.some(Boolean)
+        ? page.windows.map((range, index) => range ? `Window ${index + 1}, ${intervalText(...range)} (${number(windowRows(range).length)} measurements): ${summaryPhrase(windowRows(range))}.` : '').filter(Boolean).join(' ')
+        : `${summaryPhrase(page.result.rows)}.`;
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${retrieved.toISOString().slice(0, 10)} (${sets}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). ${number(counts.used)} of ${number(counts.total)} measurements were used${choice ? ` (${choice.label.toLowerCase()})` : ''}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${page.result.rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}. ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')} We acknowledge ${[...new Set(item.requests.map(request => request.investigator))].join('; ')} and NASA CDAWeb for the data.`;
+    }
+    function csvText() {
+      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3]]
+        .filter(([key]) => page.result.rows.some(row => Number.isFinite(row[key])));
+      const comments = [methodsText(), `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
+      const rows = page.result.rows.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : '')].join(','));
+      return [...comments, ['time_UTC', ...columns.map(column => column[1])].join(','), ...rows].join('\n') + '\n';
+    }
+    const fileStem = () => `alfvenica-${page.request.sourceId}-${Data.timeText(page.request.start).replace(/[-: ]/g, '')}`;
+    function useMedians(index) {
+      const rows = windowRows(page.windows[index] || null);
+      const median = key => Data.summarise(rows, key)?.median;
+      const values = [['magnetic-field-magnitude', 'B'], ['ion-number-density', 'n'], ['bulk-flow-speed', 'V'], ['ion-temperature', 'T'], ['electron-temperature', 'Te'], ['electron-number-density', 'ne']]
+        .map(([id, key]) => [id, median(key)]).filter(([, value]) => value > 0);
+      useInCalculators([...values, ['ion-charge-state', 1], ['ion-to-proton-mass-ratio', 1]], !values.some(([id]) => id === 'electron-temperature'));
+    }
+
+    // A copy opened from a file has no address that others can use.
+    const shareUrl = () => location.protocol === 'file:' ? `https://alfvenica.org/${location.search}` : location.href;
+    function urlParameters() {
+      if (!page.request) return {};
+      const compact = time => Data.timeText(time).replace(' ', 'T');
+      const parameters = { sc: page.request.sourceId, from: compact(page.request.start), to: compact(page.request.end) };
+      if (page.result?.quality && page.result.quality !== Data.sources[page.request.sourceId].qualityChoices[0].id) parameters.rows = page.result.quality;
+      page.windows.forEach((range, index) => { if (range) parameters[`w${index + 1}`] = range.map(compact).join('_'); });
+      return parameters;
+    }
+    function openFromUrl(search) {
+      const query = new URLSearchParams(search);
+      if (!Object.hasOwn(Data.sources, query.get('sc') || '')) return;
+      const current = urlParameters();
+      const windows = ['w1', 'w2'].flatMap(key => (query.get(key) || '_').split('_').slice(0, 2));
+      if (page.controller) { page.controller.abort('replaced'); page.controller = null; busy(false); status(''); }
+      field('Source').value = query.get('sc');
+      field('Example').value = '';
+      field('From').value = (query.get('from') || '').replace('T', ' ');
+      field('To').value = (query.get('to') || '').replace('T', ' ');
+      renderSourceLine();
+      const choices = source().qualityChoices || [];
+      if (choices.length) field('Quality').value = (choices.find(choice => choice.id === query.get('rows')) || choices[0]).id;
+      if (page.request && ['sc', 'from', 'to'].every(key => current[key] === query.get(key))) {
+        page.windows = windowPairs(windows).map(pair => pair || null);
+        analyse();
+        app.updateUrl();
+      } else load(windows);
+    }
+
+    function bind() {
+      renderForm();
+      field('Example').addEventListener('change', chooseExample);
+      field('Source').addEventListener('change', () => { field('Example').value = ''; renderSourceLine(); });
+      ['From', 'To'].forEach(name => field(name).addEventListener('input', () => { field('Example').value = ''; }));
+      field('Form').addEventListener('submit', event => { event.preventDefault(); load(); });
+      field('Cancel').addEventListener('click', () => page.controller?.abort('cancelled'));
+      field('Quality').addEventListener('change', () => { if (page.request?.sourceId === 'wind') { analyse(); app.updateUrl(); } });
+      ['W1From', 'W1To', 'W2From', 'W2To'].forEach(name => field(name).addEventListener('change', readWindows));
+      field('Clear').addEventListener('click', () => setWindows([null, null]));
+      field('Use').addEventListener('click', () => useMedians(page.windows[0] ? 0 : page.windows[1] ? 1 : 0));
+      field('Use2').addEventListener('click', () => useMedians(1));
+      field('Link').addEventListener('click', () => copyText(shareUrl(), 'Link copied'));
+      field('Csv').addEventListener('click', () => downloadTextFile(`${fileStem()}.csv`, csvText(), 'text/csv;charset=utf-8'));
+      field('Svg').addEventListener('click', () => downloadTextFile(`${fileStem()}.svg`, figureSvg(980, plotColors.light), 'image/svg+xml;charset=utf-8'));
+      field('Methods').addEventListener('click', () => copyText(methodsText(), 'Methods text copied'));
+      field('AnisotropySvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-anisotropy.svg`, anisotropySvg(760, plotColors.light), 'image/svg+xml;charset=utf-8'));
+    }
+
+    function render() { if (page.result?.counts.used) renderResults(); }
+    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, csvText });
+  }
+
+  return Object.freeze({ create, quantities, examples });
+}));
+
+  </script>
+  <script>
 (function () {
   'use strict';
   const Meta = window.AlfvenicaRelease;
@@ -6048,7 +6931,7 @@ root.AlfvenicaResearch = Object.freeze({
     get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* local file or privacy mode */ } },
   };
-  const validViews = new Set(['calculator', 'plots', 'wind', 'examples', 'notation', 'about']);
+  const validViews = new Set(['calculator', 'plots', 'data', 'wind', 'examples', 'notation', 'about']);
   const hellingerFormulaIds = new Set([
     'hellinger-proton-cyclotron',
     'hellinger-mirror',
@@ -7182,7 +8065,7 @@ root.AlfvenicaResearch = Object.freeze({
     ['sweepMin','sweepMax'].forEach(id=>$(id).addEventListener('input',event=>{if(event.target.value.trim()!=='')schedulePlotRender();}));
     ['sweepYScale','plotOutput1','plotOutput2','plotOutput3'].forEach(id=>$(id).addEventListener('change',schedulePlotRender));
     let plotViewWidth = window.innerWidth;
-    window.addEventListener('resize',()=>{if(state.view==='plots'&&window.innerWidth!==plotViewWidth)schedulePlotRender();plotViewWidth=window.innerWidth;});
+    window.addEventListener('resize',()=>{if(window.innerWidth!==plotViewWidth){if(state.view==='plots')schedulePlotRender();if(state.view==='data')spacecraft.render();}plotViewWidth=window.innerWidth;});
     $('frequencyCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.csv',state.plotCache.hierarchy.frequency.csv,'text/csv;charset=utf-8'));
     $('frequencySvg').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.svg',state.plotCache.hierarchy.frequency.svg,'image/svg+xml;charset=utf-8'));
     $('lengthCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-lengths.csv',state.plotCache.hierarchy.length.csv,'text/csv;charset=utf-8'));
@@ -7190,6 +8073,23 @@ root.AlfvenicaResearch = Object.freeze({
     $('sweepCsv').addEventListener('click',()=>{if(state.plotCache.sweep)downloadTextFile('alfvenica-parameter-sweep.csv',state.plotCache.sweep.csv,'text/csv;charset=utf-8');});
     $('sweepSvg').addEventListener('click',()=>{if(state.plotCache.sweep)downloadTextFile('alfvenica-parameter-sweep.svg',state.plotCache.sweep.svg,'image/svg+xml;charset=utf-8');});
   }
+
+  // Medians of a spacecraft interval become the plasma state of every calculator.
+  function useInCalculators(values, withoutElectrons) {
+    state.plasma.clear();
+    values.forEach(([semanticId, value]) => rememberPlasmaValue(semanticId, value));
+    setView('calculator');
+    selectFormula(state.formulaId);
+    showToast(withoutElectrons ? 'The medians are now in all calculators. The electron temperature was not measured: please enter your own.' : 'The medians are now in all calculators.');
+  }
+  function hellingerContour(id, beta) {
+    try { return formulaById(`hellinger-${id}`).calculate({ beta, A:1 })[0].value; } catch { return NaN; }
+  }
+  const spacecraft = window.AlfvenicaSpacecraftPage.create({
+    $, escapeXml, toDisplay, unitLabel, formatNumber, plotSymbol, plotColors, plotFont, plotWidth, copyText, downloadTextFile, showToast, useInCalculators,
+    axisTransform, rangeWithPadding, niceLinearTicks, fullLogTicks, tickLabel, meta:Meta, hellinger:hellingerContour,
+    symbolHtml: semanticId => MathDisplay.symbol(semanticSymbol(semanticId)), theme: () => state.theme, updateUrl: () => updateViewUrl('data', 'replace'),
+  });
 
   function viewFromUrl() {
     const view = new URLSearchParams(location.search).get('view');
@@ -7199,6 +8099,8 @@ root.AlfvenicaResearch = Object.freeze({
 
   function updateViewUrl(view, mode = 'push') {
     const url = new URL(location.href);
+    ['sc', 'from', 'to', 'rows', 'w1', 'w2'].forEach(name => url.searchParams.delete(name));
+    if (view === 'data') Object.entries(spacecraft.urlParameters()).forEach(([name, value]) => url.searchParams.set(name, value));
     if (view === 'calculator') {
       url.searchParams.delete('view');
       url.hash = state.formulaId || '';
@@ -7206,7 +8108,7 @@ root.AlfvenicaResearch = Object.freeze({
       url.searchParams.set('view', view);
       url.hash = '';
     }
-    const next = `${url.pathname}${url.search}${url.hash}`;
+    const next = `${url.pathname}${url.search.replaceAll('%3A', ':')}${url.hash}`;
     const current = `${location.pathname}${location.search}${location.hash}`;
     if (next === current) return;
     history[mode === 'replace' ? 'replaceState' : 'pushState'](null, '', next);
@@ -7217,9 +8119,10 @@ root.AlfvenicaResearch = Object.freeze({
     state.view = view;
     if (view !== 'calculator') closeSearchSuggestions();
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.viewSection === view || v.id === `${view}View`));
-    document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === (view === 'wind' ? 'data' : view === 'examples' ? 'plots' : view)));
     if (view === 'plots') renderPlotsPage();
     if (view === 'examples') renderExamples();
+    if (view === 'data') spacecraft.render();
     if (view === 'notation') renderNotation();
     if (updateUrl) updateViewUrl(view);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7272,8 +8175,10 @@ root.AlfvenicaResearch = Object.freeze({
     renderPlotStateInputs();
     bindPlotEvents();
     window.AlfvenicaWindWorkbench.init();
+    spacecraft.bind();
     document.querySelector('[data-symbol-glossary-search]').addEventListener('input', renderSymbolGlossary);
     setView(state.view, { updateUrl: false, scroll: false });
+    if (state.view === 'data') spacecraft.openFromUrl(location.search);
 
     $('formulaSearch').addEventListener('input', event => {
       state.search = event.target.value;
@@ -7287,8 +8192,8 @@ root.AlfvenicaResearch = Object.freeze({
     $('formulaSearch').addEventListener('focus', renderSearchSuggestions);
     $('formulaSearch').addEventListener('keydown', onSearchKeydown);
     $('categorySelect').addEventListener('change', e => { state.category = e.target.value; renderCategories(); renderFormulaList(); });
-    $('unitSystem').addEventListener('change', e => { state.unitSystem = Units.hasSystem(e.target.value) ? e.target.value : 'space'; storage.set('alfvenica-units', state.unitSystem); renderFormula(); renderPlotStateInputs(); if (state.view === 'plots') renderPlots(); if (state.view === 'examples') renderExamples(); if (state.view === 'notation') renderNotation(); });
-    $('themeToggle').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; storage.set('alfvenica-theme', state.theme); applyTheme(); if (state.view === 'plots') renderPlots(); });
+    $('unitSystem').addEventListener('change', e => { state.unitSystem = Units.hasSystem(e.target.value) ? e.target.value : 'space'; storage.set('alfvenica-units', state.unitSystem); renderFormula(); renderPlotStateInputs(); if (state.view === 'plots') renderPlots(); if (state.view === 'examples') renderExamples(); if (state.view === 'data') spacecraft.render(); if (state.view === 'notation') renderNotation(); });
+    $('themeToggle').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; storage.set('alfvenica-theme', state.theme); applyTheme(); if (state.view === 'plots') renderPlots(); if (state.view === 'data') spacecraft.render(); });
     $('resetInputs').addEventListener('click', resetInputs);
     $('presetSelect').addEventListener('change', applyPreset);
     $('browseToggle').addEventListener('click', () => setBrowseOpen(!$('browsePanel').classList.contains('open')));
@@ -7304,6 +8209,7 @@ root.AlfvenicaResearch = Object.freeze({
       const id = location.hash.slice(1);
       if (formulaById(id)) selectFormula(id, false);
       setView(viewFromUrl(), { updateUrl: false, scroll: false });
+      if (state.view === 'data') spacecraft.openFromUrl(location.search);
     });
     document.addEventListener('pointerdown', event => {
       if (!event.target.closest('.global-search')) closeSearchSuggestions();
@@ -7336,7 +8242,7 @@ root.AlfvenicaResearch = Object.freeze({
       <nav class="top-nav" aria-label="Primary">
         <button class="nav-button active" type="button" data-view="calculator">Calculator</button>
         <button class="nav-button" type="button" data-view="plots">Plots</button>
-        <button class="nav-button" type="button" data-view="wind">Wind data</button>
+        <button class="nav-button" type="button" data-view="data">Spacecraft</button>
         <button class="nav-button" type="button" data-view="notation">Symbols</button>
         <button class="nav-button" type="button" data-view="about">About</button>
       </nav>
@@ -7520,10 +8426,75 @@ root.AlfvenicaResearch = Object.freeze({
       </div>
     </section>
 
+    <section class="view" data-view-section="data" aria-labelledby="craftHeading">
+      <div class="page-column">
+        <header class="page-header">
+          <h1 id="craftHeading">Spacecraft data</h1>
+          <p>Choose a spacecraft and a time interval. The public data come straight from NASA CDAWeb, and your browser calculates the plasma parameters.</p>
+        </header>
+        <section class="card" aria-label="Choose data">
+          <form id="craftForm" class="craft-form" novalidate>
+            <label class="craft-wide">Example intervals <select id="craftExample" class="select"></select></label>
+            <label>Spacecraft <select id="craftSource" class="select"></select></label>
+            <label>Start (UTC) <input id="craftFrom" class="search-input" type="text" autocomplete="off" placeholder="2022-01-10 00:00"></label>
+            <label>End (UTC) <input id="craftTo" class="search-input" type="text" autocomplete="off" placeholder="2022-01-11 00:00"></label>
+            <label id="craftQualityWrap">Measurements to use <select id="craftQuality" class="select"></select></label>
+            <p id="craftSourceLine" class="craft-wide"></p>
+            <div class="craft-wide craft-buttons"><button id="craftLoad" class="button button-main" type="submit">Get data</button><button id="craftCancel" class="button" type="button" hidden>Stop</button></div>
+          </form>
+          <p id="craftStatus" class="craft-status" role="status" aria-live="polite"></p>
+        </section>
+        <div id="craftResults" hidden>
+          <section class="card" aria-label="Time series">
+            <h2 id="craftTitle"></h2>
+            <p id="craftInterval" class="card-line"></p>
+            <p id="craftCounts" class="card-line"></p>
+            <p id="craftWarning" class="plot-warning" hidden></p>
+            <div id="craftFigure" class="plot-canvas craft-figure"></div>
+            <details id="craftCompare" class="fold">
+              <summary>Compare two windows</summary>
+              <p class="card-line">Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times.</p>
+              <div class="craft-windows">
+                <span>Window 1</span><label>from <input id="craftW1From" class="search-input" type="text" autocomplete="off"></label><label>to <input id="craftW1To" class="search-input" type="text" autocomplete="off"></label>
+                <span>Window 2</span><label>from <input id="craftW2From" class="search-input" type="text" autocomplete="off"></label><label>to <input id="craftW2To" class="search-input" type="text" autocomplete="off"></label>
+              </div>
+              <p id="craftWindowError" class="calculation-error" hidden></p>
+              <button id="craftClear" class="button" type="button">Clear windows</button>
+            </details>
+          </section>
+          <section class="card" aria-label="Plasma parameters">
+            <h2>Plasma parameters</h2>
+            <p id="craftTableNote" class="card-line"></p>
+            <p id="craftTableWarning" class="plot-warning" hidden></p>
+            <div id="craftTable" class="craft-table-wrap"></div>
+            <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button></div>
+          </section>
+          <section id="craftAnisotropyCard" class="card" aria-label="Temperature anisotropy" hidden>
+            <h2>Temperature anisotropy</h2>
+            <p class="card-line">Each point is one measurement. The curves are the instability contours of Hellinger et al. (2006) for a growth rate of 10⁻³ of the proton gyrofrequency. A point beyond a curve does not prove that the plasma is unstable.</p>
+            <div id="craftAnisotropy" class="plot-canvas craft-anisotropy"></div>
+            <div class="plot-actions"><button id="craftAnisotropySvg" class="button" type="button">Download SVG</button></div>
+          </section>
+          <section class="card" aria-label="Save and share">
+            <h2>Save and share</h2>
+            <p class="card-line">The link opens the same interval and windows again. The archive may revise its data later; the CSV file keeps the values used here.</p>
+            <div class="plot-actions"><button id="craftLink" class="button" type="button">Copy link</button><button id="craftCsv" class="button" type="button">Download CSV</button><button id="craftSvg" class="button" type="button">Download figure (SVG)</button><button id="craftMethods" class="button" type="button">Copy methods text</button></div>
+          </section>
+          <section class="card" aria-label="About these data">
+            <h2>About these data</h2>
+            <ul id="craftNotes" class="craft-notes"></ul>
+            <h3>Datasets</h3>
+            <ul id="craftDatasets" class="craft-notes"></ul>
+          </section>
+        </div>
+        <p class="page-end">You can also analyse <a href="?view=wind">a Wind file that you prepared yourself</a>.</p>
+      </div>
+    </section>
+
     <section class="view wind-workbench" data-view-section="wind" data-wind-workbench aria-label="Wind interval workbench">
       <div class="page-column">
         <header class="page-header">
-          <h1>Wind data</h1>
+          <h1>Prepared Wind file</h1>
           <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Files stay in your browser. This page is experimental.</p>
         </header>
         <section class="card" aria-label="Local import">
@@ -7623,7 +8594,7 @@ root.AlfvenicaResearch = Object.freeze({
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
           <h2>Sources and privacy</h2>
-          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere.</p>
+          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere. The Spacecraft page asks NASA CDAWeb for the data you choose; only the dataset names and the time interval are sent.</p>
           <h2>AI-assisted development</h2>
           <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
           <h2>Corrections and contributions</h2>
@@ -7631,14 +8602,14 @@ root.AlfvenicaResearch = Object.freeze({
         </div>
         <section class="card">
           <h2>How to cite</h2>
-          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.1.0) [Computer software]. <a href="https://github.com/mkchettri8/alfvenica">https://github.com/mkchettri8/alfvenica</a></p>
+          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.2.0) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
           <div class="citation-actions">
             <button id="copyCitation" class="button" type="button">Copy citation</button>
             <button id="copyBibtex" class="button" type="button">Copy BibTeX</button>
           </div>
         </section>
         <aside class="about-identity" aria-label="Project identity">
-          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.1.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.1.0">v2.1.0</a><br>Version DOI pending</p>
+          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.2.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.2.0">v2.2.0</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
         </aside>
       </div>
     </section>
