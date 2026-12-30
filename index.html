@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Alfvenica is a unit-explicit calculator, plotting environment, and reference for space and astrophysical plasma physics, with documented assumptions, sources, and validation evidence.">
+  <meta name="description" content="Alfvenica is a unit-explicit calculator, plotting environment, and reference for space and astrophysical plasma physics, with documented assumptions and sources.">
   <meta name="author" content="Mani K Chettri">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#f6f8f9">
+  <meta name="theme-color" content="#f7f6f2">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="site.webmanifest">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://alfvenica.org/">
   <meta property="og:title" content="Alfvenica — Space Plasma Toolkit">
-  <meta property="og:description" content="A unit-explicit toolkit for space and astrophysical plasma calculations, interpretation, plotting, and validation evidence.">
+  <meta property="og:description" content="A unit-explicit toolkit for space and astrophysical plasma calculations, interpretation, and plotting.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://alfvenica.org/">
   <title>Alfvenica — Space Plasma Toolkit</title>
@@ -30,12 +30,12 @@
     "applicationCategory": "ScientificApplication",
     "applicationSubCategory": "Space and astrophysical plasma physics",
     "operatingSystem": "Any modern web browser",
-    "softwareVersion": "2.0.0",
+    "softwareVersion": "2.1.0",
     "datePublished": "2026-08-05",
-    "dateModified": "2026-09-30",
+    "dateModified": "2026-12-30",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
-    "description": "An open-source, unit-explicit browser toolkit for space and astrophysical plasma calculations, interpretation, plotting, and validation evidence.",
+    "description": "An open-source, unit-explicit browser toolkit for space and astrophysical plasma calculations, interpretation, and plotting.",
     "keywords": ["space plasma physics", "plasma calculator", "kinetic Alfvén waves", "heliophysics", "research software"],
     "author": {
       "@type": "Person",
@@ -60,6 +60,8 @@
   <script src="validation.js" defer></script>
   <script src="reproducible-export.js" defer></script>
   <script src="search.js" defer></script>
+  <script src="math-display.js" defer></script>
+  <script src="page-text.js" defer></script>
   <script src="research-browser.js" defer></script>
   <script src="wind-workbench.js" defer></script>
   <script src="app.js" defer></script>
@@ -69,7 +71,7 @@
   <header class="site-header">
     <div class="header-inner">
       <button class="brand" id="brandButton" type="button" aria-label="Open calculator home">
-        <img class="brand-mark" src="assets/favicon.svg" alt="" width="30" height="30">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="34" height="34">
         <span class="brand-copy">
           <span class="brand-name">Alfvenica</span>
           <span class="brand-subtitle">Space Plasma Toolkit</span>
@@ -78,305 +80,238 @@
       <nav class="top-nav" aria-label="Primary">
         <button class="nav-button active" type="button" data-view="calculator">Calculator</button>
         <button class="nav-button" type="button" data-view="plots">Plots</button>
-        <button class="nav-button" type="button" data-view="wind">Wind workbench</button>
-        <button class="nav-button" type="button" data-view="examples">Examples</button>
-        <button class="nav-button" type="button" data-view="validation">Validation</button>
-        <button class="nav-button" type="button" data-view="notation">Notation</button>
+        <button class="nav-button" type="button" data-view="wind">Wind data</button>
+        <button class="nav-button" type="button" data-view="notation">Symbols</button>
         <button class="nav-button" type="button" data-view="about">About</button>
       </nav>
       <div class="header-controls">
         <label class="control-label" for="unitSystem">Units</label>
-        <select id="unitSystem" class="compact-select" aria-label="Unit system">
+        <select id="unitSystem" class="select" aria-label="Unit system">
           <option value="space">Space</option>
           <option value="si">SI display</option>
           <option value="cgs">CGS-oriented (mixed)</option>
         </select>
-        <button id="themeToggle" class="text-button" type="button">Dark mode</button>
+        <button id="themeToggle" class="button" type="button">Dark</button>
       </div>
     </div>
   </header>
 
   <main id="main">
     <section id="calculatorView" class="view active" aria-labelledby="calculatorHeading">
-      <div class="intro-band">
-        <div class="intro-copy">
-          <p class="eyebrow">Unit-explicit scientific calculator</p>
-          <h1 id="calculatorHeading">Space-plasma parameters, with assumptions visible.</h1>
-          <p>Search a formula, enter the plasma state, and inspect the calculation, units, scope, and source in one place.</p>
-        </div>
-        <div class="global-search">
-          <label for="formulaSearch" class="field-label">Search all calculators</label>
-          <div class="search-combobox">
-            <input id="formulaSearch" class="search-input" type="search" placeholder="e.g. plasma beta, μ, Debye length" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false" aria-describedby="searchStatus">
-            <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Matching calculators" hidden></div>
-          </div>
-          <p id="searchStatus" class="search-status" aria-live="polite">Type to search formula names, canonical symbols, parameters, and common aliases.</p>
-        </div>
-      </div>
-
+      <h1 id="calculatorHeading" class="visually-hidden">Space-plasma calculator</h1>
       <div class="calculator-shell">
-        <aside class="formula-browser" aria-label="Formula browser">
-          <div class="browser-sticky">
-            <p class="field-label desktop-category-label">Browse by category</p>
-            <label for="categorySelect" class="field-label mobile-category-label">Category</label>
-            <select id="categorySelect" class="category-select" aria-label="Formula category"></select>
-            <nav id="categoryNav" class="category-nav" aria-label="Formula categories"></nav>
+        <aside class="formula-browser card" aria-label="Find a calculator">
+          <div class="global-search">
+            <label for="formulaSearch" class="field-label">Find a calculator</label>
+            <div class="search-combobox">
+              <input id="formulaSearch" class="search-input" type="search" placeholder="beta, μ, Debye length …" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false" aria-describedby="searchStatus">
+              <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Matching calculators" hidden></div>
+            </div>
+            <p id="searchStatus" class="visually-hidden" aria-live="polite"></p>
           </div>
-          <div id="formulaList" class="formula-list" role="listbox" aria-label="Available formulas"></div>
+          <button id="browseToggle" class="button browse-toggle" type="button" aria-expanded="false" aria-controls="browsePanel">Browse all calculators</button>
+          <div id="browsePanel" class="browse-panel">
+            <select id="categorySelect" class="select" aria-label="Show one group of calculators"></select>
+            <div id="formulaList" class="formula-list" role="listbox" aria-label="Calculators"></div>
+          </div>
         </aside>
 
-        <article class="formula-detail" aria-live="polite">
-          <div id="formulaEmpty" class="empty-state" hidden>
-            <h2>No formula found</h2>
-            <p>Try a broader search term or choose another category.</p>
-          </div>
+        <article class="formula-detail card">
           <div id="formulaContent">
             <header class="formula-header">
-              <p id="formulaCategory" class="eyebrow"></p>
               <h2 id="formulaName">Total electron-ion beta</h2>
-              <div id="formulaEquation" class="equation" role="math" aria-label="Formula equation"></div>
               <p id="formulaDescription" class="formula-description"></p>
+              <div id="formulaEquation" class="equation"></div>
+              <p id="formulaWhere" class="equation-where"></p>
             </header>
-
-            <section id="environmentBar" class="environment-bar" aria-labelledby="environmentHeading">
-              <div>
-                <h3 id="environmentHeading">Environment preset</h3>
-                <p>Presets provide illustrative starting values. Review every input before scientific use.</p>
-              </div>
-              <div class="environment-controls">
-                <select id="presetSelect" class="standard-select" aria-label="Environment preset"></select>
-                <button id="applyPreset" class="secondary-button" type="button">Apply</button>
-              </div>
-            </section>
 
             <div class="calculation-grid">
               <section class="input-panel" aria-labelledby="inputsHeading">
                 <div class="panel-heading">
                   <h3 id="inputsHeading">Inputs</h3>
-                  <button id="resetInputs" class="text-button" type="button">Reset</button>
+                  <button id="resetInputs" class="button" type="button">Reset</button>
+                </div>
+                <div id="environmentBar" class="example-bar">
+                  <label for="presetSelect">Example values</label>
+                  <select id="presetSelect" class="select"></select>
                 </div>
                 <div id="inputGrid" class="input-grid"></div>
+                <p id="carriedNote" class="carried-note" hidden></p>
                 <div id="calculationError" class="calculation-error" role="alert" hidden></div>
               </section>
 
               <section class="result-panel" aria-labelledby="resultsHeading">
-                <div class="panel-heading">
-                  <h3 id="resultsHeading">Results</h3>
-                  <div class="result-actions">
-                    <button id="copyResults" class="text-button" type="button">Copy values</button>
-                    <button id="copyLatex" class="text-button" type="button">Copy LaTeX</button>
-                    <button class="text-button" type="button" data-download-calculation-record>Download record</button>
-                  </div>
+                <div class="panel-heading"><h3 id="resultsHeading">Results</h3></div>
+                <dl id="resultList" class="result-list" aria-live="polite"></dl>
+                <p id="formulaNote" class="result-note"></p>
+                <section class="calculation-warnings" data-calculation-warnings aria-label="Limits of this result" aria-live="polite" hidden>
+                  <div data-calculation-warning-list></div>
+                </section>
+                <div class="result-actions">
+                  <button id="copyResults" class="button" type="button">Copy values</button>
+                  <button id="copyLatex" class="button" type="button">Copy LaTeX</button>
+                  <button class="button" type="button" title="JSON record includes canonical inputs and outputs, formula provenance, display units, and active applicability warnings." data-download-calculation-record>Download record</button>
                 </div>
-                <dl id="resultList" class="result-list"></dl>
-                <p class="reproducible-record-note">JSON record includes canonical inputs and outputs, formula provenance, display units, and active applicability warnings.</p>
               </section>
             </div>
 
-            <section class="calculation-warnings" data-calculation-warnings aria-label="Calculation applicability warnings" aria-live="polite" hidden>
-              <div data-calculation-warning-list></div>
+            <section class="formula-notes" aria-label="About this result">
+              <div>
+                <h3>Using the result</h3>
+                <p id="formulaAbout"></p>
+              </div>
+              <div id="assumptionBlock">
+                <h3>Assumptions</h3>
+                <ul id="assumptionList"></ul>
+              </div>
+              <div>
+                <h3>References</h3>
+                <ul id="referenceList"></ul>
+              </div>
+              <div>
+                <h3>Related calculators</h3>
+                <div id="relatedFormulaList" class="related-formula-list"></div>
+              </div>
             </section>
 
-            <section class="symbol-definitions" data-symbol-definitions aria-label="Symbols and definitions">
-              <div class="symbol-definitions-heading">
-                <div>
-                  <h3>Symbols &amp; Definitions</h3>
-                  <p>Meanings, units, and conventions used by this calculator.</p>
-                </div>
-                <p class="symbol-definitions-status" data-symbol-definitions-status aria-live="polite"></p>
-              </div>
-              <div class="symbol-table-wrap">
-                <table class="symbol-table">
-                  <thead><tr><th>Symbol</th><th>Name and physical definition</th><th>Role here</th><th>Unit and convention</th></tr></thead>
-                  <tbody data-symbol-definitions-body></tbody>
-                </table>
-              </div>
-            </section>
+            <details class="fold" data-symbol-definitions aria-label="Symbols and definitions">
+              <summary>Symbols and units</summary>
+              <table class="symbol-table">
+                <thead><tr><th>Symbol</th><th>Meaning</th><th>Units</th></tr></thead>
+                <tbody data-symbol-definitions-body></tbody>
+              </table>
+            </details>
 
-            <section class="scientific-notes" aria-labelledby="notesHeading">
-              <h3 id="notesHeading">Scientific context</h3>
-              <div class="interpretation-grid">
-                <div class="interpretation-block">
-                  <h4>Physical significance</h4>
-                  <p id="physicalSignificance"></p>
-                  <h4 class="subheading">Common research uses</h4>
-                  <ul id="researchUseList"></ul>
-                </div>
-                <div class="interpretation-block">
-                  <h4>How to read the result</h4>
-                  <p id="interpretationGuide"></p>
-                  <div class="related-formulas">
-                    <h4>Related calculators</h4>
-                    <div id="relatedFormulaList" class="related-formula-list"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="notes-grid">
-                <div>
-                  <h4>Assumptions and scope</h4>
-                  <ul id="assumptionList"></ul>
-                  <p id="formulaNote" class="formula-note"></p>
-                </div>
-                <div>
-                  <h4>References</h4>
-                  <ul id="referenceList" class="reference-list"></ul>
-                </div>
-              </div>
-              <p class="scientific-feedback"><a id="reportScientificIssue" href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">Report a scientific issue with this calculator</a></p>
-            </section>
+            <p class="scientific-feedback"><a id="reportScientificIssue" href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">Report an error in this calculator</a></p>
           </div>
         </article>
       </div>
     </section>
 
     <section id="plotsView" class="view" aria-labelledby="plotsHeading">
-      <div class="page-column plot-page">
+      <div class="page-column">
         <header class="page-header">
-          <p class="eyebrow">Reproducible visualisation</p>
-          <h1 id="plotsHeading">Scale ordering and parameter dependence.</h1>
-          <p>The plots use the same equations as the calculators, evaluated at each sampled point. Physical applicability remains limited by the assumptions of each model.</p>
+          <h1 id="plotsHeading">Plots</h1>
+          <p>The plots use the same equations as the calculators. The electron density follows from charge neutrality, <span data-plot-neutrality></span>. Points are joined by lines; nothing is smoothed or fitted.</p>
         </header>
 
-        <section class="plot-state-panel" aria-labelledby="plotStateHeading">
-          <div class="plot-section-heading">
-            <div>
-              <h2 id="plotStateHeading">Reference plasma state</h2>
-              <p>Choose a preset or enter the fixed state used by both plotting tools.</p>
-            </div>
-            <div class="plot-heading-actions">
-              <select id="plotPresetSelect" class="standard-select" aria-label="Plot environment preset"></select>
-              <button id="applyPlotPreset" class="secondary-button" type="button">Apply</button>
-              <button id="resetPlotState" class="text-button" type="button">Reset</button>
-            </div>
+        <section class="card" aria-labelledby="plotStateHeading">
+          <div class="panel-heading">
+            <h2 id="plotStateHeading">Plasma state</h2>
+            <button id="resetPlotState" class="button" type="button">Reset</button>
+          </div>
+          <div class="example-bar">
+            <label for="plotPresetSelect">Example values</label>
+            <select id="plotPresetSelect" class="select"></select>
+            <a href="?view=examples">Compare examples</a>
           </div>
           <div class="plot-state-grid">
-            <div class="input-group"><label class="input-label" for="plotNi"><span>Ion density</span><span class="input-symbol">nᵢ</span></label><div class="number-wrap"><input id="plotNi" class="number-input" type="number" min="0" step="any"><span id="plotNiUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="input-label" for="plotB"><span>Magnetic field</span><span class="input-symbol">B</span></label><div class="number-wrap"><input id="plotB" class="number-input" type="number" min="0" step="any"><span id="plotBUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="input-label" for="plotTe"><span>Electron temperature</span><span class="input-symbol">Tₑ</span></label><div class="number-wrap"><input id="plotTe" class="number-input" type="number" min="0" step="any"><span id="plotTeUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="input-label" for="plotTi"><span>Ion temperature</span><span class="input-symbol">Tᵢ</span></label><div class="number-wrap"><input id="plotTi" class="number-input" type="number" min="0" step="any"><span id="plotTiUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="input-label" for="plotV"><span>Bulk-flow speed</span><span class="input-symbol">V</span></label><div class="number-wrap"><input id="plotV" class="number-input" type="number" min="0" step="any"><span id="plotVUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="input-label" for="plotZ"><span>Ion charge state</span><span class="input-symbol">Z</span></label><div class="number-wrap"><input id="plotZ" class="number-input" type="number" min="1" step="1"><span class="input-unit">integer</span></div></div>
+            <div class="input-group"><label class="input-label" for="plotNi"><span>Ion density</span><span class="input-symbol" data-plot-symbol="ni"></span></label><div class="number-wrap"><input id="plotNi" class="number-input" type="number" min="0" step="any"><span id="plotNiUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="input-label" for="plotB"><span>Magnetic field</span><span class="input-symbol" data-plot-symbol="B"></span></label><div class="number-wrap"><input id="plotB" class="number-input" type="number" min="0" step="any"><span id="plotBUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="input-label" for="plotTe"><span>Electron temperature</span><span class="input-symbol" data-plot-symbol="Te"></span></label><div class="number-wrap"><input id="plotTe" class="number-input" type="number" min="0" step="any"><span id="plotTeUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="input-label" for="plotTi"><span>Ion temperature</span><span class="input-symbol" data-plot-symbol="Ti"></span></label><div class="number-wrap"><input id="plotTi" class="number-input" type="number" min="0" step="any"><span id="plotTiUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="input-label" for="plotV"><span>Bulk-flow speed</span><span class="input-symbol" data-plot-symbol="V"></span></label><div class="number-wrap"><input id="plotV" class="number-input" type="number" min="0" step="any"><span id="plotVUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="input-label" for="plotZ"><span>Ion charge state</span><span class="input-symbol" data-plot-symbol="Z"></span></label><div class="number-wrap"><input id="plotZ" class="number-input number-input-alone" type="number" min="1" step="1"></div></div>
             <div class="input-group"><label class="input-label" for="plotMu"><span data-plot-mass-ratio-label></span><span class="input-symbol" data-plot-mass-ratio-symbol></span></label><div class="number-wrap"><input id="plotMu" class="number-input" type="number" min="0" step="any"><span class="input-unit" data-plot-mass-ratio-relation></span></div></div>
           </div>
           <div id="plotStateError" class="calculation-error" role="alert" hidden></div>
         </section>
 
-        <section class="plot-card" aria-labelledby="hierarchyHeading">
-          <div class="plot-section-heading">
-            <div>
-              <p class="eyebrow">Ordering diagram</p>
-              <h2 id="hierarchyHeading">Characteristic-scale hierarchy</h2>
-              <p>Logarithmic markers compare standard frequencies and spatial scales for the reference state. Their ordering may change with the selected plasma environment.</p>
+        <div class="plot-grid">
+          <section class="card" aria-labelledby="frequencyHeading">
+            <h2 id="frequencyHeading">Characteristic frequencies</h2>
+            <div id="frequencyHierarchyPlot" class="plot-canvas"></div>
+            <div class="plot-actions">
+              <button id="frequencyCsv" class="button" type="button">Download CSV</button>
+              <button id="frequencySvg" class="button" type="button">Download SVG</button>
             </div>
-          </div>
-          <div class="plot-grid">
-            <figure class="plot-figure">
-              <figcaption><strong>Characteristic frequencies</strong><span>Ion, hybrid, electron, and plasma frequencies</span></figcaption>
-              <div id="frequencyHierarchyPlot" class="plot-canvas" aria-live="polite"></div>
-              <div class="plot-actions">
-                <button id="frequencyCsv" class="text-button" type="button">Download CSV</button>
-                <button id="frequencySvg" class="text-button" type="button">Download SVG</button>
-              </div>
-              <details class="plot-data-details"><summary>View numerical values</summary><div id="frequencyHierarchyTable" class="plot-table-wrap"></div></details>
-            </figure>
-            <figure class="plot-figure">
-              <figcaption><strong>Characteristic lengths</strong><span>Shielding, gyroradius, and inertial scales</span></figcaption>
-              <div id="lengthHierarchyPlot" class="plot-canvas" aria-live="polite"></div>
-              <div class="plot-actions">
-                <button id="lengthCsv" class="text-button" type="button">Download CSV</button>
-                <button id="lengthSvg" class="text-button" type="button">Download SVG</button>
-              </div>
-              <details class="plot-data-details"><summary>View numerical values</summary><div id="lengthHierarchyTable" class="plot-table-wrap"></div></details>
-            </figure>
-          </div>
-        </section>
+            <details class="fold"><summary>Values</summary><div id="frequencyHierarchyTable" class="table-scroll"></div></details>
+          </section>
+          <section class="card" aria-labelledby="lengthHeading">
+            <h2 id="lengthHeading">Characteristic lengths</h2>
+            <div id="lengthHierarchyPlot" class="plot-canvas"></div>
+            <div class="plot-actions">
+              <button id="lengthCsv" class="button" type="button">Download CSV</button>
+              <button id="lengthSvg" class="button" type="button">Download SVG</button>
+            </div>
+            <details class="fold"><summary>Values</summary><div id="lengthHierarchyTable" class="table-scroll"></div></details>
+          </section>
+        </div>
 
-        <section class="plot-card" aria-labelledby="explorerHeading">
-          <div class="plot-section-heading">
-            <div>
-              <p class="eyebrow">Controlled parameter sweep</p>
-              <h2 id="explorerHeading">Parameter-dependence explorer</h2>
-              <p>Vary one input while all other state variables remain fixed. Up to three quantities from the same physical family share a common axis and unit.</p>
-            </div>
-          </div>
+        <section class="card" aria-labelledby="explorerHeading">
+          <h2 id="explorerHeading">Change one quantity</h2>
+          <p class="card-line">All other values stay as in the plasma state above.</p>
           <div class="explorer-controls">
-            <div class="input-group"><label class="field-label" for="sweepVariable">Vary input</label><select id="sweepVariable" class="standard-select"></select></div>
-            <div class="input-group"><label class="field-label" for="sweepMin">Minimum</label><div class="number-wrap"><input id="sweepMin" class="number-input" type="number" step="any"><span id="sweepMinUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="field-label" for="sweepMax">Maximum</label><div class="number-wrap"><input id="sweepMax" class="number-input" type="number" step="any"><span id="sweepMaxUnit" class="input-unit"></span></div></div>
-            <div class="input-group"><label class="field-label" for="sweepSpacing">Sampling</label><select id="sweepSpacing" class="standard-select"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></div>
-            <div class="input-group"><label class="field-label" for="plotFamily">Quantity family</label><select id="plotFamily" class="standard-select"></select></div>
-            <div class="input-group"><label class="field-label" for="plotOutput1">Quantity 1</label><select id="plotOutput1" class="standard-select"></select></div>
-            <div class="input-group"><label class="field-label" for="plotOutput2">Quantity 2</label><select id="plotOutput2" class="standard-select"></select></div>
-            <div class="input-group"><label class="field-label" for="plotOutput3">Quantity 3</label><select id="plotOutput3" class="standard-select"></select></div>
-            <div class="input-group"><label class="field-label" for="sweepYScale">Vertical scale</label><select id="sweepYScale" class="standard-select"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></div>
-            <div class="explorer-update"><button id="updateSweepPlot" class="secondary-button" type="button">Update plot</button></div>
+            <div class="input-group"><label class="field-label" for="sweepVariable">Change</label><select id="sweepVariable" class="select"></select></div>
+            <div class="input-group"><label class="field-label" for="sweepMin">From</label><div class="number-wrap"><input id="sweepMin" class="number-input" type="number" step="any"><span id="sweepMinUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="field-label" for="sweepMax">To</label><div class="number-wrap"><input id="sweepMax" class="number-input" type="number" step="any"><span id="sweepMaxUnit" class="input-unit"></span></div></div>
+            <div class="input-group"><label class="field-label" for="sweepSpacing">Horizontal scale</label><select id="sweepSpacing" class="select"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></div>
+            <div class="input-group"><label class="field-label" for="sweepYScale">Vertical scale</label><select id="sweepYScale" class="select"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></div>
+            <div class="input-group"><label class="field-label" for="plotFamily">Plot</label><select id="plotFamily" class="select"></select></div>
+            <div class="input-group"><label class="field-label" for="plotOutput1">First curve</label><select id="plotOutput1" class="select"></select></div>
+            <div class="input-group"><label class="field-label" for="plotOutput2">Second curve</label><select id="plotOutput2" class="select"></select></div>
+            <div class="input-group"><label class="field-label" for="plotOutput3">Third curve</label><select id="plotOutput3" class="select"></select></div>
           </div>
           <div id="sweepWarning" class="plot-warning" role="status" hidden></div>
-          <div id="sweepPlot" class="plot-canvas plot-canvas-wide" aria-live="polite"></div>
-          <div class="plot-actions plot-actions-wide">
-            <button id="sweepCsv" class="text-button" type="button">Download CSV</button>
-            <button id="sweepSvg" class="text-button" type="button">Download SVG</button>
-          </div>
+          <div id="sweepPlot" class="plot-canvas plot-canvas-wide"></div>
           <p id="plotConfigSummary" class="plot-config-summary"></p>
-          <details class="plot-data-details"><summary>View sampled data</summary><div id="sweepDataTable" class="plot-table-wrap"></div></details>
+          <div class="plot-actions">
+            <button id="sweepCsv" class="button" type="button">Download CSV</button>
+            <button id="sweepSvg" class="button" type="button">Download SVG</button>
+          </div>
+          <details class="fold"><summary>Values</summary><div id="sweepDataTable" class="table-scroll"></div></details>
         </section>
-
-        <div class="method-note">
-          <h2>Scientific use</h2>
-          <p>These plots contain no smoothing, fitting, or interpolated physics. Curves connect direct evaluations of the implemented equations only for readability. A visually smooth trend does not establish model validity, identify a wave mode, or replace uncertainty analysis. Exported files record the displayed values and fixed state.</p>
-        </div>
       </div>
     </section>
 
     <section class="view wind-workbench" data-view-section="wind" data-wind-workbench aria-label="Wind interval workbench">
-      <div class="page-column wind-page">
+      <div class="page-column">
         <header class="page-header">
-          <p class="eyebrow">Development research workflow · WI_H1_SWE only</p>
-          <h1>Wind interval workbench</h1>
-          <p>Import a prepared local Wind CSV and its matching JSON sidecar, inspect exclusions and assumptions, then calculate the four supported proton quantities. Files stay in this browser until you download them.</p>
+          <h1>Wind data</h1>
+          <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Files stay in your browser. This page is experimental.</p>
         </header>
-        <section class="wind-panel" aria-label="Local import">
-          <h2>1. Import prepared files</h2>
+        <section class="card" aria-label="Local import">
+          <h2>1. Choose files</h2>
           <div class="wind-file-grid">
             <label>Prepared CSV <input type="file" accept=".csv,text/csv" data-wind-csv></label>
-            <label>Matching JSON sidecar <input type="file" accept=".json,application/json" data-wind-metadata></label>
-            <label>Verified CDF fit-attribute JSON (optional) <input type="file" accept=".json,application/json" data-wind-evidence></label>
+            <label>Matching JSON metadata <input type="file" accept=".json,application/json" data-wind-metadata></label>
+            <label>CDF fit attributes, JSON (optional) <input type="file" accept=".json,application/json" data-wind-evidence></label>
           </div>
-          <p class="wind-note">The optional evidence file enables only the density-fit component of proton inertial-length uncertainty when it matches the accepted CDF identity. It does not establish full measurement error.</p>
-          <button type="button" class="primary-button" data-wind-import>Inspect import and quality checks</button>
+          <p class="wind-note">The optional file adds the density-fit part of the uncertainty in the proton inertial length. Other measurement errors are not included.</p>
+          <button type="button" class="button button-main" data-wind-import>Check files</button>
           <p class="wind-status" data-wind-status role="status" aria-live="polite">Choose local files to begin.</p>
         </section>
-        <section class="wind-panel" data-wind-intake-panel hidden aria-label="Source, mapping and quality control">
-          <h2>2. Inspect source and quality control</h2>
+        <section class="card" data-wind-intake-panel hidden aria-label="Source, mapping and quality control">
+          <h2>2. Check the data</h2>
           <div data-wind-source></div>
           <div data-wind-qc></div>
-          <h3>Explicit source-column mapping</h3>
+          <h3>Columns</h3>
           <div class="wind-table-scroll" data-wind-mapping></div>
-          <h3>Rejected source rows</h3>
+          <h3>Rejected rows</h3>
           <div class="wind-table-scroll" data-wind-rejections></div>
-          <h3>Declared processing and assumptions</h3>
+          <h3>Assumptions</h3>
           <ul class="wind-assumptions">
-            <li>H⁺ number density and <code>fit_flag=10</code> only; rejected rows never enter a formula.</li>
-            <li>WI_H1_SWE co-reported GSE mean-field components stay paired to their proton spectrum. No independent H0 alignment is performed.</li>
-            <li>Wind trace and perpendicular speeds use W<sub>trace</sub> = √(2kT<sub>trace</sub>/m<sub>p</sub>) and W<sub>⊥</sub> = √(2kT<sub>⊥</sub>/m<sub>p</sub>) separately. Trace speed is never substituted for perpendicular speed.</li>
-            <li>Beta is proton beta; electron pressure for total beta is unavailable. Alfvén speed assumes proton-only mass density, not measured total composition.</li>
-            <li>Nominal 92-second support is declared; exact per-spectrum endpoints and calibration/covariance errors are not established.</li>
+            <li>Only H⁺ density with <code>fit_flag=10</code> is used. Rejected rows never enter a formula.</li>
+            <li>The GSE mean-field components in WI_H1_SWE stay with their own proton spectrum. No separate H0 data are aligned.</li>
+            <li>Trace and perpendicular thermal speeds are W<sub>trace</sub> = √(2k<sub>B</sub>T<sub>trace</sub>/m<sub>p</sub>) and W<sub>⊥</sub> = √(2k<sub>B</sub>T<sub>⊥</sub>/m<sub>p</sub>). One is never used in place of the other.</li>
+            <li>Beta is proton beta, because electron pressure is not available. The Alfvén speed uses the proton mass density only.</li>
+            <li>Each spectrum is taken as 92 seconds long. Exact start and end times, calibration and covariance errors are not known.</li>
           </ul>
-          <button type="button" class="primary-button" data-wind-run>Analyze interval</button>
+          <button type="button" class="button button-main" data-wind-run>Calculate</button>
         </section>
-        <section class="wind-panel" data-wind-results hidden aria-label="Wind analysis results">
-          <h2>3. Review results and limitations</h2>
+        <section class="card" data-wind-results hidden aria-label="Wind analysis results">
+          <h2>3. Results</h2>
           <p class="wind-note" data-wind-results-qc></p>
           <div class="wind-table-scroll" data-wind-summary></div>
-          <h3>Row-by-row series</h3>
+          <h3>Time series</h3>
           <div data-wind-series></div>
-          <h3>Numerical scale ordering</h3>
+          <h3>Proton inertial length and gyroradius</h3>
           <div class="wind-figure" data-wind-figure></div>
-          <p class="wind-note"><strong>Scale proximity or ordering alone does not identify a physical mode.</strong> The figure uses only proton inertial length and perpendicular proton gyroradius in metres.</p>
-          <h3>Uncertainty and robustness remain separate</h3>
+          <p class="wind-note">Two scales that lie close together, or in a certain order, do not identify a wave mode.</p>
+          <h3>Uncertainty and sensitivity</h3>
           <div data-wind-uncertainty></div>
-          <h3>Export local replay materials</h3>
-          <p class="wind-note">Download <code>analysis.json</code> for complete local replay. Companion files provide editable numbers, the figure, and a fact-only Methods draft. Uploaded rows are never placed in the page URL.</p>
+          <h3>Downloads</h3>
+          <p class="wind-note"><code>analysis.json</code> holds everything needed to repeat this calculation. The other files hold the numbers, the figure and a short methods text.</p>
           <div class="wind-export-actions" data-wind-exports></div>
         </section>
       </div>
@@ -385,79 +320,37 @@
     <section id="examplesView" class="view" aria-labelledby="examplesHeading">
       <div class="page-column">
         <header class="page-header">
-          <p class="eyebrow">Worked examples</p>
-          <h1 id="examplesHeading">From a plasma state to the scales that matter.</h1>
-          <p>These examples use illustrative parameter sets to show how the core quantities fit together. They are not reconstructions of specific published events.</p>
+          <h1 id="examplesHeading">Example plasma states</h1>
+          <p>Typical values for a first look, not data from a published event. Check them against your own interval before you use them.</p>
         </header>
         <div id="exampleGrid" class="example-grid"></div>
-        <div class="method-note">
-          <h2>How to use the examples</h2>
-          <p>Open a state in the calculator, then review every input against the interval, instrument cadence, coordinate system, and species definition used in your analysis.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="validationView" class="view" aria-labelledby="validationHeading">
-      <div class="page-column">
-        <header class="page-header">
-          <p class="eyebrow">Scientific evidence</p>
-          <h1 id="validationHeading">How the calculations are checked</h1>
-          <p>Reference comparisons, analytical relations, units, and applicability limits provide different kinds of support. Software consistency and source identity are checked separately; neither establishes that a physical model applies to a particular observation.</p>
-        </header>
-        <div id="validationSummary" class="validation-summary"></div>
-        <section id="implementationIntegrity" class="integrity-card" aria-label="Additional checks">
-          <h2>Additional checks</h2>
-          <p>Additional implementation, regression, and provenance checks are documented in the <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">public test suite</a>. They detect software changes but do not independently validate a physical model.</p>
-        </section>
-        <details class="validation-technical">
-          <summary>Technical validation details</summary>
-          <div class="validation-technical-content">
-            <p>Selected numerical comparisons at stated reference inputs are shown below. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">public tests</a> retain the complete evidence record, methods, and limitations.</p>
-            <div id="validationGroups" class="validation-groups"></div>
-          </div>
-        </details>
-        <div class="method-note">
-          <h2>Limits of these checks</h2>
-          <p>Reference values and unit conversions have independent anchors. Analytical relations test stated identities; applicability checks exercise specific implemented boundaries. Fixed regression cases and execution checks detect unintended software changes, but are not independent scientific benchmarks. These checks do not establish model applicability beyond the exercised boundaries or turn reduced formulas, empirical fits, or simplified instability criteria into general kinetic solvers.</p>
-          <p class="small-text"><a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">Read the formula audit</a> · <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">View public test runs</a></p>
-        </div>
       </div>
     </section>
 
     <section class="view" data-view-section="notation" aria-label="Notation and conventions">
-      <div class="page-column notation-page">
+      <div class="page-column">
         <header class="page-header">
-          <p class="eyebrow">Symbols and units</p>
-          <h1>Notation &amp; Conventions</h1>
-          <p>Definitions, units, species meanings, and conventions used throughout Alfvenica.</p>
+          <h1>Symbols and units</h1>
+          <label class="glossary-search-label">Find a symbol
+            <input class="search-input" data-symbol-glossary-search type="search" placeholder="μ, beta, Debye length …" autocomplete="off">
+          </label>
         </header>
-        <div class="notation-sections" data-notation-sections></div>
-        <section class="unit-system-guide" aria-label="Display unit systems">
-          <div class="unit-system-guide-heading">
-            <p class="eyebrow">Unit display</p>
-            <h2>Unit-system selectors</h2>
-            <p>Unit choices change how values are displayed; the calculated physical quantities remain the same.</p>
-          </div>
-          <div class="unit-system-grid" data-unit-system-guide></div>
+        <section class="card" aria-label="Conventions" data-hide-while-searching>
+          <h2>Conventions</h2>
+          <dl class="definition-rows" data-notation-sections></dl>
         </section>
-        <section class="symbol-glossary" aria-label="Searchable symbol glossary">
-          <div class="glossary-heading">
-            <div>
-              <p class="eyebrow">Symbols and meanings</p>
-              <h2>Searchable symbol glossary</h2>
-              <p>Search symbols, names, and common aliases.</p>
-            </div>
-            <label class="glossary-search-label">Search symbols
-              <input class="search-input" data-symbol-glossary-search type="search" placeholder="e.g. μ, mu, beta, Debye length" autocomplete="off">
-            </label>
-          </div>
-          <p class="search-status" data-symbol-glossary-status aria-live="polite"></p>
-          <div class="symbol-table-wrap glossary-table-wrap">
-            <table class="symbol-table glossary-table">
-              <thead><tr><th>Symbol</th><th>Name and physical definition</th><th>SI and display units</th><th>Species and convention</th></tr></thead>
-              <tbody data-symbol-glossary-body></tbody>
-            </table>
-          </div>
+        <section class="card" aria-label="Display unit systems" data-hide-while-searching>
+          <h2>Display units</h2>
+          <p class="card-line">Angles are shown in degrees and collision rates in s⁻¹ in every choice.</p>
+          <dl class="definition-rows" data-unit-system-guide></dl>
+        </section>
+        <section class="card" aria-label="Searchable symbol glossary">
+          <h2>All symbols</h2>
+          <p class="card-line" data-symbol-glossary-status aria-live="polite"></p>
+          <table class="symbol-table">
+            <thead><tr><th>Symbol</th><th>Meaning</th><th>Units</th></tr></thead>
+            <tbody data-symbol-glossary-body></tbody>
+          </table>
         </section>
       </div>
     </section>
@@ -465,51 +358,32 @@
     <section id="aboutView" class="view" aria-labelledby="aboutHeading">
       <div class="page-column">
         <header class="page-header">
-          <p class="eyebrow">About the project</p>
-          <h1 id="aboutHeading">A transparent formulary for space-plasma work.</h1>
-          <p>Alfvenica is an independent, open-source browser toolkit that brings commonly used space- and astrophysical-plasma calculations together with their units, assumptions, interpretation, and sources. It is intended for researchers, educators, and learners who want to inspect the model behind a number rather than use a black-box result.</p>
+          <h1 id="aboutHeading">About Alfvenica</h1>
+          <p>Alfvenica is an open-source calculator for space and astrophysical plasma physics, for researchers, teachers and students. Each result comes with its units, assumptions and sources.</p>
         </header>
-        <div class="about-grid">
-          <section>
-            <h2>Why I built it</h2>
-            <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
-          </section>
-          <section>
-            <h2>What it is for</h2>
-            <p>Alfvenica combines a searchable calculator, physical interpretation, controlled plotting, illustrative plasma states, explicit model assumptions, primary references, and an in-browser validation report. It supports first-pass estimates, teaching, consistency checks, and transparent methods—not automated wave identification.</p>
-          </section>
-          <section>
-            <h2>Design, units, and privacy</h2>
-            <p>Calculations and plots run locally with explicit unit conventions; input values are not transmitted. Space, SI display, and CGS-oriented mixed choices change how results are shown; the mixed mode is not a complete Gaussian/esu/emu implementation and retains electrical resistivity and conductivity in SI. Each calculator states its assumptions and references.</p>
-          </section>
-          <section>
-            <h2>Scientific basis and validation evidence</h2>
-            <p>Constants cite CODATA 2022, standard coefficient targets cite the 2023 NRL Plasma Formulary, and model-specific entries retain literature references and stated conditions. In-browser checks include independently anchored coefficient comparisons and a unit conversion, alongside analytical, applicability, and numerical consistency checks. Development scaling tests and software integrity checks are documented separately in <a href="?view=validation">Validation</a> and the <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a>.</p>
-          </section>
-          <section>
-            <h2>Scope and limitations</h2>
-            <p>Single-ion, scalar-temperature, fluid, reduced two-fluid, bi-Maxwellian, and frozen-flow assumptions appear in several tools. Characteristic scales are usually ordering scales, not sharp universal boundaries. Alfvenica does not replace kinetic dispersion solvers, instrument pipelines, event context, or uncertainty analysis.</p>
-          </section>
-          <section>
-            <h2>AI-assisted development</h2>
-            <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
-          </section>
-          <section>
-            <h2>Collaboration and feedback</h2>
-            <p>Alfvenica is under continuing development. Scientific corrections, independent benchmarks, documentation improvements, code contributions, feedback, and genuine research collaboration are welcome. <a href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">Report a scientific issue</a> or read the <a href="https://github.com/mkchettri8/alfvenica/blob/main/CONTRIBUTING.md">contribution guide</a>.</p>
-          </section>
-          <aside class="about-identity" aria-label="Project identity">
-            <p class="about-author-note">Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.0.0 · Released 30 September 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.0.0">v2.0.0</a><br>Version DOI pending</p>
-          </aside>
+        <div class="card about-text">
+          <h2>Why I built it</h2>
+          <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
+          <h2>What it does not do</h2>
+          <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
+          <h2>Sources and privacy</h2>
+          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere.</p>
+          <h2>AI-assisted development</h2>
+          <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
+          <h2>Corrections and contributions</h2>
+          <p>Corrections, independent benchmarks, code and research collaboration are welcome. <a href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">Report a scientific issue</a> or read the <a href="https://github.com/mkchettri8/alfvenica/blob/main/CONTRIBUTING.md">contribution guide</a>.</p>
         </div>
-        <section class="citation-box">
-          <h2>Suggested citation</h2>
-          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.0.0) [Computer software]. <a href="https://github.com/mkchettri8/alfvenica">https://github.com/mkchettri8/alfvenica</a></p>
+        <section class="card">
+          <h2>How to cite</h2>
+          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.1.0) [Computer software]. <a href="https://github.com/mkchettri8/alfvenica">https://github.com/mkchettri8/alfvenica</a></p>
           <div class="citation-actions">
-            <button id="copyCitation" class="secondary-button" type="button">Copy citation</button>
-            <button id="copyBibtex" class="secondary-button" type="button">Copy BibTeX</button>
+            <button id="copyCitation" class="button" type="button">Copy citation</button>
+            <button id="copyBibtex" class="button" type="button">Copy BibTeX</button>
           </div>
         </section>
+        <aside class="about-identity" aria-label="Project identity">
+          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.1.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.1.0">v2.1.0</a><br>Version DOI pending</p>
+        </aside>
       </div>
     </section>
   </main>

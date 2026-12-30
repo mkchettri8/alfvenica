@@ -2,6 +2,43 @@
 
 All notable changes to Alfvenica are recorded here.
 
+## 2.1.0 — 2026-12-30
+
+No formula, constant or calculated number changed.
+
+### Changed
+
+- Equations and symbols are drawn as mathematics on every page, with the
+  definitions behind them (for example the sound speed with γ = 5/3 in the
+  Mach-number and magnetosonic calculators) written under the equation.
+- Descriptions, assumptions, notes and warnings are shorter and in plain words.
+  Exported records keep their full wording, apart from the two corrected
+  definitions named below.
+- The opening banner, repeated notices, category column and internal labels were
+  removed, so that the calculator is the first thing on the page.
+- The Validation page was removed. The same checks run automatically after every
+  change, and `FORMULA_AUDIT.md` describes them.
+- Darker and larger text, a new phone layout, and plots that stay readable on a
+  phone, show values under the pointer and update while values are changed.
+  Downloaded figures always have a white background.
+- Values of the plasma state are kept when another calculator is opened.
+- "Copy values" also copies the inputs.
+
+### Fixed
+
+- An invalid or empty input no longer leaves the previous result on the page.
+- The Doppler calculator asks for the angle between the wavevector and the flow,
+  which the formula uses; it was described as the angle to the magnetic field,
+  also in the exported record.
+- A result that is zero at the chosen angle is shown as 0 instead of rounding
+  noise such as 4 × 10⁻¹⁷.
+- The magnetization σ is described as twice the ratio of magnetic to rest-mass
+  energy density, which is what the formula calculates.
+- The Parker Solar Probe example no longer gives a distance of 0.3 AU, because
+  its field of 500 nT belongs much closer to the Sun.
+
+The release source tag is `v2.1.0`. A version-specific DOI is pending.
+
 ## 2.0.0 — 2026-09-30
 
 ### Wind research pathway and reproducibility

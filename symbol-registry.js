@@ -91,7 +91,7 @@
   D('electric-field-magnitude','Electric-field magnitude','E','E','E','Magnitude of the electric field.','electricField');
   D('perpendicular-electric-field-magnitude','Perpendicular electric-field magnitude','E⊥','E_perpendicular','E_\\perp','Magnitude of the electric-field component perpendicular to the magnetic field.','electricField');
   D('electric-magnetic-field-angle','Electric/magnetic-field mutual angle','θ_EB','theta_EB','\\theta_{EB}','Angle between the supplied electric- and magnetic-field directions.','angle');
-  D('propagation-angle-to-magnetic-field','Propagation angle to the magnetic field','θ','theta','\\theta','Angle between the propagation direction and magnetic field.','angle');
+  D('propagation-angle-to-magnetic-field','Propagation angle to the magnetic field','θ','theta','\\theta','Angle between the propagation direction and the magnetic field. In the Doppler-shift calculator: angle between the wavevector and the plasma flow relative to the spacecraft.','angle');
   D('generic-species-charge-magnitude','Species charge magnitude','|qₛ|','|q_s|','|q_s|','Magnitude of the electric charge of the selected species.','charge',{species:{subject:'generic-species'},indexMeaning:[{rendered:'s',meaning:'selected plasma species'}]});
   D('charge-to-elementary-charge-ratio','Charge-to-elementary-charge ratio','|qₛ|/e','|q_s|/e','|q_s|/e','Magnitude of the selected species charge divided by elementary charge.','dimensionless',{species:{subject:'generic-species'}});
   D('adiabatic-index','Adiabatic index','γ','gamma','\\gamma','Adiabatic index supplied to the current fluid relation.','dimensionless');
@@ -206,7 +206,7 @@
   D('upstream-mach-number','Upstream Mach number','M','M','M','Mach number supplied to the hydrodynamic shock-compression relation.','dimensionless');
   D('shock-compression-ratio','Shock compression ratio','r','r','r','Downstream-to-upstream density ratio returned by the implemented hydrodynamic relation.','dimensionless');
   D('strong-shock-compression-limit','Strong-shock compression limit','r∞','r_infinity','r_\\infty','Infinite-Mach-number limit of the implemented shock-compression relation.','dimensionless');
-  D('cold-magnetization-parameter','Cold magnetization parameter','σ','sigma_magnetization','\\sigma','Ratio of magnetic energy density to the implemented cold rest-mass energy density.','dimensionless');
+  D('cold-magnetization-parameter','Cold magnetization parameter','σ','sigma_magnetization','\\sigma','B²/(μ₀ρc²), twice the ratio of magnetic energy density to cold rest-mass energy density.','dimensionless');
   D('alfven-to-light-speed-ratio','Alfvén-to-light-speed ratio','v_A/c','v_A/c','v_A/c','Classical Alfvén speed divided by speed of light.','dimensionless');
   D('electron-cyclotron-to-plasma-frequency-ratio','Electron cyclotron-to-plasma ratio','Ω_ce/ω_pe','Omega_ce/omega_pe','\\Omega_{ce}/\\omega_{pe}','Ratio of electron cyclotron angular frequency to electron plasma angular frequency.','dimensionless');
   D('electron-plasma-to-cyclotron-frequency-ratio','Electron plasma-to-cyclotron ratio','ω_pe/Ω_ce','omega_pe/Omega_ce','\\omega_{pe}/\\Omega_{ce}','Reciprocal electron plasma-to-cyclotron angular-frequency ratio.','dimensionless');

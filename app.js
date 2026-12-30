@@ -7,18 +7,19 @@
   const Guardrails = window.PlasmaDomainGuardrails;
   const PlotRegistry = window.PlasmaPlotRegistry;
   const Insights = window.PlasmaFormulaInsights;
-  const Validation = window.PlasmaValidation;
   const Exporter = window.AlfvenicaReproducibleExport;
   const Search = window.AlfvenicaSearch;
+  const MathDisplay = window.AlfvenicaMath;
+  const PageText = window.AlfvenicaPageText;
   const P = window.PlasmaPhysics;
-  if (!Meta || !Registry || !Symbols || !Units || !Guardrails || !PlotRegistry || !Insights || !Validation || !Exporter || !Search || !P) throw new Error('Alfvenica modules failed to load');
+  if (!Meta || !Registry || !Symbols || !Units || !Guardrails || !PlotRegistry || !Insights || !Exporter || !Search || !MathDisplay || !PageText || !P) throw new Error('Alfvenica modules failed to load');
 
   const $ = id => document.getElementById(id);
   const storage = {
     get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* local file or privacy mode */ } },
   };
-  const validViews = new Set(['calculator', 'plots', 'wind', 'examples', 'validation', 'notation', 'about']);
+  const validViews = new Set(['calculator', 'plots', 'wind', 'examples', 'notation', 'about']);
   const hellingerFormulaIds = new Set([
     'hellinger-proton-cyclotron',
     'hellinger-mirror',
@@ -37,27 +38,30 @@
     suggestionIndex: -1,
     formulaId: '',
     values: new Map(),
+    carried: [],
+    neutral: '',
     lastResults: [],
     lastWarnings: [],
     lastDomainDiagnostics: [],
+    plasma: new Map(),
     plotValues: { ...PlotRegistry.defaultState },
     plotSweep: { variable:'ni', min:0.1e6, max:100e6, spacing:'log', family:'length', outputs:['lambdaDe','de','di'], yScale:'log' },
     plotCache: { hierarchy:{}, sweep:null },
   };
 
   const presets = [
-    { id: 'none', name: 'Keep current values', values: {} },
+    { id: 'none', name: 'Choose …', values: {} },
     { id: 'solar-wind', name: 'Solar wind near 1 AU', values: { ni:5e6, ne:5e6, n:5e6, ns:5e6, B:5e-9, Te:12, Ti:10, Ts:10, T:10, V:400e3, Z:1, mu:1, Tpar:20, Tperp:10, lnLambda:20 } },
-    { id: 'psp', name: 'Parker Solar Probe — 0.3 AU example', values: { ni:300e6, ne:300e6, n:300e6, ns:300e6, B:500e-9, Te:50, Ti:30, Ts:30, T:30, V:300e3, Z:1, mu:1, Tpar:40, Tperp:30, lnLambda:20 } },
-    { id: 'magnetosheath', name: 'MMS — high-β magnetosheath', values: { ni:15e6, ne:15e6, n:15e6, ns:15e6, B:25e-9, Te:50, Ti:200, Ts:200, T:200, V:250e3, Z:1, mu:1, Tpar:100, Tperp:300, lnLambda:18 } },
-    { id: 'psbl', name: 'MMS — outer plasma sheet boundary layer', values: { ni:.3e6, ne:.3e6, n:.3e6, ns:.3e6, B:20e-9, Te:500, Ti:2000, Ts:2000, T:2000, V:600e3, Z:1, mu:1, Tpar:1600, Tperp:2000, lnLambda:20 } },
-    { id: 'aditya', name: 'Aditya-L1 — L1 solar-wind example', values: { ni:6e6, ne:6e6, n:6e6, ns:6e6, B:5e-9, Te:10, Ti:8, Ts:8, T:8, V:400e3, Z:1, mu:1, Tpar:10, Tperp:8, lnLambda:20 } },
+    { id: 'psp', name: 'Near the Sun, strong field (Parker Solar Probe)', values: { ni:300e6, ne:300e6, n:300e6, ns:300e6, B:500e-9, Te:50, Ti:30, Ts:30, T:30, V:300e3, Z:1, mu:1, Tpar:40, Tperp:30, lnLambda:20 } },
+    { id: 'magnetosheath', name: 'Magnetosheath, high beta (MMS)', values: { ni:15e6, ne:15e6, n:15e6, ns:15e6, B:25e-9, Te:50, Ti:200, Ts:200, T:200, V:250e3, Z:1, mu:1, Tpar:100, Tperp:300, lnLambda:18 } },
+    { id: 'psbl', name: 'Outer plasma sheet boundary layer (MMS)', values: { ni:.3e6, ne:.3e6, n:.3e6, ns:.3e6, B:20e-9, Te:500, Ti:2000, Ts:2000, T:2000, V:600e3, Z:1, mu:1, Tpar:1600, Tperp:2000, lnLambda:20 } },
+    { id: 'aditya', name: 'Solar wind at L1 (Aditya-L1)', values: { ni:6e6, ne:6e6, n:6e6, ns:6e6, B:5e-9, Te:10, Ti:8, Ts:8, T:8, V:400e3, Z:1, mu:1, Tpar:10, Tperp:8, lnLambda:20 } },
   ];
 
   const examples = [
-    { id:'solar-wind', title:'Solar wind near 1 AU', description:'A quiet, proton-dominated solar-wind state in the range commonly used for first-pass scale estimates.', state:{niCm3:5,BnT:5,TeEv:12,TiEv:10,VswKms:400,Z:1,mu:1}, preset:'solar-wind' },
-    { id:'magnetosheath', title:'MMS magnetosheath', description:'An illustrative high-beta sheath state for comparing fluid, ion, and electron kinetic scales.', state:{niCm3:15,BnT:25,TeEv:50,TiEv:200,VswKms:250,Z:1,mu:1}, preset:'magnetosheath' },
-    { id:'psbl', title:'Outer plasma sheet boundary layer', description:'An illustrative hot, tenuous outer-PSBL state suitable for KAW scale and regime checks.', state:{niCm3:.3,BnT:20,TeEv:500,TiEv:2000,VswKms:600,Z:1,mu:1}, preset:'psbl' },
+    { id:'solar-wind', title:'Solar wind near 1 AU', description:'Quiet solar wind made of protons and electrons.', state:{niCm3:5,BnT:5,TeEv:12,TiEv:10,VswKms:400,Z:1,mu:1}, preset:'solar-wind' },
+    { id:'magnetosheath', title:'Magnetosheath', description:'Hot, dense plasma behind the bow shock, with beta above one.', state:{niCm3:15,BnT:25,TeEv:50,TiEv:200,VswKms:250,Z:1,mu:1}, preset:'magnetosheath' },
+    { id:'psbl', title:'Outer plasma sheet boundary layer', description:'Hot, thin plasma at the edge of the plasma sheet, where kinetic Alfvén waves are often studied.', state:{niCm3:.3,BnT:20,TeEv:500,TiEv:2000,VswKms:600,Z:1,mu:1}, preset:'psbl' },
   ];
 
   function stripHtml(value) {
@@ -111,8 +115,21 @@
     return state.values.get(formula.id);
   }
 
-  function searchResults() {
-    return Search.findMatches(Registry.formulas, Insights.insights, state.search, state.category, Symbols);
+  // The first result shown for a calculator: the left side of its equation unless the page text names another one.
+  function mainResultIndex(formula, results) {
+    const wanted = PageText.mainResult[formula.id];
+    if (wanted) return results.findIndex(result => result.semanticId === wanted);
+    const left = MathDisplay.plainText(MathDisplay.relationsOf(formula)[0].split(/=|\\approx/)[0]).split('^')[0].trim();
+    const index = results.findIndex(result => result.semanticId && MathDisplay.plainText(MathDisplay.symbolLatex(semanticSymbol(result.semanticId), formula.id)) === left);
+    return Math.max(0, index);
+  }
+  const listSymbols = new Map();
+  function listSymbol(formula) {
+    if (!listSymbols.has(formula.id)) {
+      const results = formula.calculate(Object.fromEntries(formula.inputs.map(input => [input.key, input.default])));
+      listSymbols.set(formula.id, MathDisplay.symbol(semanticSymbol(results[mainResultIndex(formula, results)].semanticId), formula.id));
+    }
+    return listSymbols.get(formula.id);
   }
 
   function setSuggestionActive(index) {
@@ -142,7 +159,9 @@
   function chooseSearchSuggestion(formula) {
     if (!formula) return;
     selectFormula(formula.id, true, true);
-    closeSearchSuggestions();
+    state.search = '';
+    $('formulaSearch').value = '';
+    renderSearchSuggestions();
   }
 
   function appendHighlightedName(element, name, query) {
@@ -159,7 +178,7 @@
     suggestions.replaceChildren();
     if (!query) {
       state.searchMatches = [];
-      $('searchStatus').textContent = 'Type to search formula names, canonical symbols, parameters, and common aliases.';
+      $('searchStatus').textContent = '';
       closeSearchSuggestions();
       return;
     }
@@ -170,7 +189,7 @@
     if (!visibleMatches.length) {
       const empty = document.createElement('p');
       empty.className = 'search-suggestions-empty';
-      empty.textContent = 'No matching calculators. Try a broader term.';
+      empty.textContent = 'Nothing found. Try another word or symbol.';
       suggestions.appendChild(empty);
     } else {
       visibleMatches.forEach((formula, index) => {
@@ -183,10 +202,10 @@
         const name = document.createElement('span');
         name.className = 'search-suggestion-name';
         appendHighlightedName(name, formula.name, query);
-        const category = document.createElement('span');
-        category.className = 'search-suggestion-category';
-        category.textContent = formula.category;
-        option.append(name, category);
+        const symbol = document.createElement('span');
+        symbol.className = 'list-symbol';
+        symbol.innerHTML = listSymbol(formula);
+        option.append(name, symbol);
         option.addEventListener('pointerenter', () => setSuggestionActive(index));
         option.addEventListener('click', () => chooseSearchSuggestion(formula));
         suggestions.appendChild(option);
@@ -217,20 +236,33 @@
 
   function renderCategories() {
     const categories = ['All formulas', ...Registry.categories];
-    $('categoryNav').innerHTML = categories.map(c => `<button class="category-button${c === state.category ? ' active' : ''}" type="button" data-category="${c}">${c}</button>`).join('');
-    $('categorySelect').innerHTML = categories.map(c => `<option value="${c}"${c === state.category ? ' selected' : ''}>${c}</option>`).join('');
-    $('categoryNav').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.category = b.dataset.category; renderCategories(); renderFormulaList(); }));
+    $('categorySelect').innerHTML = categories.map(category => `<option value="${category}"${category === state.category ? ' selected' : ''}>${category === 'All formulas' ? 'All groups' : category}</option>`).join('');
   }
 
   function renderFormulaList() {
-    const results = searchResults();
+    const groups = Registry.categories.filter(category => state.category === 'All formulas' || category === state.category);
+    $('formulaList').innerHTML = groups.map(category => `<div class="formula-group" role="group" aria-label="${category}"><p class="formula-group-name">${category}</p>${Registry.formulas.filter(formula => formula.category === category).map(formula => `<button class="formula-item${formula.id === state.formulaId ? ' active' : ''}" type="button" role="option" aria-selected="${formula.id === state.formulaId}" data-id="${formula.id}"><span>${formula.name}</span><span class="list-symbol">${listSymbol(formula)}</span></button>`).join('')}</div>`).join('');
+    $('formulaList').querySelectorAll('button').forEach(button => button.addEventListener('click', () => selectFormula(button.dataset.id, true, true)));
+  }
+  function markActiveFormula(reveal) {
+    let active = null;
+    $('formulaList').querySelectorAll('.formula-item').forEach(item => {
+      const selected = item.dataset.id === state.formulaId;
+      item.classList.toggle('active', selected);
+      item.setAttribute('aria-selected', String(selected));
+      if (selected) active = item;
+    });
+    // Scroll only the list itself, never the page.
     const list = $('formulaList');
-    list.innerHTML = results.map(f => `<button class="formula-item${f.id === state.formulaId ? ' active' : ''}" type="button" role="option" aria-selected="${f.id === state.formulaId}" data-id="${f.id}"><span class="formula-item-name">${f.name}</span><span class="formula-item-equation">${stripHtml(f.equation)}</span></button>`).join('');
-    list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectFormula(b.dataset.id, true, true)));
-    const empty = results.length === 0;
-    $('formulaEmpty').hidden = !empty;
-    $('formulaContent').hidden = empty;
-    if (!empty && !results.some(f => f.id === state.formulaId) && !state.search.trim()) selectFormula(results[0].id, false);
+    if (reveal && active && list.scrollHeight > list.clientHeight) {
+      const top = active.offsetTop - list.offsetTop;
+      if (top < list.scrollTop || top + active.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 3;
+    }
+  }
+  function setBrowseOpen(open) {
+    $('browsePanel').classList.toggle('open', open);
+    $('browseToggle').setAttribute('aria-expanded', String(open));
+    $('browseToggle').textContent = open ? 'Close the list' : 'Browse all calculators';
   }
 
   function renderPresets() {
@@ -263,117 +295,58 @@
     return presets.some(preset => preset.id !== 'none' && Object.keys(presetChangesForFormula(formula, preset)).length > 0);
   }
 
+  const prose = MathDisplay.prose;
+
   function renderScientificContext(formula) {
-    const insight = Insights.insights[formula.id];
-    if (!insight) throw new Error(`Missing scientific interpretation for ${formula.id}`);
-    $('physicalSignificance').textContent = insight.significance;
-    $('interpretationGuide').textContent = insight.interpretation;
-    $('researchUseList').innerHTML = insight.uses.map(use => `<li>${use}</li>`).join('');
-    $('relatedFormulaList').innerHTML = insight.related.map(id => {
+    const text = PageText.calculators[formula.id];
+    if (!text) throw new Error(`Missing page text for ${formula.id}`);
+    $('formulaDescription').innerHTML = prose(text.line);
+    $('formulaNote').innerHTML = prose(text.note || '');
+    $('formulaNote').hidden = !text.note;
+    $('formulaAbout').innerHTML = prose(text.about);
+    $('assumptionList').innerHTML = text.assumes.map(item => `<li>${prose(item)}</li>`).join('');
+    $('assumptionBlock').hidden = text.assumes.length === 0;
+    $('relatedFormulaList').innerHTML = Insights.insights[formula.id].related.map(id => {
       const related = formulaById(id);
       return related ? `<button class="related-formula-link" type="button" data-related-id="${related.id}">${related.name}</button>` : '';
     }).join('');
     $('relatedFormulaList').querySelectorAll('button').forEach(button => button.addEventListener('click', () => selectFormula(button.dataset.relatedId, true, true)));
   }
 
-  function readableSemanticToken(value) {
-    return String(value || '').replace(/-/g, ' ');
+  function localName(formula, semanticId) { return PageText.localMeaning[formula.id]?.[semanticId]?.[0]; }
+
+  function symbolUnits(symbol) {
+    if (symbol.quantityType === 'angle') return 'degrees, rad';
+    if (symbol.dimensionless) return 'none';
+    const first = symbol.quantityType === 'temperature' ? ['eV', 'K'] : [symbol.canonicalSiUnit];
+    return [...new Set([...first, ...symbol.acceptedDisplayUnits])].map(MathDisplay.unit).join(', ');
   }
 
-  function symbolUnitSummary(symbol) {
-    if (symbol.quantityType === 'temperature') return 'Display units: eV, K · SI temperature unit: K';
-    const parts = [symbol.dimensionless ? 'Dimensionless (1)' : `SI unit: ${symbol.canonicalSiUnit}`];
-    const alternateUnits = symbol.acceptedDisplayUnits.filter(unit => unit !== symbol.canonicalSiUnit);
-    if (alternateUnits.length) parts.push(`Other display units: ${alternateUnits.join(', ')}`);
-    return parts.join(' · ');
-  }
-
-  function symbolDefinitionForDisplay(symbol) {
-    const descriptions = {
-      'vacuum-permeability': 'Magnetic permeability of vacuum used in the SI equations.',
-      'vacuum-permittivity': 'Electric permittivity of vacuum used in the SI equations.',
-    };
-    return descriptions[symbol.id] || symbol.definition;
-  }
-
-  function symbolConventionNotes(symbol) {
-    const notes = [];
-    if (symbol.relationUnicode) notes.push(symbol.relationUnicode);
-    if (symbol.species) {
-      let species = `Species: ${readableSemanticToken(symbol.species.subject)}`;
-      if (symbol.species.reference) species += `; reference: ${readableSemanticToken(symbol.species.reference)}`;
-      notes.push(species);
-    }
-    for (const item of symbol.indexMeaning) notes.push(`Index ${item.rendered}: ${item.meaning}`);
-    const clearerNotes = {
-      'The production relation is m_i = mu m_p.': 'Selected-ion mass follows mᵢ = μmₚ.',
-      'Production inputs store the energy-equivalent k_B T in eV.': 'Temperature in eV represents the energy-equivalent k_B T.',
-    };
-    notes.push(...symbol.conventionNotes.map(note => clearerNotes[note] || note));
-    if (symbol.scope === 'formula-local') notes.push('Meaning specific to this equation.');
-    if (symbol.reviewStatus === 'REVIEW_PENDING') notes.push('Notation or convention remains under review.');
-    if (symbol.reviewStatus === 'QUARANTINED_SCIENCE') notes.push('Scientific convention remains unresolved; this description does not validate the formula.');
-    return notes;
-  }
-
-  function formulaRoleSummary(symbol, use) {
-    const roles = [];
-    if (use.roles.includes('input')) roles.push('Input');
-    if (use.roles.includes('numeric-output')) roles.push('Calculated result');
-    if (use.roles.includes('equation') && !use.roles.some(role => role === 'input' || role === 'numeric-output')) {
-      roles.push({ constant:'Constant', derived:'Derived quantity', index:'Index', 'formula-local':'Equation term' }[symbol.scope] || 'Equation quantity');
-    }
-    const localLabels = use.localLabels.filter(label => label && Search.normalizeText(label) !== Search.normalizeText(symbol.canonicalName));
-    return { roles, localLabels };
-  }
-
-  function formulaSymbolRow(resolved) {
-    const { symbol, use } = resolved;
-    const role = formulaRoleSummary(symbol, use);
-    const roleNote = role.localLabels.length ? `<span class="symbol-local-note">Used here as: ${escapeXml(role.localLabels.join(', '))}</span>` : '';
-    const conventionNotes = symbolConventionNotes(symbol);
-    return `<tr data-semantic-id="${escapeXml(symbol.id)}"><td class="symbol-glyph"><span>${escapeXml(symbol.unicode)}</span><small>${escapeXml(symbol.plainText)}</small></td><td><strong>${escapeXml(symbol.canonicalName)}</strong><span class="symbol-definition">${escapeXml(symbolDefinitionForDisplay(symbol))}</span></td><td><span class="symbol-role">${escapeXml(role.roles.join(' · '))}</span>${roleNote}</td><td><span class="symbol-unit-summary">${escapeXml(symbolUnitSummary(symbol))}</span>${conventionNotes.map(note => `<span class="symbol-convention-note">${escapeXml(note)}</span>`).join('')}</td></tr>`;
+  function symbolRow(symbol, formulaId) {
+    const local = PageText.localMeaning[formulaId]?.[symbol.id];
+    const [meaning, note] = local ? [local[1]] : PageText.symbols[symbol.id];
+    return `<tr data-semantic-id="${escapeXml(symbol.id)}"><td class="symbol-glyph">${MathDisplay.symbol(symbol, formulaId)}</td><td><strong>${escapeXml(local ? local[0] : symbol.canonicalName)}</strong><span>${prose(meaning)}${note ? ` ${prose(note)}` : ''}</span></td><td class="symbol-units">${escapeXml(symbolUnits(symbol))}</td></tr>`;
   }
 
   function renderSymbolsAndDefinitions(formula) {
-    const resolved = Symbols.formulaSymbols(formula);
     const body = document.querySelector('[data-symbol-definitions-body]');
     if (!body) throw new Error('Symbols & Definitions container is missing');
-    body.innerHTML = resolved.map(formulaSymbolRow).join('');
-    const status = document.querySelector('[data-symbol-definitions-status]');
-    status.textContent = 'Definitions shown for this calculator.';
-  }
-
-  function notationSymbolCard(symbol) {
-    const notes = symbolConventionNotes(symbol);
-    return `<article class="notation-symbol-card" data-semantic-id="${escapeXml(symbol.id)}"><div class="notation-symbol-heading"><span class="notation-glyph">${escapeXml(symbol.unicode)}</span><strong>${escapeXml(symbol.canonicalName)}</strong></div><p>${escapeXml(symbolDefinitionForDisplay(symbol))}</p><p class="notation-symbol-meta">${escapeXml(symbolUnitSummary(symbol))}</p>${notes.length ? `<p class="notation-symbol-note">${escapeXml(notes.join(' · '))}</p>` : ''}</article>`;
+    body.innerHTML = Symbols.formulaSymbols(formula).map(({ symbol }) => symbolRow(symbol, formula.id)).join('');
   }
 
   function renderNotationSections() {
     const container = document.querySelector('[data-notation-sections]');
     if (!container) throw new Error('Notation sections container is missing');
-    container.innerHTML = Symbols.notationSections.map(section => {
-      const title = section.id === 'calculation-boundary' ? 'Calculation and display units' : section.title;
-      const summary = section.id === 'calculation-boundary'
-        ? 'Unit choices change how values are displayed. Temperature entered in eV represents the energy-equivalent k_B T; the SI temperature unit is kelvin. Values are converted consistently for each calculation.'
-        : section.summary;
-      return `<section class="notation-section" data-notation-section="${escapeXml(section.id)}"><h2>${escapeXml(title)}</h2><p>${escapeXml(summary)}</p><div class="notation-symbol-grid">${section.symbolIds.map(id => notationSymbolCard(semanticSymbol(id))).join('')}</div></section>`;
-    }).join('');
+    container.innerHTML = PageText.conventions.map(([title, text]) => `<div><dt>${escapeXml(title)}</dt><dd>${prose(text)}</dd></div>`).join('');
   }
 
   function renderUnitSystemGuide() {
     const container = document.querySelector('[data-unit-system-guide]');
     if (!container) throw new Error('Unit-system guide container is missing');
     container.innerHTML = Units.systemIds.map(systemId => {
-      const system = Units.systems[systemId];
-      const selected = systemId === state.unitSystem ? ' data-current-unit-system="true"' : '';
-      return `<article class="unit-system-card"${selected}><h3>${escapeXml(system.label)}</h3><p>${escapeXml(system.shortDescription)}</p><ul>${system.limitations.map(limitation => `<li>${escapeXml(limitation)}</li>`).join('')}</ul></article>`;
+      const { name, text } = PageText.unitSystems[systemId];
+      return `<div><dt>${escapeXml(name)}${systemId === state.unitSystem ? ' <span class="in-use">in use</span>' : ''}</dt><dd>${escapeXml(text)}</dd></div>`;
     }).join('');
-  }
-
-  function glossaryRow(symbol) {
-    const notes = symbolConventionNotes(symbol);
-    return `<tr data-semantic-id="${escapeXml(symbol.id)}"><td class="symbol-glyph"><span>${escapeXml(symbol.unicode)}</span><small>${escapeXml(symbol.plainText)}</small></td><td><strong>${escapeXml(symbol.canonicalName)}</strong><span class="symbol-definition">${escapeXml(symbolDefinitionForDisplay(symbol))}</span></td><td><span class="symbol-unit-summary">${escapeXml(symbolUnitSummary(symbol))}</span></td><td>${notes.length ? notes.map(note => `<span class="symbol-convention-note">${escapeXml(note)}</span>`).join('') : '<span class="symbol-convention-note">No additional project convention note.</span>'}</td></tr>`;
   }
 
   function renderSymbolGlossary() {
@@ -382,8 +355,9 @@
     const status = document.querySelector('[data-symbol-glossary-status]');
     if (!input || !body || !status) throw new Error('Symbol glossary controls are missing');
     const matches = Search.findSymbolMatches(Symbols, input.value);
-    body.innerHTML = matches.map(glossaryRow).join('');
-    status.textContent = `${matches.length} of ${Object.keys(Symbols.symbols).length} symbols shown.`;
+    body.innerHTML = matches.map(symbol => symbolRow(symbol)).join('');
+    document.querySelectorAll('[data-hide-while-searching]').forEach(card => { card.hidden = input.value.trim() !== ''; });
+    status.textContent = input.value.trim() ? `${matches.length} of ${Object.keys(Symbols.symbols).length} symbols` : '';
   }
 
   function renderNotation() {
@@ -396,20 +370,14 @@
     const formula = activeFormula();
     state.formulaId = formula.id;
     const values = currentValues(formula);
-    $('formulaCategory').textContent = formula.category;
     $('formulaName').textContent = formula.name;
-    $('formulaEquation').innerHTML = formula.equation;
-    $('formulaDescription').textContent = formula.description;
-    const supportsPresets = formulaSupportsPresets(formula);
-    $('environmentBar').hidden = !supportsPresets;
-    if (!supportsPresets) $('presetSelect').value = 'none';
+    $('formulaEquation').innerHTML = MathDisplay.equation(formula);
+    const where = MathDisplay.whereLine(formula);
+    $('formulaWhere').innerHTML = where ? `where ${where}` : '';
+    $('formulaWhere').hidden = !where;
+    $('environmentBar').hidden = !formulaSupportsPresets(formula);
     renderScientificContext(formula);
-    $('formulaNote').textContent = formula.note || '';
-    $('formulaNote').hidden = !formula.note;
-
-    const assumptions = formula.assumptions.length ? formula.assumptions : ['Use the stated equation with the displayed units; no additional model assumptions are attached to this definition.'];
-    $('assumptionList').innerHTML = assumptions.map(a => `<li>${a}</li>`).join('');
-    $('referenceList').innerHTML = formula.references.map(r => `<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label}</a></li>`).join('');
+    $('referenceList').innerHTML = formula.references.map(reference => `<li><a href="${reference.url}" target="_blank" rel="noopener noreferrer">${reference.label}</a></li>`).join('');
     const issueUrl = new URL(Meta.scientificIssueUrl);
     issueUrl.searchParams.set('title', `[Science] ${formula.name}`);
     $('reportScientificIssue').href = issueUrl.toString();
@@ -419,23 +387,59 @@
       const step = input.integer ? 1 : (input.step || 'any');
       const min = Number.isFinite(input.min) ? ` min="${toDisplay(input.quantity, input.min)}"` : '';
       const max = Number.isFinite(input.max) ? ` max="${toDisplay(input.quantity, input.max)}"` : '';
-      const label = inputLabel(input);
+      const label = localName(formula, input.semanticId) || inputLabel(input);
       const semantic = semanticSymbol(input.semanticId);
-      const unit = input.quantity === 'dimensionless' && semantic.relationUnicode ? semantic.relationUnicode : unitLabel(input.quantity);
-      return `<div class="input-group"><label class="input-label" for="input-${input.key}"><span>${escapeXml(label)}</span><span class="input-symbol">${escapeXml(semantic.unicode)}</span></label><div class="number-wrap"><input class="number-input" id="input-${input.key}" data-key="${input.key}" data-quantity="${input.quantity}" type="number" inputmode="decimal" step="${step}"${min}${max} value="${Number.isFinite(displayValue) ? Number(displayValue.toPrecision(10)) : ''}"><span class="input-unit">${escapeXml(unit)}</span></div></div>`;
+      const unit = input.semanticId === PlotRegistry.stateSemanticIds.mu ? MathDisplay.inline('m_i/m_p') : escapeXml(unitLabel(input.quantity));
+      return `<div class="input-group"><label class="input-label" for="input-${input.key}"><span>${escapeXml(label)}</span><span class="input-symbol">${MathDisplay.symbol(semantic, formula.id)}</span></label><div class="number-wrap"><input class="number-input${unit ? '' : ' number-input-alone'}" id="input-${input.key}" data-key="${input.key}" data-quantity="${input.quantity}" type="number" inputmode="decimal" step="${step}"${min}${max} value="${Number.isFinite(displayValue) ? Number(displayValue.toPrecision(10)) : ''}">${unit ? `<span class="input-unit">${unit}</span>` : ''}</div></div>`;
     }).join('');
+    showCarriedValues(formula);
     $('inputGrid').querySelectorAll('input').forEach(inputEl => inputEl.addEventListener('input', onInputChange));
     renderSymbolsAndDefinitions(formula);
     calculate();
-    renderFormulaList();
+    markActiveFormula(true);
+  }
+
+  // The plasma state is entered once: these quantities keep their value when another calculator is opened.
+  const plasmaQuantities = new Set(Object.values(PlotRegistry.stateSemanticIds).concat('electron-number-density'));
+  function rememberPlasmaValue(semanticId, value) {
+    if (plasmaQuantities.has(semanticId) && value > 0) state.plasma.set(semanticId, value);
+  }
+  // Values already known are used again. When only one density is known, the other follows from n_e = Z n_i.
+  function carryPlasmaValues(formula) {
+    const values = currentValues(formula);
+    const input = semanticId => formula.inputs.find(item => item.semanticId === semanticId);
+    const electrons = input('electron-number-density'), ions = input('ion-number-density');
+    const known = new Map(state.plasma);
+    state.neutral = '';
+    if (electrons && ions && known.has(electrons.semanticId) !== known.has(ions.semanticId)) {
+      const charge = known.get('ion-charge-state') || 1;
+      if (known.has(ions.semanticId)) known.set(electrons.semanticId, charge * known.get(ions.semanticId));
+      else known.set(ions.semanticId, known.get(electrons.semanticId) / charge);
+      state.neutral = 'n_e=Z n_i';
+    }
+    state.carried = formula.inputs.filter(item => {
+      const value = known.get(item.semanticId);
+      const allowed = plasmaQuantities.has(item.semanticId) && Number.isFinite(value) && !(value < item.min) && !(value > item.max);
+      if (allowed) values[item.key] = value;
+      return allowed && value !== item.default;
+    });
+  }
+  function showCarriedValues(formula) {
+    const symbols = state.carried.map(input => MathDisplay.symbol(semanticSymbol(input.semanticId), formula.id)).join(', ');
+    $('carriedNote').hidden = !symbols;
+    $('carriedNote').innerHTML = symbols ? `Your values are kept for ${symbols}.${state.neutral ? ` The densities follow ${MathDisplay.inline(state.neutral)}.` : ''} Reset brings back the defaults.` : '';
   }
 
   function onInputChange(event) {
     const formula = activeFormula();
     const inputDef = formula.inputs.find(i => i.key === event.target.dataset.key);
     const displayed = Number(event.target.value);
-    if (!inputDef || !Number.isFinite(displayed)) return;
-    currentValues(formula)[inputDef.key] = toCanonical(inputDef.quantity, displayed);
+    if (!inputDef) return;
+    if (event.target.value.trim() === '' || !Number.isFinite(displayed)) { calculate(); return; }
+    const canonical = toCanonical(inputDef.quantity, displayed);
+    currentValues(formula)[inputDef.key] = canonical;
+    rememberPlasmaValue(inputDef.semanticId, canonical);
+    $('presetSelect').value = 'none';
     calculate();
   }
 
@@ -443,49 +447,111 @@
     const container = document.querySelector('[data-calculation-warnings]');
     const list = document.querySelector('[data-calculation-warning-list]');
     if (!container || !list) throw new Error('Calculation warning container is missing');
-    const warningHtml = warnings.map(warning => {
-      const severity = Guardrails.severities[warning.severity];
-      const observed = warning.conditionEvaluated && Number.isFinite(warning.conditionEvaluated.actual)
-        ? `<span class="warning-observed">Observed: ${escapeXml(formatNumber(warning.conditionEvaluated.actual, 6))}</span>`
-        : '';
-      return `<article class="calculation-warning calculation-warning-${warning.severity.toLowerCase()}" data-warning-id="${escapeXml(warning.id)}" data-warning-severity="${escapeXml(warning.severity)}"><div class="warning-heading"><strong>${escapeXml(severity.label)}</strong></div><p>${escapeXml(warning.message)}</p>${observed}<details><summary>Why this warning appears</summary><p>${escapeXml(warning.rationale)}</p><p>Warning ID: ${escapeXml(warning.id)}</p></details></article>`;
-    }).join('');
-    const diagnosticHtml = diagnostics.map(diagnostic => `<article class="calculation-domain-note" data-domain-diagnostic-id="${escapeXml(diagnostic.id)}"><div class="warning-heading"><strong>Model applicability metric</strong></div><p><span class="diagnostic-relation">${escapeXml(diagnostic.quantity)} = ${escapeXml(formatNumber(diagnostic.value, 6))}</span> ${escapeXml(diagnostic.interpretation)}</p></article>`).join('');
-    list.innerHTML = warningHtml + diagnosticHtml;
+    list.innerHTML = warnings.map(warning => `<p class="calculation-warning calculation-warning-${warning.severity.toLowerCase()}" data-warning-id="${escapeXml(warning.id)}" data-warning-severity="${escapeXml(warning.severity)}"><strong>${escapeXml(PageText.severity[warning.severity] || Guardrails.severities[warning.severity].label)}.</strong> ${prose(PageText.warnings[warning.id] || warning.message)}</p>`).join('')
+      + diagnostics.map(diagnostic => `<p class="calculation-domain-note" data-domain-diagnostic-id="${escapeXml(diagnostic.id)}">Here ${prose(diagnostic.quantity)} = ${escapeXml(formatNumber(diagnostic.value, 4))}.</p>`).join('');
     container.hidden = warnings.length === 0 && diagnostics.length === 0;
+  }
+
+  // cos 90° is not exactly zero in floating-point arithmetic. A result that is zero at this angle is shown as 0, not as 10⁻¹⁷.
+  function isRoundingNoise(formula, result) {
+    const angle = formula.inputs.find(input => input.quantity === 'angle');
+    if (!angle || typeof result.value !== 'number' || result.value === 0) return false;
+    const reference = formula.calculate({ ...currentValues(formula), [angle.key]:0.7 }).find(other => other.semanticId === result.semanticId);
+    return Math.abs(result.value) < 1e-12 * Math.abs(reference.value);
+  }
+  function resultText(formula, result) {
+    if (isRoundingNoise(formula, result)) result = { ...result, value:0 };
+    const formatted = result.displayUnit
+      ? { value: formatNumber(result.value), unit: result.displayUnit }
+      : formatQuantity(result.quantity, result.value);
+    return {
+      label: PageText.resultLabels[stripHtml(result.label)] || stripHtml(result.label),
+      value: result.quantity === 'text' ? (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
+      unit: formatted.unit,
+    };
+  }
+  function resultRows(formula, results) {
+    const main = mainResultIndex(formula, results);
+    const ordered = [results[main], ...results.filter((_, index) => index !== main)];
+    return ordered.map((result, index) => {
+      const { label, value, unit } = resultText(formula, result);
+      const named = result.semanticId && !/^[a-z ]{4,}$/i.test(MathDisplay.plainText(MathDisplay.symbolLatex(semanticSymbol(result.semanticId), formula.id)));
+      const symbol = named ? `<span class="result-symbol">${MathDisplay.symbol(semanticSymbol(result.semanticId), formula.id)} =</span> ` : '';
+      return `<div class="result-row${index === 0 ? ' result-main' : ''}${result.quantity === 'text' ? ' result-text' : ''}"><dt>${escapeXml(label)}</dt><dd>${symbol}<span class="result-value">${escapeXml(value)}</span>${unit ? ` <span class="result-unit">${escapeXml(unit)}</span>` : ''}</dd></div>`;
+    }).join('');
+  }
+
+  // Names used by the checks in plasma-physics.js, written as on the page.
+  const checkedNames = {
+    mu:'μ', gamma:'γ', gamma_e:'γ_e', gamma_i:'γ_i', rho_s:'ρ_s', lambda_D:'λ_D', theta:'The angle', angle:'The angle', '|q|/e':'The charge',
+    'ln Lambda':'The Coulomb logarithm', k_perp:'k_⊥', k_parallel:'k_∥', '|k_parallel|':'k_∥', beta_e:'β_e', beta_parallel:'β_∥',
+    beta_perpendicular:'β_⊥', E_perp:'E_⊥', 'delta B':'δB', 'delta v':'δv', 'delta E':'δE', L_n:'L_n', f_plasma:'The plasma-frame frequency',
+  };
+  function errorText(error) {
+    const match = String(error.message).match(/^(.*) (must be .*)$/);
+    if (!match) return 'These values are outside the range of this calculator.';
+    if (match[1] === 'fluctuation energy') return 'δv and δB cannot both be zero.';
+    const name = checkedNames[match[1]] || (/_|^[A-Z]$/.test(match[1]) ? match[1] : `The ${match[1]}`);
+    const rule = {
+      'must be finite':'must be a number', 'must be greater than zero':'must be above zero', 'must be non-negative':'cannot be negative',
+      'must be non-zero':'cannot be zero', 'must be a positive integer':'must be a whole number, 1 or more',
+    }[match[2]] || match[2];
+    return `${name} ${rule}.`;
+  }
+  // Nothing is left on screen that does not belong to the values entered now.
+  function showNoResult(message) {
+    state.lastResults = [];
+    state.lastDomainDiagnostics = [];
+    $('resultList').innerHTML = '';
+    $('calculationError').innerHTML = prose(message);
+    $('calculationError').hidden = !message;
+    setResultButtons(false);
+  }
+  function setResultButtons(enabled) {
+    $('copyResults').disabled = !enabled;
+    document.querySelector('[data-download-calculation-record]').disabled = !enabled;
   }
 
   function calculate() {
     const formula = activeFormula();
     const values = currentValues(formula);
-    const preflightWarnings = Guardrails.evaluate(formula, values, []);
+    const empty = [...$('inputGrid').querySelectorAll('[data-key]')].find(input => input.value.trim() === '' || !Number.isFinite(Number(input.value)));
+    if (empty) {
+      const { semanticId } = formula.inputs.find(input => input.key === empty.dataset.key);
+      const name = localName(formula, semanticId) || semanticSymbol(semanticId).canonicalName;
+      state.lastWarnings = [];
+      renderWarnings([]);
+      showNoResult(`Enter a number for the ${/^(Alfvén|Mach)/.test(name) ? name : name.replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase())}.`);
+      return;
+    }
     try {
-      const results = formula.calculate(values);
-      state.lastResults = results;
-      state.lastWarnings = Guardrails.evaluate(formula, values, results);
-      state.lastDomainDiagnostics = Guardrails.diagnostics(formula, values, results);
-      $('calculationError').hidden = true;
-      $('resultList').innerHTML = results.map(result => {
-        const formatted = result.displayUnit
-          ? { value: formatNumber(result.value), unit: result.displayUnit }
-          : formatQuantity(result.quantity, result.value);
-        return `<div class="result-row"><dt>${result.label}</dt><dd>${result.symbol ? `<span class="result-symbol">${result.symbol}</span>` : ''}<span>${formatted.value}</span>${formatted.unit ? `<span class="result-unit">${formatted.unit}</span>` : ''}</dd></div>`;
-      }).join('');
-      renderWarnings(state.lastWarnings, state.lastDomainDiagnostics);
+      const preflightWarnings = Guardrails.evaluate(formula, values, []);
+      try {
+        const results = formula.calculate(values);
+        state.lastResults = results;
+        state.lastWarnings = Guardrails.evaluate(formula, values, results);
+        state.lastDomainDiagnostics = Guardrails.diagnostics(formula, values, results);
+        $('calculationError').hidden = true;
+        $('resultList').innerHTML = resultRows(formula, results);
+        renderWarnings(state.lastWarnings, state.lastDomainDiagnostics);
+        setResultButtons(true);
+      } catch (error) {
+        state.lastWarnings = preflightWarnings;
+        renderWarnings(preflightWarnings);
+        // A warning that already explains the problem is not repeated.
+        showNoResult(preflightWarnings.some(warning => warning.severity === 'INVALID') ? '' : errorText(error));
+      }
     } catch (error) {
-      state.lastResults = [];
-      state.lastWarnings = preflightWarnings;
-      state.lastDomainDiagnostics = [];
-      $('resultList').innerHTML = '';
-      renderWarnings(preflightWarnings);
-      $('calculationError').textContent = error.message || 'The supplied values are outside the calculator domain.';
-      $('calculationError').hidden = false;
+      state.lastWarnings = [];
+      renderWarnings([]);
+      showNoResult(errorText(error));
     }
   }
 
   function selectFormula(id, updateHash = true, revealOnCompactLayout = false) {
     if (!formulaById(id)) return;
     state.formulaId = id;
+    carryPlasmaValues(formulaById(id));
     if (updateHash) {
       const url = new URL(location.href);
       url.searchParams.delete('view');
@@ -493,6 +559,7 @@
       history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     }
     renderFormula();
+    if (revealOnCompactLayout) setBrowseOpen(false);
     if (revealOnCompactLayout && window.matchMedia('(max-width: 900px)').matches) {
       requestAnimationFrame(() => document.querySelector('.formula-detail').scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
@@ -500,7 +567,13 @@
 
   function resetInputs() {
     const formula = activeFormula();
+    // The shared plasma values go back to their defaults in every calculator that has been opened.
+    const reset = new Set(formula.inputs.map(input => input.semanticId).filter(id => plasmaQuantities.has(id)));
+    reset.forEach(id => state.plasma.delete(id));
+    state.values.forEach((values, id) => formulaById(id).inputs.forEach(input => { if (reset.has(input.semanticId)) values[input.key] = input.default; }));
     state.values.set(formula.id, Object.fromEntries(formula.inputs.map(i => [i.key, i.default])));
+    state.carried = [];
+    $('presetSelect').value = 'none';
     renderFormula();
   }
 
@@ -514,8 +587,12 @@
       return;
     }
     Object.assign(currentValues(formula), changes);
+    // The whole example state is kept, so the next calculator opens with the same plasma.
+    const example = { ni:preset.values.ni, B:preset.values.B, Te:preset.values.Te, Ti:preset.values.Ti, V:preset.values.V, Z:preset.values.Z, mu:preset.values.mu };
+    for (const [key, value] of Object.entries(example)) rememberPlasmaValue(PlotRegistry.stateSemanticIds[key], value);
+    rememberPlasmaValue('electron-number-density', preset.values.ne);
+    state.carried = [];
     renderFormula();
-    showToast(`Applied ${preset.name}`);
   }
 
   async function copyText(text, message) {
@@ -531,11 +608,15 @@
 
   function copyResults() {
     const formula = activeFormula();
-    const lines = [formula.name, ...state.lastResults.map(r => {
-      const f = formatQuantity(r.quantity, r.value);
-      return `${stripHtml(r.label)}: ${f.value}${f.unit ? ` ${f.unit}` : ''}`;
-    })];
-    copyText(lines.join('\n'), 'Values copied');
+    const values = currentValues(formula);
+    const symbol = semanticId => `${MathDisplay.plainText(MathDisplay.symbolLatex(semanticSymbol(semanticId), formula.id))} = `;
+    const line = (label, semanticId, value, unit) => `${label}: ${semanticId ? symbol(semanticId) : ''}${value}${unit && unit !== 'dimensionless' ? ` ${unit}` : ''}`;
+    const inputs = formula.inputs.map(input => line(localName(formula, input.semanticId) || semanticSymbol(input.semanticId).canonicalName, input.semanticId, formatNumber(toDisplay(input.quantity, values[input.key]), 10), input.quantity === 'dimensionless' ? '' : unitLabel(input.quantity)));
+    const results = state.lastResults.map(result => {
+      const { label, value, unit } = resultText(formula, result);
+      return line(label, result.semanticId, value, unit);
+    });
+    copyText([formula.name, '', 'Inputs', ...inputs, '', 'Results', ...results].join('\n'), 'Values copied');
   }
   function downloadCalculationRecord() {
     const formula = activeFormula();
@@ -558,7 +639,7 @@
       showToast(error.message || 'Calculation record unavailable');
     }
   }
-  function copyLatex() { copyText(activeFormula().latex, 'LaTeX copied'); }
+  function copyLatex() { copyText(MathDisplay.formulaLatex(activeFormula()), 'LaTeX copied'); }
   function copyCitation() { copyText(Meta.citation, 'Citation copied'); }
   function copyBibtex() { copyText(Meta.bibtex, 'BibTeX copied'); }
   function showToast(message) {
@@ -603,13 +684,19 @@
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
-  function plotTheme() {
-    const styles = getComputedStyle(document.documentElement);
-    const value = name => styles.getPropertyValue(name).trim();
-    return {
-      primary:value('--primary'), accent:value('--accent'), text:value('--text'), muted:value('--muted'),
-      border:value('--border'), borderSoft:value('--border-soft'), surface:value('--surface'), background:value('--bg'),
-    };
+  // Downloaded figures always use the light colours, so that they can go straight into a paper or a slide.
+  const plotColors = {
+    light:{ text:'#14283b', grid:'#e3e9ec', axis:'#8fa3b1', surface:'#ffffff', series:['#00897a','#c25a1f','#5f55bd'] },
+    dark:{ text:'#e8f0f4', grid:'#263945', axis:'#6f8796', surface:'#14212b', series:['#1fa394','#d0733a','#8a80e4'] },
+  };
+  const plotFont = "'DM Sans','Segoe UI',Arial,sans-serif";
+  const plotSymbolFont = "'Alfvenica Math','STIX Two Text','Times New Roman',serif";
+  function plotSymbol(semanticId, size) {
+    return `<tspan font-family="${plotSymbolFont}">${MathDisplay.svgSymbol(semanticSymbol(semanticId), size)}</tspan>`;
+  }
+  function plotWidth(id, minimum, maximum) {
+    const width = $(id).clientWidth;
+    return width ? Math.round(Math.min(maximum, Math.max(minimum, width))) : maximum;
   }
 
 
@@ -617,14 +704,15 @@
     return Units.canonicalQuantities[quantity] ? Units.canonicalQuantities[quantity].unit : unitLabel(quantity);
   }
 
-  function plotStateSummary(values = state.plotValues) {
-    const entries = [
-      ['nᵢ','density',values.ni], ['B','magneticField',values.B], ['Tₑ','temperature',values.Te],
-      ['Tᵢ','temperature',values.Ti], ['V','speed',values.V],
-    ].map(([symbol,quantity,value]) => `${symbol} = ${formatNumber(toDisplay(quantity,value))} ${unitLabel(quantity)}`);
-    const massRatio = semanticSymbol(PlotRegistry.stateSemanticIds.mu);
-    entries.push(`Z = ${formatNumber(values.Z)}`, `${massRatio.unicode} = ${formatNumber(values.mu)}`);
-    return entries.join('; ');
+  function plotStateSummary(except) {
+    return [...PlotRegistry.variables.map(variable => [variable.key, variable.semanticId, variable.quantity]),
+      ['Z', PlotRegistry.stateSemanticIds.Z, 'dimensionless'], ['mu', PlotRegistry.stateSemanticIds.mu, 'dimensionless']]
+      .filter(([key]) => key !== except)
+      .map(([key, semanticId, quantity]) => {
+        const value = quantity === 'dimensionless' ? state.plotValues[key] : toDisplay(quantity, state.plotValues[key]);
+        const unit = quantity === 'dimensionless' ? '' : ` ${unitLabel(quantity)}`;
+        return `<span class="nowrap">${MathDisplay.symbol(semanticSymbol(semanticId))} = ${formatNumber(value)}${unit}</span>`;
+      }).join(', ');
   }
 
   function plotStateMetadata(values = state.plotValues) {
@@ -650,8 +738,12 @@
     const massRatioRelation = document.querySelector('[data-plot-mass-ratio-relation]');
     if (!massRatioLabel || !massRatioSymbol || !massRatioRelation) throw new Error('Plot mass-ratio presentation is missing');
     massRatioLabel.textContent = massRatio.canonicalName;
-    massRatioSymbol.textContent = massRatio.unicode;
-    massRatioRelation.textContent = massRatio.relationUnicode;
+    massRatioSymbol.innerHTML = MathDisplay.symbol(massRatio);
+    massRatioRelation.innerHTML = MathDisplay.inline('m_i/m_p');
+    document.querySelectorAll('[data-plot-symbol]').forEach(element => {
+      element.innerHTML = MathDisplay.symbol(semanticSymbol(PlotRegistry.stateSemanticIds[element.dataset.plotSymbol]));
+    });
+    document.querySelector('[data-plot-neutrality]').innerHTML = MathDisplay.inline('n_e=Z n_i');
     for (const definition of plotInputDefinitions) {
       const input = $(definition.id);
       const value = definition.quantity === 'dimensionless' ? state.plotValues[definition.key] : toDisplay(definition.quantity,state.plotValues[definition.key]);
@@ -665,9 +757,10 @@
     const definition = plotInputDefinitions.find(item => item.id === event.target.id);
     if (!definition) return;
     const displayed = Number(event.target.value);
-    if (!Number.isFinite(displayed)) return;
+    if (event.target.value.trim() === '' || !Number.isFinite(displayed)) return;
     const canonical = definition.quantity === 'dimensionless' ? displayed : toCanonical(definition.quantity,displayed);
     state.plotValues[definition.key] = definition.integer ? Math.round(canonical) : canonical;
+    $('plotPresetSelect').value = 'none';
     schedulePlotRender();
   }
 
@@ -679,7 +772,6 @@
     }
     renderPlotStateInputs();
     renderPlots();
-    showToast(`Applied ${preset.name}`);
   }
 
   function resetPlotState() {
@@ -748,29 +840,34 @@
     };
   }
 
-  function hierarchySvg(title, description, metrics, quantity) {
-    const colors = plotTheme();
-    const width = 520, rowHeight = 38, top = 38, bottom = 62, left = 92, right = 20;
+  function hierarchySvg(title, description, metrics, quantity, width = 560, colors = plotColors.light) {
+    const rowHeight = 44, top = 14, bottom = 58, left = 62, right = 22;
     const height = top + bottom + metrics.length * rowHeight;
     const displayRows = metrics.map(item => ({ ...item, displayValue:toDisplay(quantity,item.value) }));
     const rawValues = displayRows.map(item => item.displayValue).filter(value => Number.isFinite(value) && value > 0);
     const minimum = 10 ** Math.floor(Math.log10(Math.min(...rawValues)));
     const maximum = 10 ** Math.ceil(Math.log10(Math.max(...rawValues)));
     const x = axisTransform(minimum,maximum,left,width-right,true);
-    const ticks = logTicks(minimum,maximum,6).filter(tick => tick >= minimum && tick <= maximum);
+    const ticks = logTicks(minimum,maximum,width < 460 ? 5 : 7).filter(tick => tick >= minimum && tick <= maximum);
     const unit = unitLabel(quantity);
     const stateMeta = escapeXml(JSON.stringify({ type:'characteristic-scale hierarchy', quantity, state:plotStateMetadata() }));
+    const base = height - bottom;
     const grid = ticks.map(tick => {
       const position = x(tick);
-      const anchor = position <= left + 2 ? 'start' : position >= width - right - 2 ? 'end' : 'middle';
-      return `<line x1="${position.toFixed(2)}" y1="${top-8}" x2="${position.toFixed(2)}" y2="${height-bottom+8}" stroke="${colors.borderSoft}" stroke-width="1"/><text x="${position.toFixed(2)}" y="${height-30}" text-anchor="${anchor}" fill="${colors.muted}" font-size="11">${escapeXml(formatNumber(tick,3))}</text>`;
+      return `<line x1="${position.toFixed(2)}" y1="${top}" x2="${position.toFixed(2)}" y2="${base}" stroke="${colors.grid}"/><text x="${position.toFixed(2)}" y="${base+21}" text-anchor="middle" fill="${colors.text}" font-size="14">${escapeXml(tickLabel(tick))}</text>`;
     }).join('');
     const rows = displayRows.map((item,index) => {
       const y = top + index * rowHeight + rowHeight / 2;
       const position = x(item.displayValue);
-      return `<line x1="${left}" y1="${y.toFixed(2)}" x2="${width-right}" y2="${y.toFixed(2)}" stroke="${colors.borderSoft}" stroke-width="1"/><text x="${left-12}" y="${(y+4).toFixed(2)}" text-anchor="end" fill="${colors.text}" font-size="13">${escapeXml(item.symbol)}</text><circle cx="${position.toFixed(2)}" cy="${y.toFixed(2)}" r="5" fill="${colors.accent}"/><text x="${Math.min(position+9,width-right-2).toFixed(2)}" y="${(y-8).toFixed(2)}" text-anchor="${position > width-right-70 ? 'end' : 'start'}" fill="${colors.muted}" font-size="10.5">${escapeXml(formatNumber(item.displayValue,4))}</text>`;
+      const toLeft = position > width - right - 95;
+      return `<line x1="${left}" y1="${y.toFixed(2)}" x2="${position.toFixed(2)}" y2="${y.toFixed(2)}" stroke="${colors.series[0]}" stroke-width="2" stroke-opacity="0.35"/><text x="${left-12}" y="${(y+5).toFixed(2)}" text-anchor="end" fill="${colors.text}" font-size="17">${plotSymbol(item.semanticId,17)}</text><circle cx="${position.toFixed(2)}" cy="${y.toFixed(2)}" r="5.5" fill="${colors.series[0]}"/><text x="${(position+(toLeft?-11:11)).toFixed(2)}" y="${(y+(toLeft?-8:5)).toFixed(2)}" text-anchor="${toLeft?'end':'start'}" fill="${colors.text}" font-size="14" stroke="${colors.surface}" stroke-width="4" paint-order="stroke">${escapeXml(formatNumber(item.displayValue,4))}</text>`;
     }).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="plotTitle plotDescription"><title id="plotTitle">${escapeXml(title)}</title><desc id="plotDescription">${escapeXml(description)}</desc><metadata>${stateMeta}</metadata><rect width="${width}" height="${height}" rx="8" fill="${colors.surface}"/>${grid}${rows}<line x1="${left}" y1="${height-bottom+8}" x2="${width-right}" y2="${height-bottom+8}" stroke="${colors.border}" stroke-width="1"/><text x="${(left+width-right)/2}" y="${height-8}" text-anchor="middle" fill="${colors.muted}" font-size="11">${escapeXml(`logarithmic scale (${unit || 'dimensionless'})`)}</text></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><desc>${escapeXml(description)}</desc><metadata>${stateMeta}</metadata><rect width="${width}" height="${height}" fill="${colors.surface}"/>${grid}${rows}<line x1="${left}" y1="${base}" x2="${width-right}" y2="${base}" stroke="${colors.axis}"/><text x="${(left+width-right)/2}" y="${height-10}" text-anchor="middle" fill="${colors.text}" font-size="14">${quantity === 'frequency' ? 'Frequency' : 'Length'} (${escapeXml(unit)})</text></svg>`;
+  }
+
+  function tickLabel(tick) {
+    const label = tick === 1e4 ? '1 × 10⁴' : formatNumber(tick,3);
+    return label.startsWith('1 × ') ? label.slice(4) : label;
   }
 
   function hierarchyCsv(metrics, quantity) {
@@ -785,26 +882,29 @@
 
   function hierarchyTable(metrics, quantity) {
     const unit = unitLabel(quantity);
-    return `<table class="plot-data-table"><thead><tr><th>Quantity</th><th>Symbol</th><th>Value (${unit})</th></tr></thead><tbody>${metrics.map(item => `<tr><td>${item.label}</td><td>${item.symbol}</td><td>${formatNumber(toDisplay(quantity,item.value),6)}</td></tr>`).join('')}</tbody></table>`;
+    return `<table class="plot-data-table"><thead><tr><th>Quantity</th><th>Symbol</th><th>Value (${unit})</th></tr></thead><tbody>${metrics.map(item => `<tr><td>${item.label}</td><td>${MathDisplay.symbol(semanticSymbol(item.semanticId))}</td><td>${formatNumber(toDisplay(quantity,item.value),6)}</td></tr>`).join('')}</tbody></table>`;
   }
 
   function renderHierarchyPlots() {
     const frequencyMetrics = PlotRegistry.evaluateMany(PlotRegistry.hierarchy.frequencies,state.plotValues);
     const lengthMetrics = PlotRegistry.evaluateMany(PlotRegistry.hierarchy.lengths,state.plotValues);
-    const frequencySvg = hierarchySvg('Characteristic frequencies','Logarithmic comparison of characteristic plasma frequencies for the selected state.',frequencyMetrics,'frequency');
-    const lengthSvg = hierarchySvg('Characteristic lengths','Logarithmic comparison of shielding, gyroradius, and inertial scales for the selected state.',lengthMetrics,'length');
-    $('frequencyHierarchyPlot').innerHTML = frequencySvg;
-    $('lengthHierarchyPlot').innerHTML = lengthSvg;
+    const colors = plotColors[state.theme] || plotColors.light;
+    const figures = {
+      frequency:['Characteristic frequencies','Plasma frequencies of the chosen state on a logarithmic scale.',frequencyMetrics,'frequency'],
+      length:['Characteristic lengths','Debye, gyroradius and inertial lengths of the chosen state on a logarithmic scale.',lengthMetrics,'length'],
+    };
+    $('frequencyHierarchyPlot').innerHTML = hierarchySvg(...figures.frequency,plotWidth('frequencyHierarchyPlot',270,620),colors);
+    $('lengthHierarchyPlot').innerHTML = hierarchySvg(...figures.length,plotWidth('lengthHierarchyPlot',270,620),colors);
     $('frequencyHierarchyTable').innerHTML = hierarchyTable(frequencyMetrics,'frequency');
     $('lengthHierarchyTable').innerHTML = hierarchyTable(lengthMetrics,'length');
     state.plotCache.hierarchy = {
-      frequency:{ svg:frequencySvg, csv:hierarchyCsv(frequencyMetrics,'frequency') },
-      length:{ svg:lengthSvg, csv:hierarchyCsv(lengthMetrics,'length') },
+      frequency:{ svg:hierarchySvg(...figures.frequency), csv:hierarchyCsv(frequencyMetrics,'frequency') },
+      length:{ svg:hierarchySvg(...figures.length), csv:hierarchyCsv(lengthMetrics,'length') },
     };
   }
 
   function renderPlotControls() {
-    $('sweepVariable').innerHTML = PlotRegistry.variables.map(variable => `<option value="${variable.key}">${variable.label} (${variable.symbol})</option>`).join('');
+    $('sweepVariable').innerHTML = PlotRegistry.variables.map(variable => `<option value="${variable.key}">${variable.label}</option>`).join('');
     $('sweepVariable').value = state.plotSweep.variable;
     $('sweepSpacing').value = state.plotSweep.spacing;
     $('sweepYScale').value = state.plotSweep.yScale;
@@ -815,7 +915,7 @@
 
   function renderOutputSelectors() {
     const familyMetrics = PlotRegistry.metrics.filter(metric => metric.family === state.plotSweep.family);
-    const optionMarkup = (selected,allowNone) => `${allowNone?'<option value="">None</option>':''}${familyMetrics.map(metric => `<option value="${metric.id}"${metric.id===selected?' selected':''}>${metric.label} (${metric.symbol})</option>`).join('')}`;
+    const optionMarkup = (selected,allowNone) => `${allowNone?'<option value="">None</option>':''}${familyMetrics.map(metric => `<option value="${metric.id}"${metric.id===selected?' selected':''}>${metric.label}</option>`).join('')}`;
     $('plotOutput1').innerHTML = optionMarkup(state.plotSweep.outputs[0] || familyMetrics[0]?.id,false);
     $('plotOutput2').innerHTML = optionMarkup(state.plotSweep.outputs[1] || '',true);
     $('plotOutput3').innerHTML = optionMarkup(state.plotSweep.outputs[2] || '',true);
@@ -858,55 +958,111 @@
   }
 
   function sampleRange(minimum,maximum,spacing,count = 81) {
-    if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || maximum <= minimum) throw new RangeError('The sweep maximum must be greater than the minimum.');
+    if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || maximum <= minimum) throw new RangeError('“To” must be larger than “From”.');
     if (spacing === 'log') {
-      if (minimum <= 0) throw new RangeError('A logarithmic sweep requires a minimum greater than zero.');
+      if (minimum <= 0) throw new RangeError('A logarithmic scale needs a “From” value above zero.');
       const low = Math.log10(minimum), high = Math.log10(maximum);
       return Array.from({length:count},(_,index)=>10 ** (low + (high-low)*index/(count-1)));
     }
     return Array.from({length:count},(_,index)=>minimum + (maximum-minimum)*index/(count-1));
   }
 
-  function linePlotSvg(data, variable, outputs, xScale, yScale) {
-    const colors = plotTheme();
-    const width = 980, height = 470, left = 82, right = 28, top = 52, bottom = 68;
+  function linePlotSvg(data, variable, outputs, xScale, yScale, width = 980, colors = plotColors.light) {
+    const narrow = width < 640;
+    const legendRow = 24, right = narrow ? 16 : 26, bottom = 62;
+    const top = 16 + outputs.length * legendRow;
+    const height = top + bottom + (narrow ? 270 : 350);
     const xValues = data.map(row => toDisplay(variable.quantity,row.x));
     const allY = data.flatMap(row => row.values.map(item => toDisplay(item.quantity,item.value)));
-    const positiveY = allY.filter(value => value > 0);
     const xLog = xScale === 'log', yLog = yScale === 'log';
-    const xRange = rangeWithPadding(xValues,xLog);
+    const xRange = { minimum:Math.min(...xValues), maximum:Math.max(...xValues) };
     const yRange = rangeWithPadding(allY,yLog);
+    const yTicks = (yLog ? fullLogTicks(yRange.minimum,yRange.maximum,7) : niceLinearTicks(yRange.minimum,yRange.maximum,6)).filter(tick => tick >= yRange.minimum && tick <= yRange.maximum);
+    // Room for the longest number on the vertical axis, and for its title.
+    const left = Math.max(narrow ? 58 : 74, 36 + 8 * Math.max(...yTicks.map(tick => tickLabel(tick).length)));
     const x = axisTransform(xRange.minimum,xRange.maximum,left,width-right,xLog);
     const y = axisTransform(yRange.minimum,yRange.maximum,height-bottom,top,yLog);
-    const xTicks = (xLog ? logTicks(xRange.minimum,xRange.maximum,7) : niceLinearTicks(xRange.minimum,xRange.maximum,6)).filter(tick => tick >= xRange.minimum && tick <= xRange.maximum);
-    const yTicks = (yLog ? logTicks(yRange.minimum,yRange.maximum,7) : niceLinearTicks(yRange.minimum,yRange.maximum,6)).filter(tick => tick >= yRange.minimum && tick <= yRange.maximum);
-    const xGrid = xTicks.map(tick => `<line x1="${x(tick).toFixed(2)}" y1="${top}" x2="${x(tick).toFixed(2)}" y2="${height-bottom}" stroke="${colors.borderSoft}"/><text x="${x(tick).toFixed(2)}" y="${height-bottom+24}" text-anchor="middle" fill="${colors.muted}" font-size="11">${escapeXml(formatNumber(tick,3))}</text>`).join('');
-    const yGrid = yTicks.filter(tick => !yLog || tick > 0).map(tick => `<line x1="${left}" y1="${y(tick).toFixed(2)}" x2="${width-right}" y2="${y(tick).toFixed(2)}" stroke="${colors.borderSoft}"/><text x="${left-10}" y="${(y(tick)+4).toFixed(2)}" text-anchor="end" fill="${colors.muted}" font-size="11">${escapeXml(formatNumber(tick,3))}</text>`).join('');
-    const palette = [colors.accent,colors.primary,colors.muted];
-    const dash = ['', '8 5', '2 5'];
+    const inside = range => tick => tick >= range.minimum * (1 - 1e-9) && tick <= range.maximum * (1 + 1e-9);
+    const xTicks = (xLog ? fullLogTicks(xRange.minimum,xRange.maximum,narrow ? 5 : 8) : niceLinearTicks(xRange.minimum,xRange.maximum,narrow ? 4 : 7)).filter(inside(xRange));
+    const text = (content,attributes) => `<text fill="${colors.text}" ${attributes}>${content}</text>`;
+    const xGrid = xTicks.map(tick => `<line x1="${x(tick).toFixed(2)}" y1="${top}" x2="${x(tick).toFixed(2)}" y2="${height-bottom}" stroke="${colors.grid}"/>${text(escapeXml(tickLabel(tick)),`x="${Math.min(x(tick),width-3-4*tickLabel(tick).length).toFixed(2)}" y="${height-bottom+21}" text-anchor="middle" font-size="14"`)}`).join('');
+    const yGrid = yTicks.map(tick => `<line x1="${left}" y1="${y(tick).toFixed(2)}" x2="${width-right}" y2="${y(tick).toFixed(2)}" stroke="${colors.grid}"/>${text(escapeXml(tickLabel(tick)),`x="${left-8}" y="${(y(tick)+4.5).toFixed(2)}" text-anchor="end" font-size="14"`)}`).join('');
+    const dash = ['', '9 5', '3 5'];
+    const stroke = index => `stroke="${colors.series[index]}" stroke-width="2.25"${dash[index]?` stroke-dasharray="${dash[index]}"`:''}`;
     const paths = outputs.map((output,seriesIndex) => {
-      const points = data.map(row => {
+      let pen = 'M';
+      const path = data.map(row => {
         const item = row.values.find(value => value.id === output.id);
         const displayY = item ? toDisplay(output.quantity,item.value) : NaN;
-        if (!Number.isFinite(displayY) || (yLog && displayY <= 0)) return null;
-        return [x(toDisplay(variable.quantity,row.x)),y(displayY)];
-      }).filter(Boolean);
-      const path = points.map((point,index)=>`${index?'L':'M'}${point[0].toFixed(2)},${point[1].toFixed(2)}`).join(' ');
-      const markers = points.filter((_,index)=>index % 10 === 0 || index === points.length-1).map(point => `<circle cx="${point[0].toFixed(2)}" cy="${point[1].toFixed(2)}" r="2.5" fill="${palette[seriesIndex]}"/>`).join('');
-      return `<path d="${path}" fill="none" stroke="${palette[seriesIndex]}" stroke-width="2"${dash[seriesIndex]?` stroke-dasharray="${dash[seriesIndex]}"`:''}/>${markers}`;
+        if (!Number.isFinite(displayY) || (yLog && displayY <= 0)) { pen = 'M'; return ''; }
+        const point = `${pen}${x(toDisplay(variable.quantity,row.x)).toFixed(2)},${y(displayY).toFixed(2)}`;
+        pen = 'L';
+        return point;
+      }).filter(Boolean).join(' ');
+      return `<path d="${path}" fill="none" stroke-linejoin="round" ${stroke(seriesIndex)}/>`;
     }).join('');
-    let legendX = left;
     const legend = outputs.map((output,index) => {
-      const text = `${output.symbol} — ${output.label}`;
-      const block = `<line x1="${legendX}" y1="25" x2="${legendX+24}" y2="25" stroke="${palette[index]}" stroke-width="2"${dash[index]?` stroke-dasharray="${dash[index]}"`:''}/><text x="${legendX+31}" y="29" fill="${colors.text}" font-size="11">${escapeXml(text)}</text>`;
-      legendX += Math.min(285,55 + text.length * 6.1);
-      return block;
+      const row = 18 + index * legendRow;
+      const start = narrow ? 4 : left;
+      return `<line x1="${start}" y1="${row}" x2="${start+30}" y2="${row}" ${stroke(index)}/>${text(`${plotSymbol(output.semanticId,17)}<tspan dx="8">${escapeXml(output.label)}</tspan>`,`x="${start+38}" y="${row+5}" font-size="14"`)}`;
     }).join('');
-    const quantity = outputs[0].quantity;
-    const xLabel = `${variable.label} (${unitLabel(variable.quantity) || 'dimensionless'})`;
-    const yLabel = `${PlotRegistry.familyLabels[state.plotSweep.family]} (${unitLabel(quantity) || 'dimensionless'})`;
+    const withUnit = (label,quantity) => { const unit = unitLabel(quantity); return escapeXml(unit && unit !== 'dimensionless' ? `${label} (${unit})` : label); };
+    const yNames = { frequency:'Frequency', length:'Length', speed:'Speed', dimensionless:'Value', pressure:'Pressure' };
     const metadata = escapeXml(JSON.stringify({ type:'parameter-dependence sweep', varied_variable:variable.key, x_scale:xScale, y_scale:yScale, outputs:outputs.map(item=>item.id), baseline_state:plotStateMetadata() }));
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="sweepTitle sweepDescription"><title id="sweepTitle">Parameter dependence of ${escapeXml(outputs.map(item=>item.label).join(', '))}</title><desc id="sweepDescription">Direct pointwise evaluation while varying ${escapeXml(variable.label)} and holding other inputs fixed.</desc><metadata>${metadata}</metadata><rect width="${width}" height="${height}" rx="8" fill="${colors.surface}"/>${xGrid}${yGrid}<line x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}" stroke="${colors.border}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${height-bottom}" stroke="${colors.border}"/>${paths}${legend}<text x="${(left+width-right)/2}" y="${height-14}" text-anchor="middle" fill="${colors.muted}" font-size="12">${escapeXml(xLabel)}${xLog?' · logarithmic':''}</text><text x="18" y="${(top+height-bottom)/2}" text-anchor="middle" fill="${colors.muted}" font-size="12" transform="rotate(-90 18 ${(top+height-bottom)/2})">${escapeXml(yLabel)}${yLog?' · logarithmic':''}</text></svg>`;
+    const title = `${outputs.map(item=>item.label).join(', ')} against ${variable.label.toLowerCase()}`;
+    const middle = (top+height-bottom)/2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${escapeXml(title)}" data-left="${left}" data-right="${width-right}" data-top="${top}" data-base="${height-bottom}"><title>${escapeXml(title)}</title><desc>All other values are held fixed.</desc><metadata>${metadata}</metadata><rect width="${width}" height="${height}" fill="${colors.surface}"/>${xGrid}${yGrid}<path d="M${left},${top}V${height-bottom}H${width-right}" fill="none" stroke="${colors.axis}"/>${paths}${legend}${text(withUnit(variable.label,variable.quantity),`x="${(left+width-right)/2}" y="${height-12}" text-anchor="middle" font-size="14"`)}${text(withUnit(yNames[state.plotSweep.family],outputs[0].quantity),`x="15" y="${middle}" text-anchor="middle" font-size="14" transform="rotate(-90 15 ${middle})"`)}</svg>`;
+  }
+
+  // Powers of ten, with steps between them when the range is short.
+  function fullLogTicks(minimum, maximum, maximumTicks) {
+    if (Math.log10(maximum / minimum) > 1.99) return logTicks(minimum,maximum,maximumTicks);
+    const choices = [[1,2,5],[1,3],[1]].map(steps => {
+      const ticks = [];
+      for (let exponent = Math.floor(Math.log10(minimum)); exponent <= Math.ceil(Math.log10(maximum)); exponent += 1) {
+        for (const step of steps) ticks.push(Number((step * 10 ** exponent).toPrecision(3)));
+      }
+      return ticks.filter(tick => tick >= minimum && tick <= maximum);
+    });
+    return choices.find(ticks => ticks.length <= maximumTicks && ticks.length > 1) || choices[0];
+  }
+
+  // Moving over the plot shows the values at the nearest calculated point.
+  function bindSweepReadout(rows, variable, outputs) {
+    const host = $('sweepPlot'), svg = host.querySelector('svg');
+    const box = document.createElement('div');
+    box.className = 'plot-readout';
+    box.hidden = true;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    const edge = name => Number(svg.dataset[name]);
+    line.setAttribute('y1',edge('top')); line.setAttribute('y2',edge('base'));
+    line.setAttribute('class','plot-crosshair'); line.setAttribute('visibility','hidden');
+    svg.append(line);
+    host.append(box);
+    const log = state.plotSweep.spacing === 'log';
+    const at = axisTransform(toDisplay(variable.quantity,rows[0].x),toDisplay(variable.quantity,rows[rows.length-1].x),edge('left'),edge('right'),log);
+    const positions = rows.map(row => at(toDisplay(variable.quantity,row.x)));
+    const hide = () => { box.hidden = true; line.setAttribute('visibility','hidden'); };
+    const show = event => {
+      const frame = svg.getBoundingClientRect();
+      const scale = svg.viewBox.baseVal.width / frame.width;
+      const pointer = (event.clientX - frame.left) * scale;
+      if (pointer < edge('left') - 8 || pointer > edge('right') + 8) { hide(); return; }
+      const index = positions.reduce((best,position,i) => Math.abs(position-pointer) < Math.abs(positions[best]-pointer) ? i : best,0);
+      const reading = (semanticId,quantity,value) => {
+        const unit = unitLabel(quantity);
+        return `<span>${MathDisplay.symbol(semanticSymbol(semanticId))} = <strong>${formatNumber(toDisplay(quantity,value),4)}</strong>${unit && unit !== 'dimensionless' ? ` ${escapeXml(unit)}` : ''}</span>`;
+      };
+      box.innerHTML = reading(variable.semanticId,variable.quantity,rows[index].x) + outputs.map(output => reading(output.semanticId,output.quantity,rows[index].values.find(value => value.id === output.id).value)).join('');
+      box.hidden = false;
+      line.setAttribute('x1',positions[index]); line.setAttribute('x2',positions[index]); line.setAttribute('visibility','visible');
+      const place = positions[index] / scale;
+      box.style.left = `${place > frame.width / 2 ? Math.max(0,place - box.offsetWidth - 12) : place + 12}px`;
+      box.style.top = `${edge('top') / scale + 8}px`;
+    };
+    svg.addEventListener('pointermove',show);
+    svg.addEventListener('pointerdown',show);
+    svg.addEventListener('pointerleave',hide);
   }
 
   function sweepCsv(data,variable,outputs) {
@@ -929,20 +1085,21 @@
   }
 
   function sweepDataTable(data,variable,outputs) {
-    const head = `<tr><th>${variable.label} (${unitLabel(variable.quantity)})</th>${outputs.map(output=>`<th>${output.symbol} (${unitLabel(output.quantity) || 'dimensionless'})</th>`).join('')}</tr>`;
+    const column = item => { const unit = unitLabel(item.quantity); return `<th>${MathDisplay.symbol(semanticSymbol(item.semanticId))}${unit && unit !== 'dimensionless' ? ` (${unit})` : ''}</th>`; };
+    const head = `<tr>${[variable,...outputs].map(column).join('')}</tr>`;
     const body = data.map(row=>`<tr><td>${formatNumber(toDisplay(variable.quantity,row.x),6)}</td>${outputs.map(output=>{const item=row.values.find(value=>value.id===output.id);return `<td>${item?formatNumber(toDisplay(output.quantity,item.value),6):'—'}</td>`;}).join('')}</tr>`).join('');
     return `<table class="plot-data-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
   }
 
   function renderSweepPlot() {
     readSweepControls();
-    if (!state.plotSweep.outputs.length) throw new RangeError('Select at least one plotted quantity.');
+    if (!state.plotSweep.outputs.length) throw new RangeError('Choose at least one curve.');
     const outputs = state.plotSweep.outputs.map(id=>PlotRegistry.metricMap[id]).filter(Boolean);
     if (!outputs.length) throw new RangeError('The selected plotted quantities are unavailable.');
     if (outputs.some(output=>output.family!==state.plotSweep.family)) throw new RangeError('All plotted quantities must belong to the selected physical family.');
     const variable = currentSweepVariable();
-    if (state.plotSweep.spacing === 'log' && state.plotSweep.min <= 0) throw new RangeError('Logarithmic sampling requires a positive minimum.');
-    if (variable.positive && state.plotSweep.min <= 0) throw new RangeError(`${variable.label} must remain greater than zero throughout the sweep.`);
+    if (state.plotSweep.spacing === 'log' && state.plotSweep.min <= 0) throw new RangeError('A logarithmic scale needs a “From” value above zero.');
+    if (variable.positive && state.plotSweep.min <= 0) throw new RangeError(`${variable.label} must stay above zero.`);
     const samples = sampleRange(state.plotSweep.min,state.plotSweep.max,state.plotSweep.spacing);
     const rows = samples.map(sample => {
       const values = { ...state.plotValues, [variable.key]:sample };
@@ -950,16 +1107,20 @@
     });
     const nonPositive = rows.some(row=>row.values.some(item=>item.value<=0));
     if (state.plotSweep.yScale === 'log' && nonPositive) {
-      $('sweepWarning').textContent = 'Non-positive values are omitted from the logarithmic vertical axis. Choose a linear vertical scale to display zeros.';
+      $('sweepWarning').textContent = 'Zero and negative values cannot be shown on a logarithmic scale. Choose a linear vertical scale to see them.';
       $('sweepWarning').hidden = false;
     } else $('sweepWarning').hidden = true;
-    const svg = linePlotSvg(rows,variable,outputs,state.plotSweep.spacing,state.plotSweep.yScale);
-    $('sweepPlot').innerHTML = svg;
+    const { spacing, yScale } = state.plotSweep;
+    $('sweepPlot').innerHTML = linePlotSvg(rows,variable,outputs,spacing,yScale,plotWidth('sweepPlot',270,1080),plotColors[state.theme] || plotColors.light);
+    bindSweepReadout(rows,variable,outputs);
     $('sweepDataTable').innerHTML = sweepDataTable(rows,variable,outputs);
-    const varied = `${variable.label}: ${formatNumber(toDisplay(variable.quantity,state.plotSweep.min),4)}–${formatNumber(toDisplay(variable.quantity,state.plotSweep.max),4)} ${unitLabel(variable.quantity)}`;
-    const fixed = plotStateSummary().split('; ').filter(part=>!part.startsWith(`${variable.symbol} =`)).join('; ');
-    $('plotConfigSummary').textContent = `${varied}; ${state.plotSweep.spacing} sampling; ${state.plotSweep.yScale} vertical scale. Fixed state: ${fixed}.`;
-    state.plotCache.sweep = { svg, csv:sweepCsv(rows,variable,outputs) };
+    $('plotConfigSummary').innerHTML = `Held fixed: ${plotStateSummary(variable.key)}.`;
+    state.plotCache.sweep = { svg:linePlotSvg(rows,variable,outputs,spacing,yScale), csv:sweepCsv(rows,variable,outputs) };
+  }
+
+  function plotErrorText(error) {
+    const names = { ni:'Ion density', B:'Magnetic field', Te:'Electron temperature', Ti:'Ion temperature', V:'Bulk-flow speed', Z:'Ion charge state', mu:'Ion-to-proton mass ratio' };
+    return `${String(error.message).replace(/^(ni|B|Te|Ti|V|Z|mu)\b/,key => names[key]).replace('must be greater than zero','must be above zero').replace('must be non-negative','cannot be negative').replace('must be a positive integer','must be a whole number above zero').replace(/\.$/,'')}. The plots still show the last valid values.`;
   }
 
   function renderPlots() {
@@ -970,7 +1131,7 @@
       renderHierarchyPlots();
       renderSweepPlot();
     } catch (error) {
-      $('plotStateError').textContent = error.message || 'The plotting state is outside the supported domain.';
+      $('plotStateError').textContent = plotErrorText(error);
       $('plotStateError').hidden = false;
     }
   }
@@ -984,12 +1145,15 @@
 
   function bindPlotEvents() {
     plotInputDefinitions.forEach(definition => $(definition.id).addEventListener('input',readPlotStateInput));
-    $('applyPlotPreset').addEventListener('click',applyPlotPreset);
+    $('plotPresetSelect').addEventListener('change',applyPlotPreset);
     $('resetPlotState').addEventListener('click',resetPlotState);
-    $('sweepVariable').addEventListener('change',event=>{state.plotSweep.variable=event.target.value;resetSweepRangeForVariable();});
-    $('sweepSpacing').addEventListener('change',event=>{state.plotSweep.spacing=event.target.value;if(event.target.value==='log'&&state.plotSweep.min<=0)resetSweepRangeForVariable();});
-    $('plotFamily').addEventListener('change',event=>{state.plotSweep.family=event.target.value;state.plotSweep.outputs=[...PlotRegistry.defaultSelections[state.plotSweep.family]];renderOutputSelectors();});
-    $('updateSweepPlot').addEventListener('click',()=>{try{renderSweepPlot();$('plotStateError').hidden=true;}catch(error){$('plotStateError').textContent=error.message;$('plotStateError').hidden=false;}});
+    $('sweepVariable').addEventListener('change',event=>{state.plotSweep.variable=event.target.value;resetSweepRangeForVariable();schedulePlotRender();});
+    $('sweepSpacing').addEventListener('change',event=>{state.plotSweep.spacing=event.target.value;if(event.target.value==='log'&&state.plotSweep.min<=0)resetSweepRangeForVariable();schedulePlotRender();});
+    $('plotFamily').addEventListener('change',event=>{state.plotSweep.family=event.target.value;state.plotSweep.outputs=[...PlotRegistry.defaultSelections[state.plotSweep.family]];renderOutputSelectors();schedulePlotRender();});
+    ['sweepMin','sweepMax'].forEach(id=>$(id).addEventListener('input',event=>{if(event.target.value.trim()!=='')schedulePlotRender();}));
+    ['sweepYScale','plotOutput1','plotOutput2','plotOutput3'].forEach(id=>$(id).addEventListener('change',schedulePlotRender));
+    let plotViewWidth = window.innerWidth;
+    window.addEventListener('resize',()=>{if(state.view==='plots'&&window.innerWidth!==plotViewWidth)schedulePlotRender();plotViewWidth=window.innerWidth;});
     $('frequencyCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.csv',state.plotCache.hierarchy.frequency.csv,'text/csv;charset=utf-8'));
     $('frequencySvg').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.svg',state.plotCache.hierarchy.frequency.svg,'image/svg+xml;charset=utf-8'));
     $('lengthCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-lengths.csv',state.plotCache.hierarchy.length.csv,'text/csv;charset=utf-8'));
@@ -1000,6 +1164,7 @@
 
   function viewFromUrl() {
     const view = new URLSearchParams(location.search).get('view');
+    if (view === 'validation') return 'about'; // links to the former Validation page
     return validViews.has(view) ? view : 'calculator';
   }
 
@@ -1026,7 +1191,6 @@
     document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     if (view === 'plots') renderPlotsPage();
     if (view === 'examples') renderExamples();
-    if (view === 'validation') renderValidation();
     if (view === 'notation') renderNotation();
     if (updateUrl) updateViewUrl(view);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1035,17 +1199,21 @@
   function renderExamples() {
     $('exampleGrid').innerHTML = examples.map(example => {
       const q = P.plasmaState(example.state);
-      const rows = [
-        ['Ion gyrofrequency', formatQuantity('frequency', q.fci)],
-        ['Ion inertial length', formatQuantity('length', q.di)],
-        ['Ion gyroradius', formatQuantity('length', q.rhoI)],
-        ['Ion-sound gyroradius', formatQuantity('length', q.rhoS)],
-        ['Total beta', formatQuantity('dimensionless', q.betaTotal)],
-        ['Alfvén Mach number', formatQuantity('dimensionless', q.machA)],
-        ['Alfvén regime', formatQuantity('text', q.kaw.label)],
-      ];
-      const table = rows.map(([label,val]) => `<tr><td>${label}</td><td>${val.value}${val.unit ? ` ${val.unit}` : ''}</td></tr>`).join('');
-      return `<article class="example-card"><p class="eyebrow">Illustrative state</p><h2>${example.title}</h2><p>${example.description}</p><table class="example-table"><tbody>${table}</tbody></table><button class="secondary-button" type="button" data-example-preset="${example.preset}">Open in calculator</button></article>`;
+      const row = (semanticId, quantity, value) => {
+        const shown = formatQuantity(quantity, value);
+        return `<tr><td>${semanticSymbol(semanticId).canonicalName}</td><td>${MathDisplay.symbol(semanticSymbol(semanticId))} = ${shown.value}${shown.unit ? ` ${shown.unit}` : ''}</td></tr>`;
+      };
+      const given = [
+        ['ion-number-density', 'density', example.state.niCm3 * 1e6], ['magnetic-field-magnitude', 'magneticField', example.state.BnT * 1e-9],
+        ['electron-temperature', 'temperature', example.state.TeEv], ['ion-temperature', 'temperature', example.state.TiEv],
+        ['bulk-flow-speed', 'speed', example.state.VswKms * 1e3],
+      ].map(([semanticId, quantity, value]) => `<span class="nowrap">${MathDisplay.symbol(semanticSymbol(semanticId))} = ${formatNumber(toDisplay(quantity, value))} ${unitLabel(quantity)}</span>`).join(', ');
+      const table = [
+        row('ion-cyclotron-frequency', 'frequency', q.fci), row('ion-inertial-length', 'length', q.di),
+        row('ion-gyroradius', 'length', q.rhoI), row('ion-sound-gyroradius', 'length', q.rhoS),
+        row('total-electron-ion-plasma-beta', 'dimensionless', q.betaTotal), row('alfven-mach-number', 'dimensionless', q.machA),
+      ].join('');
+      return `<article class="card example-card"><h2>${example.title}</h2><p>${example.description}</p><p class="example-given">${given}</p><table class="example-table"><tbody>${table}</tbody></table><button class="button" type="button" data-example-preset="${example.preset}">Use these values</button></article>`;
     }).join('');
     $('exampleGrid').querySelectorAll('[data-example-preset]').forEach(button => button.addEventListener('click', () => {
       setView('calculator');
@@ -1055,34 +1223,10 @@
     }));
   }
 
-  function renderValidation() {
-    const tests = Validation.run();
-    const failed = tests.filter(test => !test.pass);
-    const presentation = {
-      A_REFERENCE: ['Reference comparisons', 'Published plasma-parameter coefficients are compared with independently generated values from the NRL Plasma Formulary and CODATA constants.'],
-      B_IDENTITY: ['Analytical consistency', 'Stated relations and limiting cases are checked directly. Additional scaling checks are documented in the public test suite.'],
-      C_UNIT: ['Units and dimensions', 'The electronvolt-to-kelvin conversion is checked against an independent SI anchor. Units and conventions are stated with each calculation.'],
-      E_DOMAIN: ['Applicability checks', 'Selected physical and mathematical boundaries are exercised to verify that the corresponding warnings appear. Other applicability limits still require scientific judgment.'],
-      F_REGRESSION: ['Numerical consistency', 'Fixed cases and execution checks detect unintended software changes. They are not independent scientific benchmarks.'],
-    };
-    $('validationSummary').innerHTML = `<div class="validation-result${failed.length ? ' validation-result-issue' : ''}"><strong>${failed.length ? `${failed.length} validation check${failed.length === 1 ? '' : 's'} need review` : 'Checks shown here meet their stated criteria'}</strong><span>${failed.length ? 'Inspect the affected records and their scientific scope before relying on the results.' : 'The categories below describe what each check supports and where its evidence stops.'}</span>${failed.length ? `<ul>${failed.map(test => `<li>${escapeXml(test.name)}</li>`).join('')}</ul>` : ''}</div><div class="validation-overview">${Object.entries(presentation).map(([id, [title, description]]) => { const groupFailed = tests.some(test => test.validationClass === id && !test.pass); return `<article class="validation-overview-item"><h2>${title}</h2><p>${description}</p>${groupFailed ? '<strong class="status-fail">Check needs review</strong>' : ''}</article>`; }).join('')}</div>`;
-
-    const comparisons = [
-      ['A_REFERENCE', 'Reference comparisons'],
-      ['C_UNIT', 'Unit conversion'],
-    ];
-    $('validationGroups').innerHTML = comparisons.map(([validationClass, title]) => {
-      const group = tests.filter(test => test.validationClass === validationClass);
-      if (!group.length) return '';
-      const rows = group.map(test => `<tr><td>${escapeXml(test.name)}${test.pass ? '' : '<br><strong class="status-fail">Needs review</strong>'}<br><span class="small-text">${escapeXml(test.source)}</span></td><td>${formatNumber(test.actual,6)}</td><td>${formatNumber(test.expected,6)}</td><td>${formatNumber(test.error*100,4)}%</td></tr>`).join('');
-      return `<section class="validation-group"><h3 class="validation-group-title">${title}</h3><p class="validation-scroll-hint">Scroll sideways to see the comparison values.</p><div class="table-wrap"><table class="validation-table"><thead><tr><th>Comparison and source</th><th>Calculated</th><th>Reference</th><th>Relative difference</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
-    }).join('');
-  }
-
   function applyTheme() {
     document.documentElement.dataset.theme = state.theme;
-    $('themeToggle').textContent = state.theme === 'light' ? 'Dark mode' : 'Light mode';
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'light' ? '#f6f8f9' : '#0e171f');
+    $('themeToggle').textContent = state.theme === 'light' ? 'Dark' : 'Light';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'light' ? '#f7f6f2' : '#0e171f');
   }
 
   function init() {
@@ -1117,7 +1261,8 @@
     $('unitSystem').addEventListener('change', e => { state.unitSystem = Units.hasSystem(e.target.value) ? e.target.value : 'space'; storage.set('alfvenica-units', state.unitSystem); renderFormula(); renderPlotStateInputs(); if (state.view === 'plots') renderPlots(); if (state.view === 'examples') renderExamples(); if (state.view === 'notation') renderNotation(); });
     $('themeToggle').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; storage.set('alfvenica-theme', state.theme); applyTheme(); if (state.view === 'plots') renderPlots(); });
     $('resetInputs').addEventListener('click', resetInputs);
-    $('applyPreset').addEventListener('click', applyPreset);
+    $('presetSelect').addEventListener('change', applyPreset);
+    $('browseToggle').addEventListener('click', () => setBrowseOpen(!$('browsePanel').classList.contains('open')));
     $('copyResults').addEventListener('click', copyResults);
     $('copyLatex').addEventListener('click', copyLatex);
     document.querySelector('[data-download-calculation-record]').addEventListener('click', downloadCalculationRecord);

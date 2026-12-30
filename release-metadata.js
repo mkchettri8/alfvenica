@@ -8,11 +8,11 @@
 
   return Object.freeze({
     applicationName: 'Alfvenica',
-    version: '2.0.0',
+    version: '2.1.0',
     releaseStatus: 'RELEASED',
-    releaseDate: '2026-09-30',
-    releaseTag: 'v2.0.0',
-    validationDate: '2026-09-30',
+    releaseDate: '2026-12-30',
+    releaseTag: 'v2.1.0',
+    validationDate: '2026-12-30',
     constantsRevision: 'NIST CODATA 2022',
     constantsSourceLabel: 'NIST CODATA 2022 constants',
     constantsSourceUrl: 'https://physics.nist.gov/cuu/Constants/',
@@ -25,7 +25,7 @@
     physicsCoreSha256: 'e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756',
     formulaSmokeCount: 70,
     plotMetricCount: 28,
-    htmlIdCount: 100,
+    htmlIdCount: 91,
     repositoryUrl: 'https://github.com/mkchettri8/alfvenica',
     versionDoi: null,
     versionDoiStatus: 'PENDING',
@@ -38,7 +38,7 @@
     ciUrl: 'https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml',
     formulaAuditUrl: 'https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md',
     scientificIssueUrl: 'https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml',
-    citation: 'Chettri, M. K. (2026). Alfvenica: Interactive Space Plasma Toolkit (Version 2.0.0) [Computer software]. https://github.com/mkchettri8/alfvenica',
-    bibtex: '@software{chettri_alfvenica_2026_v2,\n  author  = {Chettri, Mani K},\n  title   = {Alfvenica: Interactive Space Plasma Toolkit},\n  version = {2.0.0},\n  year    = {2026},\n  url     = {https://github.com/mkchettri8/alfvenica}\n}',
+    citation: 'Chettri, M. K. (2026). Alfvenica: Interactive Space Plasma Toolkit (Version 2.1.0) [Computer software]. https://github.com/mkchettri8/alfvenica',
+    bibtex: '@software{chettri_alfvenica_2026_v2_1,\n  author  = {Chettri, Mani K},\n  title   = {Alfvenica: Interactive Space Plasma Toolkit},\n  version = {2.1.0},\n  year    = {2026},\n  url     = {https://github.com/mkchettri8/alfvenica}\n}',
   });
 }));

@@ -37,11 +37,13 @@ public name, rendered and plain forms, concise physical definition, quantity
 type, canonical SI and accepted display units, species/index interpretation,
 aliases, relation metadata, convention notes, scope, and scientific-review
 status. Formula and plot registries reference stable semantic IDs; they do not
-carry private copies of canonical symbol definitions.
+carry private copies of canonical symbol definitions. The short meanings shown
+on the page are kept in `page-text.js`, one for each semantic ID; exported
+records use the full registry definitions.
 
-Every calculator's generated **Symbols & Definitions** table is built from its
+Every calculator's generated **Symbols and units** table is built from its
 input, numeric-output, and explicit equation symbol IDs, with formula-local
-roles deduplicated by semantic ID. The in-app **Notation & Conventions** view
+roles deduplicated by semantic ID. The in-app **Symbols** page
 uses the same registry for the calculation/display boundary, species notation,
 the selected-ion mass convention, energy-equivalent temperature, cyclic versus
 angular frequency, parallel/perpendicular components, beta variants,
@@ -201,7 +203,7 @@ for SD-01 through SD-10 are retained in
 
 ## Validation coverage
 
-Every in-browser validation record has exactly one semantic class:
+Every validation record in `validation.js` has exactly one semantic class:
 
 - **`A_REFERENCE` — independent external/reference benchmark:** the expected
   result and its documented provenance are independent of the production path.

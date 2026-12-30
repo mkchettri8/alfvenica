@@ -202,7 +202,7 @@
     ];
     if (bundle.input.sourceEvidence) files.push(['fit-attributes.json', JSON.stringify(bundle.input.sourceEvidence, null, 2), 'application/json']);
     for (const [filename, content, type] of files) {
-      const button = node('button', `Download ${filename}`, 'secondary-button');
+      const button = node('button', `Download ${filename}`, 'button');
       button.type = 'button'; button.addEventListener('click', () => download(filename, content, type));
       host.append(button);
     }

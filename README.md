@@ -1,11 +1,11 @@
 # Alfvenica
 
-**Alfvenica** is a unit-explicit browser toolkit for space and astrophysical plasma physics. It combines a searchable calculator, formula-level physical interpretation, reproducible plotting, worked plasma states, assumptions and references, and an in-browser report that classifies the evidence supplied by each validation check.
+**Alfvenica** is a unit-explicit browser toolkit for space and astrophysical plasma physics. It combines a searchable calculator, formula-level physical interpretation, reproducible plotting, worked plasma states, and assumptions and references. Automatic tests check the calculations after every change; [`FORMULA_AUDIT.md`](FORMULA_AUDIT.md) states what each check shows and what it does not.
 
-Every calculator also exposes a generated **Symbols & Definitions** table, and the application includes a searchable **Notation & Conventions** view. Both are resolved from `symbol-registry.js`; documentation and UI code do not maintain independent symbol definitions.
+Every calculator has a **Symbols and units** table, and the application has a searchable **Symbols** page. Names, symbols and units come from `symbol-registry.js`; the short meanings shown on the page are in `page-text.js`, and a test checks that every symbol and calculator has one. Equations are drawn by `math-display.js`, and a test reads each drawn equation back and compares its value with the calculator.
 
 - **Live site:** [alfvenica.org](https://alfvenica.org/)
-- **Current version:** 2.0.0 (released 2026-09-30; version-specific DOI pending)
+- **Current version:** 2.1.0 (released 2026-12-30; version-specific DOI pending)
 - **Creator and maintainer:** [Mani K Chettri](https://mkchettri.in/) ([ORCID](https://orcid.org/0009-0000-1368-9263))
 
 Alfvenica runs entirely in the browser. It needs no server-side code, account,
@@ -28,7 +28,7 @@ Reduced models and empirical contours are labelled explicitly. Alfvenica is a tr
 ## Repository structure
 
 - `index.html` — semantic page structure and public metadata
-- `styles.css` — restrained light interface with optional dark mode
+- `styles.css` — light and dark appearance
 - `plasma-physics.js` — canonical SI physics functions
 - `unit-registry.js` — canonical display-unit families, conversion factors, selector descriptions, and adaptive output units
 - `symbol-registry.js` — canonical semantic symbol IDs, names, representations, definitions, units, species/index meanings, aliases, and convention-review status
@@ -39,6 +39,9 @@ Reduced models and empirical contours are labelled explicitly. Alfvenica is a tr
 - `validation.js` — semantically classified validation records with evidence basis, source provenance, and tolerance rationale
 - `reproducible-export.js` — versioned calculation records, deterministic scientific-state serialization, registry-resolved provenance, and warning export
 - `search.js` — dependency-free accent- and notation-aware search across calculators and canonical symbols
+- `math-display.js` — draws the stored LaTeX as equations and symbols, without an external library
+- `page-text.js` — the short descriptions, assumptions, conventions and warnings shown on the page
+- `assets/fonts/` — equation font, a subset of STIX Two Math under the SIL Open Font License (`OFL.txt`)
 - `release-metadata.js` — citation, version, validation, and physics-core provenance
 - `app.js` — search interaction, unit-registry delegation, presets, rendering, plotting, export, and navigation
 - `tests/` — independent unit anchors, domain-warning behaviour, physics, plots, and static-site integrity checks
@@ -153,7 +156,7 @@ identically. No digest is currently claimed; a standard hash can be layered on
 this canonical serialization when the release build has a verified fingerprint
 path. The browser build does not embed a self-referential source commit, so the
 field is explicitly null and marked unavailable rather than inferred from a
-checkout. The v2.0.0 Git tag will identify the release source when published;
+checkout. The v2.1.0 Git tag identifies the release source;
 the historical v1.1.0 tag remains immutable.
 
 For formulas using μ, the record identifies the canonical semantic ID
@@ -179,12 +182,12 @@ Scientific corrections, independent benchmarks, documentation improvements, and 
 ## Citation
 
 GitHub displays a **Cite this repository** panel from `CITATION.cff`. The current
-metadata identifies Alfvenica v2.0.0, dated 2026-09-30. Its version-specific
-DOI is pending; the v1.1.0 DOI belongs only to the previous release.
+metadata identifies Alfvenica v2.1.0, dated 2026-12-30. Its version-specific
+DOI is pending; the v1.1.0 DOI belongs only to that release.
 
 Suggested citation:
 
-> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.0.0) [Computer software]. https://github.com/mkchettri8/alfvenica
+> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.1.0) [Computer software]. https://github.com/mkchettri8/alfvenica
 
 Previous v1.1.0 archive: [https://zenodo.org/records/22061119](https://zenodo.org/records/22061119)
 

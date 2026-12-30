@@ -1,5 +1,7 @@
 # Release 2 verification checklist
 
+This checklist was written for v2.0.0 and names that release throughout. Version 2.1.0 (2026-12-30) changes the presentation only; `CITATION.cff` and `release-metadata.js` now identify v2.1.0.
+
 This checklist records the tested Wind pathway and the identity checks needed for a Release 2 publication. The designated version is v2.0.0, dated 2026-09-30, with source tag `v2.0.0`; its version-specific DOI is pending. The immutable `v1.1.0` tag and its [version DOI](https://doi.org/10.5281/zenodo.22061119) remain the previous release. Do not cite the Wind pathway as part of that historical archive.
 
 For each release candidate, record the exact full Git commit, source manifest, generated artifact hashes, and test runtime. Workbench and calculator source-set hashes cover only their listed file subsets; they supplement the full Git source identity.
