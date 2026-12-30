@@ -402,7 +402,7 @@
   // The plasma state is entered once: these quantities keep their value when another calculator is opened.
   const plasmaQuantities = new Set(Object.values(PlotRegistry.stateSemanticIds).concat('electron-number-density'));
   function rememberPlasmaValue(semanticId, value) {
-    if (plasmaQuantities.has(semanticId) && value > 0) state.plasma.set(semanticId, value);
+    if (plasmaQuantities.has(semanticId) && value > 0 && (semanticId !== 'ion-charge-state' || Number.isInteger(value))) state.plasma.set(semanticId, value);
   }
   // Values already known are used again. When only one density is known, the other follows from n_e = Z n_i.
   function carryPlasmaValues(formula) {
@@ -411,12 +411,9 @@
     const electrons = input('electron-number-density'), ions = input('ion-number-density');
     const known = new Map(state.plasma);
     state.neutral = '';
-    if (electrons && ions && known.has(electrons.semanticId) !== known.has(ions.semanticId)) {
-      const charge = known.get('ion-charge-state') || 1;
-      if (known.has(ions.semanticId)) known.set(electrons.semanticId, charge * known.get(ions.semanticId));
-      else known.set(ions.semanticId, known.get(electrons.semanticId) / charge);
-      state.neutral = 'n_e=Z n_i';
-    }
+    const charge = known.get('ion-charge-state') || 1, electronDensity = known.get('electron-number-density'), ionDensity = known.get('ion-number-density');
+    if (electrons && !electronDensity && ionDensity) { known.set(electrons.semanticId, charge * ionDensity); state.neutral = 'n_e=Z n_i'; }
+    if (ions && !ionDensity && electronDensity) { known.set(ions.semanticId, electronDensity / charge); state.neutral = 'n_e=Z n_i'; }
     state.carried = formula.inputs.filter(item => {
       const value = known.get(item.semanticId);
       const allowed = plasmaQuantities.has(item.semanticId) && Number.isFinite(value) && !(value < item.min) && !(value > item.max);
@@ -453,11 +450,12 @@
   }
 
   // cos 90° is not exactly zero in floating-point arithmetic. A result that is zero at this angle is shown as 0, not as 10⁻¹⁷.
+  // The limit is just above this rounding error, so a small value that is real is still shown.
   function isRoundingNoise(formula, result) {
     const angle = formula.inputs.find(input => input.quantity === 'angle');
     if (!angle || typeof result.value !== 'number' || result.value === 0) return false;
     const reference = formula.calculate({ ...currentValues(formula), [angle.key]:0.7 }).find(other => other.semanticId === result.semanticId);
-    return Math.abs(result.value) < 1e-12 * Math.abs(reference.value);
+    return Math.abs(result.value) < 1e-15 * Math.abs(reference.value);
   }
   function resultText(formula, result) {
     if (isRoundingNoise(formula, result)) result = { ...result, value:0 };
@@ -466,9 +464,15 @@
       : formatQuantity(result.quantity, result.value);
     return {
       label: PageText.resultLabels[stripHtml(result.label)] || stripHtml(result.label),
-      value: result.quantity === 'text' ? (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
+      value: result.quantity === 'text' ? outsideFit(formula) || (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
       unit: formatted.unit,
     };
+  }
+  // The contours of Hellinger et al. (2006) were calculated for these values only, so nothing is said about points outside them.
+  function outsideFit(formula) {
+    if (!formula.id.startsWith('hellinger-')) return '';
+    const { beta, A } = currentValues(formula);
+    return beta < .01 || beta > 30 || A < .1 || A > 10 ? 'Outside the range of the fit' : '';
   }
   function resultRows(formula, results) {
     const main = mainResultIndex(formula, results);
@@ -498,6 +502,21 @@
     }[match[2]] || match[2];
     return `${name} ${rule}.`;
   }
+  // The label of an input inside a sentence; only names of persons and one-letter names keep their capital.
+  function inputName(formula, input) {
+    const name = localName(formula, input.semanticId) || inputLabel(input);
+    return /^(Alfvén|Mach|Coulomb)/.test(name) ? name : name.replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase());
+  }
+  // The functions in plasma-physics.js check most values. This also keeps every input inside the range given for it.
+  function rangeText(formula, values) {
+    const reference = { 'eb-phase-speed':'vA', 'kaw-eb-diagnostic':'vph' }[formula.id];
+    if (reference && values[reference] === 0) return `The ${inputName(formula, formula.inputs.find(input => input.key === reference))} must be above zero.`;
+    const { key, min, max, quantity } = formula.inputs.find(input => values[input.key] < input.min || values[input.key] > input.max * (1 + 1e-12)) || {};
+    if (!key) return '';
+    const limit = value => `${formatNumber(toDisplay(quantity, value))}${quantity === 'angle' ? '°' : ''}`;
+    const rule = Number.isFinite(max) ? `must be between ${limit(min)} and ${limit(max)}` : min === 0 ? 'cannot be negative' : `must be ${limit(min)} or more`;
+    return `The ${inputName(formula, formula.inputs.find(input => input.key === key))} ${rule}.`;
+  }
   // Nothing is left on screen that does not belong to the values entered now.
   function showNoResult(message) {
     state.lastResults = [];
@@ -517,17 +536,22 @@
     const values = currentValues(formula);
     const empty = [...$('inputGrid').querySelectorAll('[data-key]')].find(input => input.value.trim() === '' || !Number.isFinite(Number(input.value)));
     if (empty) {
-      const { semanticId } = formula.inputs.find(input => input.key === empty.dataset.key);
-      const name = localName(formula, semanticId) || semanticSymbol(semanticId).canonicalName;
       state.lastWarnings = [];
       renderWarnings([]);
-      showNoResult(`Enter a number for the ${/^(Alfvén|Mach)/.test(name) ? name : name.replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase())}.`);
+      showNoResult(`Enter a number for the ${inputName(formula, formula.inputs.find(input => input.key === empty.dataset.key))}.`);
       return;
     }
     try {
       const preflightWarnings = Guardrails.evaluate(formula, values, []);
       try {
         const results = formula.calculate(values);
+        const outside = rangeText(formula, values);
+        if (outside) {
+          state.lastWarnings = [];
+          renderWarnings([]);
+          showNoResult(outside);
+          return;
+        }
         state.lastResults = results;
         state.lastWarnings = Guardrails.evaluate(formula, values, results);
         state.lastDomainDiagnostics = Guardrails.diagnostics(formula, values, results);
@@ -657,11 +681,6 @@
     { id:'plotZ', key:'Z', quantity:'dimensionless', integer:true },
     { id:'plotMu', key:'mu', quantity:'dimensionless' },
   ]);
-  const legacyPlotStateMetadataSemanticIds = Object.freeze({
-    // Compatibility-only export name retained for Batch 2C. Its scientific
-    // identity is the canonical ion-to-proton-mass-ratio semantic entry.
-    ion_mass_number: PlotRegistry.stateSemanticIds.mu,
-  });
 
   function escapeXml(value) {
     return String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[character]));
@@ -723,7 +742,7 @@
       ion_temperature_eV:values.Ti,
       bulk_speed_m_s:values.V,
       ion_charge_state:values.Z,
-      [Object.keys(legacyPlotStateMetadataSemanticIds)[0]]:values.mu,
+      ion_to_proton_mass_ratio:values.mu,
     };
   }
 
@@ -759,7 +778,7 @@
     const displayed = Number(event.target.value);
     if (event.target.value.trim() === '' || !Number.isFinite(displayed)) return;
     const canonical = definition.quantity === 'dimensionless' ? displayed : toCanonical(definition.quantity,displayed);
-    state.plotValues[definition.key] = definition.integer ? Math.round(canonical) : canonical;
+    state.plotValues[definition.key] = canonical; // renderPlots says when a value is not possible
     $('plotPresetSelect').value = 'none';
     showPlotOrigin('');
     schedulePlotRender();
@@ -1178,7 +1197,7 @@
   // The page with all scales starts from the values that the calculators already have.
   function openScales(origin = 'These are your values from the calculators.') {
     const known = Object.entries(PlotRegistry.stateSemanticIds).filter(([, semanticId]) => state.plasma.has(semanticId));
-    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = key === 'Z' ? Math.max(1, Math.round(value)) : value; });
+    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = value; });
     $('plotPresetSelect').value = 'none';
     setView('plots');
     const names = { ni:'ion density', B:'magnetic field', Te:'electron temperature', Ti:'ion temperature', V:'flow speed' };

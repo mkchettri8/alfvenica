@@ -291,5 +291,34 @@ assert.equal(Data.timeText(Date.UTC(2015, 11, 28, 1, 52, 30)), '2015-12-28 01:52
   }
 }
 
+// Corrections of 2.3.1.
+{
+  // A missing measurement next to the change leaves its time open.
+  const at = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11], jump = at.map((minute, index) => ({ time: minute * 60e3, B: index < 5 ? 1 : 10 }));
+  assert.deepEqual([Data.largestChange(jump).last, Data.largestChange(jump).time, Data.largestChange(jump).missing], [240e3, 420e3, true], 'The gap at the change is not named');
+  assert.equal(Data.largestChange(jump.map((row, index) => ({ ...row, time: index * 60e3 }))).missing, false);
+  // Durations are rounded to whole seconds, as the form shows them.
+  assert.deepEqual(['1.5 s', '0.25 min', '90 s'].map(text => Data.parseEnd(text, 0)), [2000, 15000, 90000]);
+
+  const events = name => { let item = null; new Function('AlfvenicaEvent', fs.readFileSync(path.join(__dirname, '..', 'events', `${name}.js`), 'utf8'))(value => { item = value; }); return item; };
+  const read = item => Object.assign(item.files.map((text, index) => Data.parseCsv(text, Data.sources[item.sourceId].requests[index])), item.position ? { position: Data.parseCsv(item.position, Data.sources[item.sourceId].position) } : {});
+  // The position belongs to the interval on the page, also after zooming in.
+  const crossing = events('magnetopause'), tables = read(crossing), start = Data.parseTime(crossing.from);
+  tables.position = [0, 60e3, 120e3].map((later, index) => ({ time: start + later, x: (9 + index) * 6371.2, y: 0, z: 0 }));
+  const placeAt = (from, to) => Math.round(Data.analyse('mms', tables, { start: start + from, end: start + to }).place[0]);
+  assert.deepEqual([placeAt(0, 30e3), placeAt(100e3, 150e3), placeAt(0, 180e3), placeAt(70e3, 80e3)], [9, 11, 10, 10], 'The position is taken from other times');
+  // Neither component of the electron temperature can be negative.
+  const good = Data.analyse('mms', read(crossing)).rows.length, bad = read(crossing);
+  bad[1].forEach(row => { row.TparE = -10; });
+  assert.ok(good > 40 && Data.analyse('mms', bad).rows.length === 0, 'A negative parallel electron temperature is used');
+  const burst = events('tail'), burstTables = read(burst);
+  burstTables[1].forEach((row, index) => { if (index % 5 === 0) row.TparE = -10; });
+  assert.ok(Data.analyse('mmsburst', burstTables, { quality: 'wide' }).rows.every(row => row.Te > 100), 'Negative values enter the average');
+  // OMNI writes 998 for a beta above 1000: this is not a measured value.
+  const storm = read(events('may'));
+  storm[0].forEach(row => { row.omniBeta = 998; });
+  assert.ok(Data.analyse('omni', storm).rows.every(row => row.omniBeta === undefined), 'The replacement value 998 is taken as a beta');
+}
+
 console.log('Spacecraft data tests passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

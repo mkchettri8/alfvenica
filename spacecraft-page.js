@@ -54,7 +54,7 @@
     ogilvie: ['Ogilvie et al.', 1995, 'SWE, a comprehensive plasma instrument for the WIND spacecraft', 'Space Sci. Rev.', '71', '55–77', '10.1007/bf00751326', 'Ogilvie, K. W. and others'],
     mccomas: ['McComas et al.', 1998, 'Solar Wind Electron Proton Alpha Monitor (SWEPAM) for the Advanced Composition Explorer', 'Space Sci. Rev.', '86', '563–612', '10.1023/a:1005040232597', 'McComas, D.J. and others'],
     smith: ['Smith et al.', 1998, 'The ACE Magnetic Fields Experiment', 'Space Sci. Rev.', '86', '613–632', '10.1023/a:1005092216668', 'Smith, C.W. and L’Heureux, J. and Ness, N.F. and Acuña, M.H. and Burlaga, L.F. and Scheifele, J.'],
-    king: ['King and Papitashvili', 2005, 'Solar wind spatial scales in and comparisons of hourly Wind and ACE plasma and magnetic field data', 'J. Geophys. Res.', '110', '', '10.1029/2004ja010649', 'King, J. H. and Papitashvili, N. E.'],
+    king: ['King and Papitashvili', 2005, 'Solar wind spatial scales in and comparisons of hourly Wind and ACE plasma and magnetic field data', 'J. Geophys. Res.', '110', 'A02104', '10.1029/2004ja010649', 'King, J. H. and Papitashvili, N. E.'],
     kasper2016: ['Kasper et al.', 2016, 'Solar Wind Electrons Alphas and Protons (SWEAP) Investigation: Design of the Solar Wind and Coronal Plasma Instrument Suite for Solar Probe Plus', 'Space Sci. Rev.', '204', '131–186', '10.1007/s11214-015-0206-3', 'Kasper, Justin C. and others'],
     livi: ['Livi et al.', 2022, 'The Solar Probe ANalyzer—Ions on the Parker Solar Probe', 'Astrophys. J.', '938', '138', '10.3847/1538-4357/ac93f5', 'Livi, Roberto and others'],
     bale2016: ['Bale et al.', 2016, 'The FIELDS Instrument Suite for Solar Probe Plus', 'Space Sci. Rev.', '204', '49–82', '10.1007/s11214-016-0244-5', 'Bale, S. D. and others'],
@@ -63,7 +63,7 @@
     pollock: ['Pollock et al.', 2016, 'Fast Plasma Investigation for Magnetospheric Multiscale', 'Space Sci. Rev.', '199', '331–406', '10.1007/s11214-016-0245-4', 'Pollock, C. and others'],
     russell: ['Russell et al.', 2016, 'The Magnetospheric Multiscale Magnetometers', 'Space Sci. Rev.', '199', '189–256', '10.1007/s11214-014-0057-3', 'Russell, C. T. and others'],
     burchMission: ['Burch et al.', 2016, 'Magnetospheric Multiscale Overview and Science Objectives', 'Space Sci. Rev.', '199', '5–21', '10.1007/s11214-015-0164-9', 'Burch, J. L. and Moore, T. E. and Torbert, R. B. and Giles, B. L.'],
-    hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', '', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
+    hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', 'L09101', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -71,7 +71,7 @@
     chettriPsbl: ['Chettri et al.', 2026, 'MMS observations of kinetic Alfvén wave turbulence and steep kinetic-range spectra in the outer Plasma Sheet Boundary Layer', 'J. Atmos. Sol.-Terr. Phys.', '286', '106920', '10.1016/j.jastp.2026.106920', 'Chettri, Mani K and Mukherjee, Rupak and Singh, Hemam D.'],
     burlaga: ['Burlaga et al.', 1998, 'A magnetic cloud containing prominence material: January 1997', 'J. Geophys. Res.', '103', '277–285', '10.1029/97ja02768', 'Burlaga, L. and others'],
     lazarus: ['Lazarus', 2000, 'The Day the Solar Wind Almost Disappeared', 'Science', '287', '2172–2173', '10.1126/science.287.5461.2172', 'Lazarus, Alan J.'],
-    chane: ['Chané et al.', 2012, 'Observational evidence of Alfvén wings at the Earth', 'J. Geophys. Res.', '117', '', '10.1029/2012ja017628', 'Chané, E. and Saur, J. and Neubauer, F. M. and Raeder, J. and Poedts, S.'],
+    chane: ['Chané et al.', 2012, 'Observational evidence of Alfvén wings at the Earth', 'J. Geophys. Res.', '117', 'A09217', '10.1029/2012ja017628', 'Chané, E. and Saur, J. and Neubauer, F. M. and Raeder, J. and Poedts, S.'],
     chen: ['Chen et al.', 2024, 'Earth’s Alfvén Wings Driven by the April 2023 Coronal Mass Ejection', 'Geophys. Res. Lett.', '51', 'e2024GL108894', '10.1029/2024gl108894', 'Chen, Li-Jen and others'],
     wu: ['Wu et al.', 2016, 'The first super geomagnetic storm of solar cycle 24: “The St. Patrick’s day event (17 March 2015)”', 'Earth Planets Space', '68', '151', '10.1186/s40623-016-0525-y', 'Wu, Chin-Chun and others'],
     hayakawa: ['Hayakawa et al.', 2025, 'The Solar and Geomagnetic Storms in 2024 May: A Flash Data Report', 'Astrophys. J.', '979', '49', '10.3847/1538-4357/ad9335', 'Hayakawa, Hisashi and others'],
@@ -100,7 +100,7 @@
     { id: 'switchback', source: 'psp', from: '2020-06-06 15:00', to: '2020-06-06 19:00', menu: 'Switchbacks, 6 June 2020', label: 'Magnetic switchbacks, 6 June 2020', say: 'Between 15:50 and 16:20 the radial field turns around twice while its strength hardly changes. The speed rises at the same time.', ref: 'badman' },
     { id: 'slow', source: 'solo', from: '2022-09-30 12:00', to: '2022-10-01 00:00', menu: 'Alfvénic slow wind, Sep 2022', label: 'Alfvénic slow wind, 30 September 2022', say: 'Slow wind in which flow and field fluctuate together almost as strongly as in fast wind.', ref: 'damicis' },
     { group: 'Near the Earth' },
-    { id: 'sheath', source: 'mmsburst', from: '2015-12-28 01:48', to: '2015-12-28 01:52:30', menu: 'Magnetosheath, 28 Dec 2015', label: 'Magnetosheath turbulence, 28 December 2015', say: 'Large fluctuations at high beta: the proton gyroradius is several times the proton inertial length, so the two scales can be told apart.', ref: 'chettriSheath' },
+    { id: 'sheath', source: 'mmsburst', from: '2015-12-28 01:48', to: '2015-12-28 01:52:30', menu: 'Magnetosheath, 28 Dec 2015', label: 'Magnetosheath turbulence, 28 December 2015', say: 'Large fluctuations at high beta: the proton gyroradius is typically two to four times the proton inertial length, so the two scales can be told apart.', ref: 'chettriSheath' },
     { id: 'layer', source: 'mmsburst', quality: 'wide', from: '2017-05-31 07:21:20', to: '2017-05-31 07:22:10', menu: 'Plasma sheet boundary, May 2017', label: 'Outer plasma sheet boundary layer, 31 May 2017', say: 'Hot, very thin plasma with kinetic Alfvén wave activity in the magnetotail. All plasma values here carry a warning flag, so densities and temperatures are uncertain.', ref: 'chettriPsbl' },
     { id: 'magnetopause', source: 'mms', from: '2015-10-16 13:05', to: '2015-10-16 13:09', menu: 'Magnetopause, 16 Oct 2015', label: 'Reconnection at the magnetopause, 16 October 2015', say: 'MMS crosses between the dense magnetosheath and the thin, hot magnetosphere. The electron diffusion region itself is far smaller than these measurements can show.', ref: 'burch' },
     { id: 'tail', source: 'mmsburst', quality: 'wide', from: '2017-07-11 22:32', to: '2017-07-11 22:36', menu: 'Magnetotail, 11 July 2017', label: 'Reconnection in the magnetotail, 11 July 2017', say: 'The proton flow along x changes direction near 22:34 while the field is weak.', ref: 'torbert' },
@@ -147,7 +147,7 @@
       field('Source').innerHTML = Object.entries(Data.sources).map(([id, item]) => `<option value="${id}">${escapeXml(item.name)}</option>`).join('');
       const groups = [];
       for (const item of examples) { if (item.group) groups.push({ name: item.group, items: [] }); else groups[groups.length - 1].items.push(item); }
-      field('Example').innerHTML = groups.map(group => `<div role="group" aria-label="${escapeXml(group.name)}"><h3>${escapeXml(group.name)}</h3>${group.items.map(item => `<button type="button" class="formula-item" data-event="${item.id}">${escapeXml(item.menu)}</button>`).join('')}</div>`).join('');
+      field('Example').innerHTML = groups.map(group => `<div role="group" aria-label="${escapeXml(group.name)}"><h2>${escapeXml(group.name)}</h2>${group.items.map(item => `<button type="button" class="formula-item" data-event="${item.id}">${escapeXml(item.menu)}</button>`).join('')}</div>`).join('');
       renderSourceLine();
     }
     function renderQualityLine() {
@@ -445,7 +445,7 @@
       field('Csv').textContent = other ? `Download CSV (${nameOf(sourceId)})` : 'Download CSV';
       const share = counts.used / counts.total, gap = Data.longestGap(rows, start, end);
       const reasons = [];
-      if (page.onlyField) reasons.push(`${page.onlyField} Only the magnetic field is shown.`);
+      if (page.onlyField) reasons.push(`${page.onlyField} Only ${fieldText('is', 'are')} shown.`);
       else {
         if (share < .5) reasons.push(`Only ${Math.max(1, Math.round(share * 100))}% of the measurements are used.`);
         if (gap > .1 * (end - start)) reasons.push(`There are no usable plasma data for ${durationText(gap)} at a stretch.`);
@@ -475,22 +475,22 @@
     /* What the data show: only sentences that are counted from the values, no identification of events. */
     function findings() {
       const { sourceId, start, end } = page.request, item = Data.sources[sourceId], { rows, waves } = page.result, magnetic = page.result.field.filter(row => row.B > 0);
-      const percent = (count, total) => count === 0 ? '0%' : count === total ? '100%' : `${Math.min(99, Math.max(1, Math.round(100 * count / total)))}%`;
+      const percent = (count, total) => { const rounded = Math.round(100 * count / total); return count > 0 && rounded === 0 ? 'less than 1%' : count < total && rounded === 100 ? 'more than 99%' : `${rounded}%`; };
       const list = [];
       const slow = rows.filter(row => row.machA < 1).length;
       if (slow) list.push(slow === rows.length ? 'The flow is slower than the Alfvén speed in all measurements used.' : `The flow is slower than the Alfvén speed in ${percent(slow, rows.length)} of the measurements used.`);
       const step = Data.largestChange(magnetic);
       const large = change => change && change.factor >= 1.25;
       page.step = large(step) ? step : null;
-      const say = change => `by a factor of ${plain(change.factor, 2)}, from ${shown(byKey.B, change.from)} to ${shown(byKey.B, change.to)} ${unitText('magneticField')}`;
+      const say = change => `by a factor of ${plain(change.factor, 2)}, from ${shown(byKey.B, change.from)} to ${shown(byKey.B, change.to)} ${unitText('magneticField')} (medians of the five values before and after)`;
       // A few missing values at the change leave its time open between two measurements.
-      const when = (change, moved = 0) => change.missing ? `between ${momentText(change.last - moved)} and ${momentText(change.time - moved)}, where measurements are missing` : `at ${momentText(change.time - moved)}`;
+      const when = (change, moved = 0) => change.missing ? `between ${momentText(change.last - moved)} and ${momentText(change.time - moved)}, where measurements are missing` : `at about ${momentText(change.time - moved)}`;
       if (page.step) list.push(`The field strength changes most ${when(step)}: ${say(step)}.`);
       if (page.other) {
         const second = Data.largestChange(page.other.result.field.filter(row => row.B > 0)), moved = page.other.shift * 60e3;
         if (page.step && large(second)) {
           const delay = Math.round((second.time - moved - step.time) / 60e3);
-          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is ${step.missing || second.missing ? 'about ' : ''}${delay ? `${Math.abs(delay)} minutes ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same minute as at ${nameOf(sourceId)}`}.`);
+          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is about ${delay ? `${Math.abs(delay)} minute${Math.abs(delay) === 1 ? '' : 's'} ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same time as at ${nameOf(sourceId)}`}.`);
         }
       }
       if (item.frame === 'GSM') {
@@ -501,7 +501,7 @@
       }
       if (item.frame === 'RTN') {
         const radial = magnetic.filter(row => Number.isFinite(row.Bx) && row.Bx !== 0), away = radial.filter(row => row.Bx > 0).length;
-        if (radial.length) list.push(away === 0 || away === radial.length ? `The radial component of the field points ${away ? 'away from' : 'towards'} the Sun in all values.` : `The radial component of the field points away from the Sun in ${percent(away, radial.length)} of the values and towards it in ${100 - parseInt(percent(away, radial.length), 10)}%.`);
+        if (radial.length) list.push(away === 0 || away === radial.length ? `The radial component of the field points ${away ? 'away from' : 'towards'} the Sun in all values.` : `The radial component of the field points away from the Sun in ${percent(away, radial.length)} of the values and towards it in ${percent(radial.length - away, radial.length)}.`);
       }
       if (waves.length) {
         const sigma = Data.summarise(waves, 'sigmaC').median, away = Data.summarise(waves, 'away').median;
@@ -741,7 +741,7 @@
           if (value < minimum) minimum = value;
           if (value > maximum) maximum = value;
         }
-        const log = minimum > 0 && maximum / minimum > 25;
+        const log = id !== 'waves' && minimum > 0 && maximum / minimum > 25;
         const range = id === 'waves' ? { minimum: -1.08, maximum: 1.08 } : app.rangeWithPadding([minimum, maximum], log);
         if (!log && minimum >= 0 && range.minimum < 0) range.minimum = 0;
         const y = app.axisTransform(range.minimum, range.maximum, base, y0, log);
@@ -882,6 +882,11 @@
       const say = (key, label, unit, scale, digits = 3) => { const value = Data.summarise(rows, key); return value ? `${label} = ${[value.median, value.low, value.high].map(item => formatNumber(item * scale, digits)).join('|').replace(/^([^|]+)\|([^|]+)\|(.+)$/, '$1 ($2–$3)')}${unit ? ` ${unit}` : ''}` : ''; };
       return [say('B', 'B', 'nT', 1e9), say('n', 'n_p', 'cm⁻³', 1e-6), say('V', 'V', 'km s⁻¹', 1e-3), say('T', 'T_p', 'eV', 1), say('Te', 'T_e', 'eV', 1), say('betaI', 'β_p', '', 1), say('betaE', 'β_e', '', 1), say('vA', 'v_A', 'km s⁻¹', 1e-3), say('machA', 'M_A', '', 1), say('di', 'd_p', 'km', 1e-3), say('rhoI', 'ρ_p', 'km', 1e-3), wave('sigmaC', 'σ_c'), wave('sigmaR', 'σ_r')].filter(Boolean).join(', ');
     }
+    // What is left without plasma values: the magnetic field, for OMNI also the SYM-H index.
+    function fieldText(one, several) {
+      const magnetic = page.result.field.some(row => row.B > 0), storm = page.result.field.some(row => Number.isFinite(row.symH));
+      return magnetic && storm ? `the magnetic field and the SYM-H index ${several}` : `the ${storm ? 'SYM-H index' : 'magnetic field'} ${one}`;
+    }
     function methodsText() {
       const isoDay = date => date.toISOString().slice(0, 10);
       const { sourceId, start, end, retrieved } = page.request, item = Data.sources[sourceId], { counts, quality, rows, waves, field: all } = page.result, { other } = page;
@@ -892,16 +897,17 @@
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : 'Only the magnetic field was used.'}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
     function csvText() {
+      const marked = page.windows.map((range, index) => range && { name: `window_${index + 1}`, range }).filter(Boolean);
       const used = new Map(page.result.rows.map(row => [row.time, row])), all = page.result.field.map(row => ({ ...row, ...used.get(row.time) }));
       const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
         .filter(([key]) => all.some(row => Number.isFinite(row[key])));
-      const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), 'used = 1: this measurement is used in the medians. used = 0: only the magnetic field is given.', `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
-      const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0].join(','));
-      return [...comments, ['time_UTC', ...columns.map(column => column[1]), 'used'].join(','), ...rows].join('\n') + '\n';
+      const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), `${marked.length ? 'used = 1: the plasma values of this measurement passed the checks. window_1 and window_2: 1 when the measurement lies in this window. The medians of a window use its measurements with used = 1.' : 'used = 1: this measurement is used in the medians.'} used = 0: only ${fieldText('is', 'are')} given.`, `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
+      const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0, ...marked.map(({ range }) => row.time >= range[0] && row.time < range[1] ? 1 : 0)].join(','));
+      return [...comments, ['time_UTC', ...columns.map(column => column[1]), 'used', ...marked.map(item => item.name)].join(','), ...rows].join('\n') + '\n';
     }
     // Real size and a font that every computer has.
     const forPrint = svg => svg.replace(/viewBox="0 0 ([\d.]+) ([\d.]+)" font-family="[^"]*"/, (all, width, height) => `width="${(width * printScale).toFixed(1)}mm" height="${(height * printScale).toFixed(1)}mm" viewBox="0 0 ${width} ${height}" font-family="Arial,Helvetica,sans-serif"`);

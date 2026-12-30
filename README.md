@@ -1,19 +1,20 @@
 # Alfvenica
 
-**Alfvenica** turns public spacecraft data into plasma parameters, in the browser and with nothing to install. Choose a published event or your own interval of Wind, ACE, OMNI, Parker Solar Probe, Solar Orbiter or MMS data. Alfvenica loads the data from NASA CDAWeb, draws them, calculates the plasma parameters of each measurement, and gives the papers to cite and a methods text.
+**Alfvenica** turns public spacecraft data into figures and plasma parameters. It works in any modern web browser, with nothing to install. Choose a published event or your own interval of Wind, ACE, OMNI, Parker Solar Probe, Solar Orbiter or MMS data. Alfvenica loads the data from NASA CDAWeb, plots them, calculates the plasma parameters of each measurement, and gives the papers to cite and a methods text.
 
 It also has a searchable set of calculators for your own values. Each formula comes with its units, assumptions, physical meaning and references. Automatic tests check the calculations after every change; [`FORMULA_AUDIT.md`](FORMULA_AUDIT.md) states what each check shows and what it does not.
 
 Every calculator has a **Symbols and units** table, and the application has a searchable **Symbols** page. Names, symbols and units come from `symbol-registry.js`; the short meanings shown on the page are in `page-text.js`, and a test checks that every symbol and calculator has one. Equations are drawn by `math-display.js`, and a test reads each drawn equation back and compares its value with the calculator.
 
 - **Live site:** [alfvenica.org](https://alfvenica.org/)
-- **Current version:** 2.3.0 (released 2026-12-30; DOI for all versions [10.5281/zenodo.23061642](https://doi.org/10.5281/zenodo.23061642))
+- **Current version:** 2.3.1 (released 2026-12-30; DOI for all versions [10.5281/zenodo.23061642](https://doi.org/10.5281/zenodo.23061642))
 - **Creator and maintainer:** [Mani K Chettri](https://mkchettri.in/) ([ORCID](https://orcid.org/0009-0000-1368-9263))
 
-Alfvenica runs entirely in the browser. It needs no server-side code, account,
-database, or analytics service, and values typed into the calculators are not
-transmitted. The Spacecraft data page asks NASA CDAWeb for the public data that the user
-chooses; it sends only the dataset, variable names and time interval. The project
+All calculations are done on the user's own device. Alfvenica needs no server-side
+code, account, database, or analytics service, and values typed into the calculators
+are not transmitted. The Spacecraft data page asks NASA CDAWeb for the public data that
+the user chooses, unless they are stored with the site. The request only says which data
+are wanted: the datasets, the variables, the time interval and any averaging. The project
 is independently developed; no institutional endorsement is claimed.
 
 ## Scientific scope
@@ -95,9 +96,9 @@ mutation demonstrates sensitivity to that injected defect, not universal
 scientific correctness.
 
 The public name and relation for μ are registry-owned as the ion-to-proton mass
-ratio. The existing plot-export field `ion_mass_number` remains an explicitly
-deprecated v1.1.0 compatibility key; it is associated internally with the
-canonical semantic ID and is not the public scientific term.
+ratio. The files of the page Plasma scales use the name
+`ion_to_proton_mass_ratio`. Up to version 2.3.0 they called this column
+`ion_mass_number`, which was the same ratio and not the mass number.
 
 The unit layer enumerates all 20 current conversion families across Space, SI
 display, and CGS-oriented display modes. The latter is explicitly a mixed
@@ -165,7 +166,7 @@ identically. No digest is currently claimed; a standard hash can be layered on
 this canonical serialization when the release build has a verified fingerprint
 path. The browser build does not embed a self-referential source commit, so the
 field is explicitly null and marked unavailable rather than inferred from a
-checkout. The v2.3.0 Git tag identifies the release source;
+checkout. The v2.3.1 Git tag identifies the release source;
 the historical v1.1.0 tag remains immutable.
 
 For formulas using μ, the record identifies the canonical semantic ID
@@ -191,14 +192,14 @@ Scientific corrections, independent benchmarks, documentation improvements, and 
 ## Citation
 
 GitHub displays a **Cite this repository** panel from `CITATION.cff`. The current
-metadata identifies Alfvenica v2.3.0, dated 2026-12-30. The DOI
+metadata identifies Alfvenica v2.3.1, dated 2026-12-30. The DOI
 `10.5281/zenodo.23061642` covers all versions since 2.0.0 and leads to the newest
 one; the Zenodo page lists the DOI of each version. The v1.1.0 DOI belongs only
 to that release.
 
 Suggested citation:
 
-> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.3.0) [Computer software]. https://doi.org/10.5281/zenodo.23061642
+> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.3.1) [Computer software]. https://doi.org/10.5281/zenodo.23061642
 
 Previous v1.1.0 archive: [https://zenodo.org/records/22061119](https://zenodo.org/records/22061119)
 

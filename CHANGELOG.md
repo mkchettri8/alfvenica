@@ -2,6 +2,62 @@
 
 All notable changes to Alfvenica are recorded here.
 
+## 2.3.1 — 2026-12-30
+
+No constant and no calculation of the 70 calculators changed. Two formulas are now written
+with the absolute value that was always calculated.
+
+### Changed
+
+- The About page explains how the data are treated and how the figures are made, and
+  names the analysis methods that Alfvenica does not have.
+- Several sentences are clearer, on the first page, the About page and the page for
+  prepared Wind files.
+
+### Fixed
+
+- Every calculator refuses a value outside the range of its input and says which one.
+  Before, 27 inputs of 21 calculators accepted such values: an adiabatic index below 1
+  gave a negative shock compression, and a negative flow speed a negative Mach number.
+- Messages about an empty field use the same name as the field.
+- A calculator that asks only for the electron density takes over the measured
+  density (n_e = Z n_i). Before, it kept its first value after “Use these medians in
+  the calculators”.
+- The page Plasma scales refuses an ion charge state that is not a whole number.
+  Before, it rounded the number without saying so.
+- The Hellinger et al. (2006) calculators say nothing about growth outside the range
+  of the fit (parallel beta 0.01 to 30, anisotropy 0.1 to 10).
+- The kinetic or inertial Alfvén regime names its use for charge states above 1. The
+  formulas of the E × B drift and of the Landau resonance show the absolute value that
+  is calculated, and the lower-hybrid assumptions no longer call the ions magnetized.
+- Files of Plasma scales call the mass ratio `ion_to_proton_mass_ratio`, not
+  `ion_mass_number`.
+- The figure of cross helicity and residual energy failed for short intervals in which
+  all values were positive and very different.
+- In the CSV file, the columns `window_1` and `window_2` say which measurements belong to
+  the marked windows. The column `used` alone did not.
+- After zooming in, the position of MMS belongs to the interval shown.
+- Shares below 1% or above 99% are no longer written as 1% or 99%.
+- The largest change of the field strength is described as what it is: a change between
+  the medians of five values before and after, at about the given time. A single missing
+  measurement at this place is named.
+- MMS measurements with a negative parallel electron temperature are left out, the value
+  998 that OMNI writes for a beta above 1000 is not taken as a beta, and durations are
+  rounded to whole seconds.
+- When only the SYM-H index is available, the text no longer says that the magnetic field
+  is shown.
+- The privacy text on the About page names everything that a request to CDAWeb holds:
+  also the variables and any averaging. It also says that the text fonts come from
+  Google Fonts.
+- Three references now give their article number: King and Papitashvili (2005),
+  Hellinger et al. (2006) and Chané et al. (2012).
+- The description of the magnetosheath event gives the measured ratio of the proton
+  gyroradius to the proton inertial length, typically two to four, not “several”.
+- Two details for screen readers: the order of the headings in the list of known
+  events, and the name of the button at the top left.
+
+The release source tag is `v2.3.1`.
+
 ## 2.3.0 — 2026-12-30
 
 No formula, constant or calculated number of the 70 calculators changed.

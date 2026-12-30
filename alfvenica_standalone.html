@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Public spacecraft data from NASA, turned into figures and plasma parameters in your browser. With calculators for space plasma physics, units and sources.">
+  <meta name="description" content="Plot public spacecraft data from NASA and calculate plasma parameters in any modern web browser. With calculators for space plasma physics, units and sources.">
   <meta name="author" content="Mani K Chettri">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#f7f6f2">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://alfvenica.org/">
   <meta property="og:title" content="Alfvenica — Space Plasma Toolkit">
-  <meta property="og:description" content="Public spacecraft data from NASA, turned into figures and plasma parameters in your browser. With calculators for space plasma physics, units and sources.">
+  <meta property="og:description" content="Plot public spacecraft data from NASA and calculate plasma parameters in any modern web browser. With calculators for space plasma physics, units and sources.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://alfvenica.org/">
   <title>Alfvenica — Space Plasma Toolkit</title>
@@ -30,7 +30,7 @@
     "applicationCategory": "ScientificApplication",
     "applicationSubCategory": "Space and astrophysical plasma physics",
     "operatingSystem": "Any modern web browser",
-    "softwareVersion": "2.3.0",
+    "softwareVersion": "2.3.1",
     "datePublished": "2026-08-05",
     "dateModified": "2026-12-30",
     "isAccessibleForFree": true,
@@ -297,7 +297,7 @@ input::placeholder{color:var(--hint);opacity:1}
 .craft-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .craft-ways .button[aria-pressed="true"],.craft-more[aria-expanded="true"]{border-color:var(--line);background:var(--soft);font-weight:600}
 .craft-events:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
-.craft-events h3{margin:0 0 3px;font-family:var(--sans);font-size:1rem;font-weight:600}
+.craft-events h2{margin:0 0 3px;font-family:var(--sans);font-size:1rem;font-weight:600}
 .craft-events .formula-item{padding:5px 10px}
 .craft-more::after{content:"";display:inline-block;width:7px;height:7px;margin:0 2px 3px 9px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 .craft-more[aria-expanded="true"]::after{margin-bottom:-1px;transform:rotate(225deg)}
@@ -438,10 +438,10 @@ input::placeholder{color:var(--hint);opacity:1}
 
   return Object.freeze({
     applicationName: 'Alfvenica',
-    version: '2.3.0',
+    version: '2.3.1',
     releaseStatus: 'RELEASED',
     releaseDate: '2026-12-30',
-    releaseTag: 'v2.3.0',
+    releaseTag: 'v2.3.1',
     validationDate: '2026-12-30',
     constantsRevision: 'NIST CODATA 2022',
     constantsSourceLabel: 'NIST CODATA 2022 constants',
@@ -469,8 +469,8 @@ input::placeholder{color:var(--hint);opacity:1}
     ciUrl: 'https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml',
     formulaAuditUrl: 'https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md',
     scientificIssueUrl: 'https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml',
-    citation: 'Chettri, M. K. (2026). Alfvenica: Interactive Space Plasma Toolkit (Version 2.3.0) [Computer software]. https://doi.org/10.5281/zenodo.23061642',
-    bibtex: '@software{chettri_alfvenica_2026_v2_3,\n  author  = {Chettri, Mani K},\n  title   = {Alfvenica: Interactive Space Plasma Toolkit},\n  version = {2.3.0},\n  year    = {2026},\n  doi     = {10.5281/zenodo.23061642},\n  url     = {https://github.com/mkchettri8/alfvenica}\n}',
+    citation: 'Chettri, M. K. (2026). Alfvenica: Interactive Space Plasma Toolkit (Version 2.3.1) [Computer software]. https://doi.org/10.5281/zenodo.23061642',
+    bibtex: '@software{chettri_alfvenica_2026_v2_3_1,\n  author  = {Chettri, Mani K},\n  title   = {Alfvenica: Interactive Space Plasma Toolkit},\n  version = {2.3.1},\n  year    = {2026},\n  doi     = {10.5281/zenodo.23061642},\n  url     = {https://github.com/mkchettri8/alfvenica}\n}',
   });
 }));
 
@@ -1628,7 +1628,7 @@ input::placeholder{color:var(--hint);opacity:1}
     entry('electron-plasma-frequency','Frequencies','Electron plasma frequency','f<sub>pe</sub> = (2π)<sup>−1</sup>√(n<sub>e</sub>e²/ε<sub>0</sub>m<sub>e</sub>)','f_{pe}=\\frac{1}{2\\pi}\\sqrt{n_e e^2/(\\epsilon_0m_e)}','Natural electrostatic oscillation frequency of electrons against a fixed ion background.',[common.ne()],x=>{const w=P.electronPlasmaAngular(x.ne);return[O('Frequency','fpe','frequency',w/PI2),O('Angular frequency','ωpe','angularFrequency',w),O('Period','τpe','time',PI2/w)];},{keywords:['langmuir','electron plasma']}),
     entry('ion-plasma-frequency','Frequencies','Ion plasma frequency','f<sub>pi</sub> = (2π)<sup>−1</sup>√(n<sub>i</sub>Z²e²/ε<sub>0</sub>m<sub>i</sub>)','f_{pi}=\\frac{1}{2\\pi}\\sqrt{n_iZ^2e^2/(\\epsilon_0m_i)}','Ion plasma frequency for a single ion species.',[common.ni(),common.Z(),common.mu()],x=>{const w=P.ionPlasmaAngular(x.ni,x.Z,x.mu);return[O('Frequency','fpi','frequency',w/PI2),O('Angular frequency','ωpi','angularFrequency',w),O('Period','τpi','time',PI2/w)];},{keywords:['ion plasma']}),
     entry('upper-hybrid-frequency','Frequencies','Upper-hybrid frequency','ω<sub>UH</sub> = √(ω<sub>pe</sub>² + Ω<sub>ce</sub>²)','\\omega_{UH}=\\sqrt{\\omega_{pe}^2+\\Omega_{ce}^2}','Cold-plasma upper-hybrid resonance.',[common.ne(),common.B()],x=>{const w=P.upperHybridAngular(x.B,x.ne);return[O('Frequency','fUH','frequency',w/PI2),O('Angular frequency','ωUH','angularFrequency',w)];},{assumptions:['Cold, homogeneous, magnetized electron plasma.'],keywords:['upper hybrid','resonance']}),
-    entry('lower-hybrid-frequency','Frequencies','Cold-plasma lower-hybrid approximation','ω<sub>LH</sub>² = Ω<sub>ci</sub>Ω<sub>ce</sub>/(1 + Ω<sub>ce</sub>²/ω<sub>pe</sub>²)','\\omega_{LH}^2=\\frac{\\Omega_{ci}\\Omega_{ce}}{1+\\Omega_{ce}^2/\\omega_{pe}^2}','Cold-plasma lower-hybrid approximation with a finite electron-plasma-frequency correction.',[common.ne(),common.B(),common.Z(),common.mu()],x=>{const w=P.lowerHybridAngular(x.B,x.ne,x.Z,x.mu);return[O('Cyclic frequency','fLH','frequency',w/PI2),O('Angular frequency','ωLH','angularFrequency',w),O('Ratio to ion gyrofrequency','fLH/fci','dimensionless',w/P.ionGyroAngular(x.B,x.Z,x.mu))];},{assumptions:['Cold, quasineutral, single-ion plasma with magnetized electrons and ions.','The relation is formulated in angular rates; fLH is derived explicitly as ωLH/(2π).','Ion thermal/kinetic and finite-Larmor-radius corrections are omitted; this is not a completely general lower-hybrid resonance formula.'],note:'No numerical applicability cutoff is imposed.',keywords:['lower hybrid','approximation'],scientificReviewStatus:'RESOLVED_SCOPE',decisionIds:['SD-07']}),
+    entry('lower-hybrid-frequency','Frequencies','Cold-plasma lower-hybrid approximation','ω<sub>LH</sub>² = Ω<sub>ci</sub>Ω<sub>ce</sub>/(1 + Ω<sub>ce</sub>²/ω<sub>pe</sub>²)','\\omega_{LH}^2=\\frac{\\Omega_{ci}\\Omega_{ce}}{1+\\Omega_{ce}^2/\\omega_{pe}^2}','Cold-plasma lower-hybrid approximation with a finite electron-plasma-frequency correction.',[common.ne(),common.B(),common.Z(),common.mu()],x=>{const w=P.lowerHybridAngular(x.B,x.ne,x.Z,x.mu);return[O('Cyclic frequency','fLH','frequency',w/PI2),O('Angular frequency','ωLH','angularFrequency',w),O('Ratio to ion gyrofrequency','fLH/fci','dimensionless',w/P.ionGyroAngular(x.B,x.Z,x.mu))];},{assumptions:['Cold, quasineutral, single-ion plasma. On the time scale of the wave the electrons are magnetized and the ions are effectively unmagnetized.','The relation is formulated in angular rates; fLH is derived explicitly as ωLH/(2π).','Ion thermal/kinetic and finite-Larmor-radius corrections are omitted; this is not a completely general lower-hybrid resonance formula.'],note:'No numerical applicability cutoff is imposed.',keywords:['lower hybrid','approximation'],scientificReviewStatus:'RESOLVED_SCOPE',decisionIds:['SD-07']}),
 
     // Kinetic scales
     entry('electron-debye-length','Kinetic scales','Electron Debye length','λ<sub>De</sub> = √(ε<sub>0</sub>kT<sub>e</sub>/n<sub>e</sub>e²)','\\lambda_{De}=\\sqrt{\\epsilon_0 kT_e/(n_e e^2)}','Electrostatic shielding scale associated with electrons.',[common.ne(),common.Te()],x=>[O('Debye length','λDe','length',P.electronDebyeLength(x.Te,x.ne))],{keywords:['shielding']}),
@@ -1648,7 +1648,7 @@ input::placeholder{color:var(--hint);opacity:1}
     entry('ion-sound-speed','Speeds and waves','Ion sound speed','c<sub>s</sub> = √(γZkT<sub>e</sub>/m<sub>i</sub>)','c_s=\\sqrt{\\gamma ZkT_e/m_i}','Electron-pressure ion-acoustic speed.',[common.Te(),common.Z(),common.mu(),I('gamma','Adiabatic index','γ','dimensionless',1,{min:0})],x=>[O('Ion sound speed','cs','speed',P.ionSoundSpeed(x.Te,x.Z,x.mu,x.gamma))],{assumptions:['Ion-temperature contribution omitted.']}),
     entry('mhd-sound-speed','Speeds and waves','Two-temperature MHD sound speed','c<sub>s</sub>² = (γ<sub>e</sub>ZkT<sub>e</sub> + γ<sub>i</sub>kT<sub>i</sub>)/m<sub>i</sub>','c_s^2=(\\gamma_e ZkT_e+\\gamma_i kT_i)/m_i','Compressible MHD sound speed including electron and ion pressures.',[common.Te(),common.Ti(),common.Z(),common.mu(),I('gammaE','Electron adiabatic index','γe','dimensionless',5/3,{min:0}),I('gammaI','Ion adiabatic index','γi','dimensionless',5/3,{min:0})],x=>[O('MHD sound speed','cs','speed',P.mhdSoundSpeed(x.Te,x.Ti,x.Z,x.mu,x.gammaE,x.gammaI))]),
     entry('magnetosonic-speeds','Speeds and waves','Fast and slow magnetosonic speeds','v<sub>f,s</sub>² = ½[v<sub>A</sub>²+c<sub>s</sub>² ± √((v<sub>A</sub>²+c<sub>s</sub>²)²−4v<sub>A</sub>²c<sub>s</sub>²cos²θ)]','v_{f,s}^2=\\frac12[v_A^2+c_s^2\\pm\\sqrt{(v_A^2+c_s^2)^2-4v_A^2c_s^2\\cos^2\\theta}]','Ideal-MHD fast and slow magnetosonic phase speeds.',[common.B(),common.ni(),common.Te(),common.Ti(),common.Z(),common.mu(),common.theta()],x=>{const va=P.alfvenSpeed(x.B,x.ni,x.mu),cs=P.mhdSoundSpeed(x.Te,x.Ti,x.Z,x.mu),m=P.magnetosonicSpeeds(va,cs,x.theta);return[O('Alfvén speed','vA','speed',va),O('Sound speed','cs','speed',cs),O('Fast speed','vf','speed',m.fast),O('Slow speed','vs','speed',m.slow)];},{assumptions:['Uniform ideal MHD; propagation angle measured relative to B.']}),
-    entry('exb-drift','Speeds and waves','E × B drift','v<sub>E</sub> = E<sub>⊥</sub>/B','v_E=E_\\perp/B','Magnitude of the species-independent E × B drift.',[I('E','Perpendicular electric field','E⊥','electricField',ef(1)),common.B()],x=>[O('E × B drift','vE','speed',P.exbDrift(x.E,x.B))],{assumptions:['Uniform crossed fields; non-relativistic guiding-centre approximation.']}),
+    entry('exb-drift','Speeds and waves','E × B drift','v<sub>E</sub> = |E<sub>⊥</sub>|/B','v_E=|E_\\perp|/B','Magnitude of the species-independent E × B drift.',[I('E','Perpendicular electric field','E⊥','electricField',ef(1)),common.B()],x=>[O('E × B drift','vE','speed',P.exbDrift(x.E,x.B))],{assumptions:['Uniform crossed fields; non-relativistic guiding-centre approximation.']}),
     entry('diamagnetic-drift','Speeds and waves','Diamagnetic drift magnitude','v<sub>*s</sub> ≈ kT<sub>s</sub>/(|q<sub>s</sub>|BL<sub>n</sub>)','v_{*s}\\approx kT_s/(|q_s|BL_n)','Local diamagnetic drift estimate from a density-gradient scale.',[I('T','Species temperature','Ts','temperature',100),common.B(),I('Ln','Density-gradient scale','Ln','length',L(1000),{min:0}),I('q','Charge magnitude','|qs|/e','dimensionless',1,{min:0})],x=>[O('Drift magnitude','v*','speed',P.diamagneticDrift(x.T,x.B,x.Ln,x.q))],{assumptions:['Scalar temperature; pressure-gradient scale represented by Ln; direction not reported.']}),
 
     // Pressure and energy
@@ -1700,7 +1700,7 @@ input::placeholder{color:var(--hint);opacity:1}
     entry('kaw-regime','Kinetic Alfvén waves','Kinetic versus inertial Alfvén regime','R = β<sub>e</sub>/(m<sub>e</sub>/m<sub>i</sub>)','R=\\beta_e/(m_e/m_i)','Classifies the electron-pressure versus electron-inertia regime using a deliberately broad transition band.',[common.ne(),common.Te(),common.B(),common.mu()],x=>{const be=P.speciesBeta(x.ne,x.Te,x.B),r=P.kawRegime(be,x.mu);return[O('Electron beta','βe','dimensionless',be),O('Regime ratio','R','dimensionless',r.ratio),T('Classification',r.label)];},{references:[REF.lysakLotko,REF.stasiewicz],assumptions:['Heuristic asymptotic classification: R<0.1 inertial, R>10 kinetic, otherwise transition.']}),
     entry('kaw-normalizations','Kinetic Alfvén waves','Kinetic-scale normalizations','k<sub>⊥</sub>ρ<sub>i</sub>, k<sub>⊥</sub>ρ<sub>s</sub>, k<sub>⊥</sub>d<sub>i</sub>, k<sub>⊥</sub>d<sub>e</sub>','k_\\perp\\rho_i,\\;k_\\perp\\rho_s,\\;k_\\perp d_i,\\;k_\\perp d_e','Computes the common dimensionless scale coordinates used in kinetic-range studies.',[I('kperp','Perpendicular wavenumber','k⊥','wavenumber',wn(0.01),{min:0}),common.ni(),common.ne(),common.B(),common.Te(),common.Ti(),common.Z(),common.mu()],x=>{const ri=P.ionGyroradius(x.Ti,x.B,x.Z,x.mu),rs=P.ionSoundGyroradius(x.Te,x.B,x.Z,x.mu),di=P.ionInertialLength(x.ni,x.Z,x.mu),de=P.electronInertialLength(x.ne);return[O('k⊥ρi','kρi','dimensionless',x.kperp*ri),O('k⊥ρs','kρs','dimensionless',x.kperp*rs),O('k⊥di','kdi','dimensionless',x.kperp*di),O('k⊥de','kde','dimensionless',x.kperp*de)];},{references:[REF.hasegawaChen,REF.lysakLotko,REF.stasiewicz]}),
     entry('kaw-dispersion','Kinetic Alfvén waves','Reduced low-frequency two-fluid dispersive-Alfvén approximation','ω² = k<sub>∥</sub>²v<sub>A</sub>²(1+k<sub>⊥</sub>²ρ<sub>s</sub>²)/(1+k<sub>⊥</sub>²d<sub>e</sub>²)','\\omega^2=k_\\parallel^2v_A^2\\frac{1+k_\\perp^2\\rho_s^2}{1+k_\\perp^2d_e^2}','Reduced low-frequency two-fluid dispersive-Alfvén approximation incorporating an electron-pressure ρs term and electron inertia de.',[I('kpar','Parallel wavenumber','k∥','wavenumber',wn(0.0001),{min:0}),I('kperp','Perpendicular wavenumber','k⊥','wavenumber',wn(0.01),{min:0}),common.ni(),common.ne(),common.B(),common.Te(),common.Z(),common.mu()],x=>{const va=P.alfvenSpeed(x.B,x.ni,x.mu),rs=P.ionSoundGyroradius(x.Te,x.B,x.Z,x.mu),de=P.electronInertialLength(x.ne),d=P.reducedAlfvenDispersion(x.kpar,x.kperp,va,rs,de);return[O('Angular frequency','ω','angularFrequency',d.omega),O('Frequency','f','frequency',d.omega/PI2),O('Parallel phase speed','vph,∥','speed',d.phaseParallel),O('Dispersive factor','D','dimensionless',d.factor)];},{references:[REF.lysakLotko,REF.hollweg,REF.stasiewicz],assumptions:['Low-frequency ordering ω ≪ Ωci is qualitative; no numerical cutoff is imposed.','The numerator represents the electron-pressure ρs contribution and the denominator electron inertia de.','This combined reduced form is an approximation with more specific closures in warm kinetic and inertial limits; it is not the full kinetic Lysak–Lotko dispersion relation.'],note:'ω/Ωci is exposed as a neutral diagnostic, not a pass/fail threshold.',scientificReviewStatus:'RESOLVED_SCOPE',decisionIds:['SD-04']}),
-    entry('kaw-landau-accessibility','Kinetic Alfvén waves','Electron Landau-resonance accessibility','x<sub>e</sub> = v<sub>ph,∥</sub>/v<sub>Te</sub>, &nbsp; f<sub>M</sub>(x)/f<sub>M</sub>(0)=e<sup>−x²/2</sup>','x_e=v_{ph,\\parallel}/v_{Te},\\quad f_M(x)/f_M(0)=e^{-x^2/2}','Locates the resonant parallel speed within a Maxwellian electron distribution.',[I('vph','Parallel phase speed','vph,∥','speed',v(500),{signed:true}),common.Te()],x=>{const r=P.landauAccessibility(x.vph,x.Te);return[O('Electron thermal speed','vTe','speed',r.vTe),O('Resonant-speed ratio','xe','dimensionless',r.x),O('Maxwellian factor','exp(−xe²/2)','dimensionless',r.maxwellianFactor),T('Interpretation',r.x<1?'Resonance near the thermal core':r.x<3?'Resonance in the thermal-to-suprathermal range':'Resonance beyond 3 vTe')];},{references:[REF.hasegawaChen,REF.lysakLotko],assumptions:['Accessibility only; does not calculate a damping rate.','The Maxwellian factor uses the stated vTe = √(kTe/me) convention.']}),
+    entry('kaw-landau-accessibility','Kinetic Alfvén waves','Electron Landau-resonance accessibility','x<sub>e</sub> = |v<sub>ph,∥</sub>|/v<sub>Te</sub>, &nbsp; f<sub>M</sub>(x)/f<sub>M</sub>(0)=e<sup>−x²/2</sup>','x_e=|v_{ph,\\parallel}|/v_{Te},\\quad f_M(x)/f_M(0)=e^{-x^2/2}','Locates the resonant parallel speed within a Maxwellian electron distribution.',[I('vph','Parallel phase speed','vph,∥','speed',v(500),{signed:true}),common.Te()],x=>{const r=P.landauAccessibility(x.vph,x.Te);return[O('Electron thermal speed','vTe','speed',r.vTe),O('Resonant-speed ratio','xe','dimensionless',r.x),O('Maxwellian factor','exp(−xe²/2)','dimensionless',r.maxwellianFactor),T('Interpretation',r.x<1?'Resonance near the thermal core':r.x<3?'Resonance in the thermal-to-suprathermal range':'Resonance beyond 3 vTe')];},{references:[REF.hasegawaChen,REF.lysakLotko],assumptions:['Accessibility only; does not calculate a damping rate.','The Maxwellian factor uses the stated vTe = √(kTe/me) convention.']}),
     entry('kaw-eb-diagnostic','Kinetic Alfvén waves','KAW E/B diagnostic','R<sub>EB</sub> = (|δE<sub>⊥</sub>|/|δB<sub>⊥</sub>|)/v<sub>ph,∥</sub>','R_{EB}=\\frac{|\\delta E_\\perp|/|\\delta B_\\perp|}{v_{ph,\\parallel}}','Compares an observed E/B speed with a supplied or modelled parallel phase speed.',[I('dE','Perpendicular electric fluctuation','δE⊥','electricField',ef(1),{signed:true}),I('dB','Perpendicular magnetic fluctuation','δB⊥','magneticField',B(1),{signed:true}),I('vph','Reference phase speed','vph,∥','speed',v(500),{min:0})],x=>{const eb=P.phaseSpeedFromEoverB(x.dE,x.dB);return[O('Observed E/B speed','vEB','speed',eb),O('Normalized E/B ratio','REB','dimensionless',eb/x.vph)];},{references:[REF.stasiewicz,REF.hollweg],assumptions:['Frame, calibration, and polarization must be checked before wave-mode interpretation.','For an ideal shear-Alfvén polarization, |δE⊥|/|δB⊥| is interpreted as a parallel phase speed.']}),
     entry('kaw-parallel-electric-field','Kinetic Alfvén waves','Reduced KAW parallel electric-field ratio','|E<sub>∥</sub>/E<sub>⊥</sub>| ≈ |k<sub>∥</sub>k<sub>⊥</sub>|ρ<sub>s</sub>²','|E_\\parallel/E_\\perp|\\approx|k_\\parallel k_\\perp|\\rho_s^2','Reduced warm/kinetic low-FLR parallel electric-field relation retaining the ρs electron-pressure contribution.',[I('kpar','Parallel wavenumber','k∥','wavenumber',wn(0.0001),{min:0}),I('kperp','Perpendicular wavenumber','k⊥','wavenumber',wn(0.01),{min:0}),common.Te(),common.B(),common.Z(),common.mu()],x=>{const rs=P.ionSoundGyroradius(x.Te,x.B,x.Z,x.mu),ratio=P.reducedKawParallelElectricRatio(x.kpar,x.kperp,rs);return[O('Ion-sound gyroradius','ρs','length',rs),O('k⊥ρs','kρs','dimensionless',x.kperp*rs),O('Parallel/perpendicular ratio','|E∥/E⊥|','dimensionless',ratio)];},{references:[REF.lysakLotko,REF.hollweg,REF.stasiewicz],assumptions:['Low-frequency Alfvénic ordering and the low-FLR regime are assumed.','The ρs pressure contribution is retained while finite-ion-gyroradius and electron-inertial polarization corrections are omitted.','Kinetic damping is not included; this is not a full kinetic polarization relation or a general all-kperp formula.'],note:'Apply only as a reduced low-FLR polarization estimate; no arbitrary beta or kperp cutoff is imposed.',scientificReviewStatus:'RESOLVED_SOURCE_CORRECTED',decisionIds:['SD-10']}),
 
@@ -2618,7 +2618,7 @@ input::placeholder{color:var(--hint);opacity:1}
     ),
     'lower-hybrid-frequency': I(
       'This cold-plasma lower-hybrid approximation couples magnetized electron motion to the slower selected-ion response and retains the finite electron-plasma-frequency correction.',
-      'It assumes a cold, quasineutral, single-ion plasma with magnetized electrons and ions. Ion thermal/kinetic and finite-Larmor-radius corrections are omitted, so it is not a completely general lower-hybrid resonance formula. The calculation is angular-rate based and reports fLH only through ωLH/(2π).',
+      'It assumes a cold, quasineutral, single-ion plasma in which, on the time scale of the wave, the electrons are magnetized and the ions are effectively unmagnetized. Ion thermal/kinetic and finite-Larmor-radius corrections are omitted, so it is not a completely general lower-hybrid resonance formula. The calculation is angular-rate based and reports fLH only through ωLH/(2π).',
       ['Estimate the lower-hybrid wave band.', 'Normalize lower-hybrid drift and gradient-driven activity.', 'Compare ion and electron timescales in boundary layers.'],
       ['ion-gyrofrequency', 'electron-gyrofrequency', 'doppler-shift']
     ),
@@ -2759,7 +2759,7 @@ input::placeholder{color:var(--hint);opacity:1}
     ),
     'poynting-flux': I(
       'The Poynting flux is the electromagnetic energy-flow density. In space plasmas it is used to trace wave-energy transport, auroral energy flux, reconnection energy flow, and electromagnetic power entering or leaving a region.',
-      'The vector direction is essential in real analysis; this calculator returns a magnitude from perpendicular fields. Time averaging, coordinate choice, spacecraft-frame transformations, and uncertainty can change the physical interpretation.',
+      'The vector direction is essential in real analysis; this calculator returns the magnitude from the two field strengths and the angle between them. Time averaging, coordinate choice, spacecraft-frame transformations, and uncertainty can change the physical interpretation.',
       ['Estimate wave and auroral electromagnetic energy transport.', 'Track energy flow into reconnection regions.', 'Compare electromagnetic flux with particle energy flux.'],
       ['field-energy-density', 'exb-drift', 'kaw-eb-diagnostic']
     ),
@@ -2845,7 +2845,7 @@ input::placeholder{color:var(--hint);opacity:1}
     ),
     'ion-ion-collision-frequency': I(
       'The characteristic identical-ion Coulomb collision rate follows Alfvenica’s adopted NRL-style collision-time convention. It has unit s⁻¹ and is not a cyclic oscillation frequency.',
-      'Compare νii with expansion, transit, gyro, and instability timescales. A small collision rate allows temperature anisotropy, beams, and non-Maxwellian structure to persist.',
+      'Compare 1/νii with expansion, transit, gyro, and instability timescales. A small collision rate allows temperature anisotropy, beams, and non-Maxwellian structure to persist.',
       ['Estimate ion isotropization and relaxation times.', 'Calculate ion mean free paths and Hall parameters.', 'Assess persistence of ion anisotropy in the solar wind.'],
       ['ion-mean-free-path', 'ion-hall-parameter', 'hellinger-mirror']
     ),
@@ -4341,7 +4341,7 @@ input::placeholder{color:var(--hint);opacity:1}
     alfvenicity:{ line:'How closely velocity and magnetic fluctuations follow each other.', assumes:['One component with its sign; this is not a full vector Walén test.', 'No de Hoffmann–Teller frame, regression, propagation direction or pressure-anisotropy correction.', 'Mass density of one ion species.'],
       about:'These numbers describe one pair of values of one component, for which σ_c² + σ_r² is always 1. To judge how Alfvénic an interval is, average the energies and the cross helicity of the full vectors over that interval first.' },
 
-    'kaw-regime':{ line:'Whether electron pressure or electron inertia controls a dispersive Alfvén wave.', assumes:['Below 0.1 is called inertial, above 10 kinetic, and between them a transition. These limits are a guide.'],
+    'kaw-regime':{ line:'Whether electron pressure or electron inertia controls a dispersive Alfvén wave.', assumes:['Below 0.1 is called inertial, above 10 kinetic, and between them a transition. These limits are a guide for singly charged ions. For Z above 1, compare R/Z with them.'],
       about:'The solar wind is usually on the kinetic side and the low-altitude auroral region on the inertial side. This does not identify a wave; that needs its scale, polarization and propagation.' },
     'kaw-normalizations':{ line:'Perpendicular wavenumber multiplied by the four kinetic lengths.', assumes:[isothermal, oneIon],
       about:'Well below one, the wave is larger than that length; near one, that physics enters. Several products are often close to one together.' },
@@ -4651,9 +4651,9 @@ input::placeholder{color:var(--hint);opacity:1}
 'use strict';
 
 const factories = Object.create(null), cache = Object.create(null);
-const formulaIdentities = {"electron-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"36e7761c71c7fa89f28582bf3b98d233d94d52fe5a1211c62589640f2a39bcda"},"ion-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"74eee4caab024c779038e4be0c158ff01eb9b8cb6c4347eb4c3e04ca5367c0f6"},"electron-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"0b3a0a97ab55dd25e77e41ee837224751b2c8000e4b418a11ceb043e3da2a76d"},"ion-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7d5936730fd36c23faebc1ceb8a14139e13df48688cc67ae4cf7736ed8fc36f5"},"upper-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"07bb395d2408da4d410dd0feae2a7e5dd8eefab498bb2375b3a7e46b90773579"},"lower-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"3d8843ed65d7dfecff3f6d962101b4127f7f1eb346d15222a23d0a449978e003"},"electron-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9746f632ab77d62894603e619428df3f195ae2a0132b557470b373e095146021"},"total-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4e913e0a2c970751c6ebd7826d60b6754a52fe918bad934f4a7bcc434c060670"},"electron-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fab375419d3d2db1e9aa3a2b5f61f533fd9dd1a62c38fb461ae4fb590e59ea2"},"ion-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"401577a59cef63344f32f43d192cd6137e350a0109039e75392af1b25ee8f291"},"electron-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b2a3a7137e79524b84405e2b6bdd7384b0549396cf321256431ce61abffa8c4a"},"ion-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8082e22ee2cf1a77e8aaad1f752e29087dfd900c989edbd742bf52eada4955f7"},"ion-sound-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5b90dad0b78796ad53f923cecbf3cd2620c29cc1eefc8a1dbe0ecc5001b8a8de"},"debye-sphere-population":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"ba6d3d858a84e9566fc6812e16b66c4c449fcc0436fa0fa926a1448ace9f31c3"},"electron-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e093f6e80f006bc65ccab842e16c707a007e2ed72ec463fb61960308f73c082"},"ion-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"af1e7d04d5e3e823f25e572fa833b2476a2cc9a98e9ca5b3cea6c168b6e92b00"},"alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b24ca535eea8dca45b0d4f14797f1e5fa2b6ada72e582bb490648acacb4b5935"},"relativistic-alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f3c3416a91823524cb726933f4121c1347996e6ffd24347a0c9ce09625362ed"},"ion-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1a732158f26e9847f6c61276c07a48e95e7fd13bc45678e93f03d0a37fdc8c60"},"mhd-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"66e658f18e914307433a88516f85919696404485d75fcf177de73391cfd2fc2d"},"magnetosonic-speeds":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"958c69c0afbb2fd95f7a54d1ceae89927e1824dda32d4163260cf486ac859c50"},"exb-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b8c6d054e2276f769bc86c2e07cbc6c1f955963e794c04c5686fa1cd1c4e850d"},"diamagnetic-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"42257172f1e0d6f580d87effffd8c41b1953e780579a598e33daa87e66ec99c1"},"species-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"25fd66f92a6d5dd4d538814897848792101d7316f36cc9f5a5d4cd9284132564"},"total-thermal-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e99d88b0de62dc23c9878c87c5bccf910753571a13e7d92b9c0ba7b63feabef0"},"magnetic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e6c918ff2976a94e9d95a9be0530071fd2835c2c89f5deedd0024895eb73d8b4"},"dynamic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a4a3c34ef0a4f3bc7111f9638fad2b5f95003ec1f79ab113ccbb49a1616d905e"},"field-energy-density":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b14ac8ab7245bb3e5860dcc0bee96f785465b4db6eb4a55dd620f485724559e0"},"poynting-flux":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d17172ad15fb347e6391b4026f8a8450b5cc497eddb78c7194dfa37bdf6d5865"},"pressure-balance-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a1b3d30546feb725ede090e70aab5e9f5e1a9ebbbc247cf19877ad39069aecde"},"species-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b5bb2642b2f4429ed48e48e346660e22301ab3926feb9b8637251126edf6cf0a"},"total-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f079739fe03625d7bf9cfd7ac10e01e4853f908367873748a3f4c360a98ffc9"},"mach-numbers":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"c8f0fcdfcb61df88d72055ff557d56016f4e6601435d43180c964be4347daff5"},"magnetization-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2ed4791c298e40f447d7301287decfaf514e1c7c910f1da53db63521fd3e30f2"},"electron-magnetization-ratio":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dcaca358527e80051552cf76cbc48a91bccfd082e53862a37b98d6d75b76be0c"},"plasma-coupling":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"816028773377fe17e41ea478fb277b4e744500a8d519bb0be82c416ef4d08beb"},"electron-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72329891d3b96556530fd7d0fc9106db36c47d9cfb72c5f6b69a32ec35663100"},"ion-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"efc592c41182eca8ebab0e06baea41e9e8f100b62717d8588ee4319f2d4137d2"},"knudsen-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"411dc45085f76e8919921554c5576011e1e5a9db8513727de67c27767e17d856"},"coulomb-log-ei":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dfa6ec3df684913c8aa83c860f020d44ff31aeb43ca0c70945e7d4c97f20a527"},"coulomb-log-ii":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f6e7d1bb1207d45549714bad95cb87d1e8a960572289a3b90614fbd71527dd6f"},"electron-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"138a9373f5c5227055af9ea1c785d39875724f3bcf1fe7df8a646da45f2d8319"},"ion-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2d484416b54e86ae88b77fa86f6e980fa6e31242d79fe9efc71c5563995adfc9"},"electron-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6dafbfcf1e540583d248c3b9e08f6ab7413bb17061deaf28f1d02052b9f123bc"},"ion-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4aad0a689ce990099f6e41fe09a94c093a5451d97a3734105be00cf34132feac"},"spitzer-transport":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"254f84e5067f3aaa7ffe4208c28bee6ea74eb827ab161072eef157e3e777bce9"},"shock-compression":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"21d38a947f4062712961b0b48ca499cbb0db9742fd690bc9608e83d9710b25b9"},"lundquist-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"386ee50a338b2b07a9fdb532d759744bdd0a1663db9660d0d78c76bbc7270ec8"},"magnetic-reynolds-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"242fb859ec6155d51f2f6b8b703521b8955443c62adac89b2cfcfc021a76adde"},"sweet-parker":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5370a002f52df3c0ec57ac53bea9ab9829cc8eb6de8757a00239c08a2378a55f"},"alfven-transit-time":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a385de5b35a6f4fe13952ece4bd9e17639f0655c1d50c6fd085f1ad8e5265a9a"},"taylor-mapping":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dd079c2cbdafad014796ee8530c0f335437110d92339a00eff4b19538bb851e3"},"doppler-shift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72f99d882b8d8311404d4a1e1d38d68e89dc44c225a71fcbc8accaf64ededd2f"},"kinetic-break-frequencies":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d9d0f7c6cf77a6774740829738e20bb595cb1a39e9129fde4511047d77e95070"},"eb-phase-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1d9d06c6e8029f48ef1f9b30d25fcb7e3c4700a166f5c1b65a3139b21a80d1e9"},"current-sheet-crossing":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"01828db017f93d3828647e4f96a27f068b7443a8d7cbf2e79da9eda904745d96"},"current-density-sheet":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e855eda3aa5bf903605e2c48d6e2478b3db522498ae8458a7cdf31c35584dc8"},"alfvenicity":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"19046a7e57732bf461f5469e7e960fcc5d3a467fc3db4a293572646a5124321b"},"kaw-regime":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"743a578aca94afe165865073af71d596e26091b8f028ec85413999f96da1d8c2"},"kaw-normalizations":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"204b0386765909634329aeb4b74f96ac38e3b0836b6935ebd3c71beb77252147"},"kaw-dispersion":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f88631d1c85cb538dc77252b60c00f01a5210cee76e9ea294d62978f72c663ad"},"kaw-landau-accessibility":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6c6bff0a4b743cbb8bbb22f87d78a93f1bfaeae7cef31af9cf1e3a1e34374dbb"},"kaw-eb-diagnostic":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2c521bff69b61accf548f26efa0b43e843f30e64ec152173ce10e5ed9fcbcb7c"},"kaw-parallel-electric-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"943affc1cbd066a6866105fc996e56e6fd0834cb285c3fbf520705a27850d43b"},"fluid-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9fae2fd0c2d25f77f2103dc73584b747854fe7bbe4b25b93c73ad74454b8a7b4"},"fluid-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"da318971c8dff315928ff5c2068b4bae03072348f1b03e10631a223c4d830ca8"},"hellinger-proton-cyclotron":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"00e802c018b8e27020e6457e40639816fbaa0ffbfa36398152815b062df07d9f"},"hellinger-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"35ba91f3937516b114ca431bc80408b551ee00b48750cbb123891659c41267f3"},"hellinger-parallel-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"928590bf375d3d83c7e49fb432250d60dcff6f94bad1149245608ef31f8885eb"},"hellinger-oblique-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7f647f381c7be46d5170b4ca82131e5520e847df7f30cb7bbc51fad2e300cb1c"}};
-const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"39698abf187001af978c93a9a551aee7598d8752137bc9f4575f7fabd5a2c3d8","files":[{"file":"release-metadata.js","sha256":"90799f116e3ff4eed58615049901dc66e02404c24a67cb83fbaf5a292513130c"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"2ef3d575f4e61ac93c8373693d1717cf82dce48b91c284337b3f00fc205f0256"},{"file":"formula-registry.js","sha256":"5395ea97313e9623231b69d76b20d22adea0c5642d528f3d856e15a2237c6245"},{"file":"domain-guardrails.js","sha256":"a1ebbe97e4515321b4134735563c92baa9a5f74cf0a0f4b334c06ede114ee203"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"5b892b3e330a3e7192a92d0c28271e6d282c5e4c6d0c74e81c4c539274fa03e7"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
-const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"dce75f18f66c04df2f4660b48328c2204e56ef82f392e42055469e12737e91d3","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"735aa16f0dfe8241526ccac754b981a849e1d6f2f7bc0cf8ffbefa2e09358407"},{"file":"index.html","sha256":"fe4a0ea28a457e5cf47b75688df2f53cf002bb46c220873460dfe3e94b111208"},{"file":"styles.css","sha256":"aa9ec3fafd0ce51b31c23b1fe96f8b35e9467f4afaa9d8bcc7dcb1a57a0d0ea3"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
+const formulaIdentities = {"electron-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"36e7761c71c7fa89f28582bf3b98d233d94d52fe5a1211c62589640f2a39bcda"},"ion-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"74eee4caab024c779038e4be0c158ff01eb9b8cb6c4347eb4c3e04ca5367c0f6"},"electron-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"0b3a0a97ab55dd25e77e41ee837224751b2c8000e4b418a11ceb043e3da2a76d"},"ion-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7d5936730fd36c23faebc1ceb8a14139e13df48688cc67ae4cf7736ed8fc36f5"},"upper-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"07bb395d2408da4d410dd0feae2a7e5dd8eefab498bb2375b3a7e46b90773579"},"lower-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"aeb15ff790d5b1a895dacf68ec4866ed45ce8a575cbd279d5adfcb63ed8d0792"},"electron-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9746f632ab77d62894603e619428df3f195ae2a0132b557470b373e095146021"},"total-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4e913e0a2c970751c6ebd7826d60b6754a52fe918bad934f4a7bcc434c060670"},"electron-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fab375419d3d2db1e9aa3a2b5f61f533fd9dd1a62c38fb461ae4fb590e59ea2"},"ion-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"401577a59cef63344f32f43d192cd6137e350a0109039e75392af1b25ee8f291"},"electron-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b2a3a7137e79524b84405e2b6bdd7384b0549396cf321256431ce61abffa8c4a"},"ion-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8082e22ee2cf1a77e8aaad1f752e29087dfd900c989edbd742bf52eada4955f7"},"ion-sound-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5b90dad0b78796ad53f923cecbf3cd2620c29cc1eefc8a1dbe0ecc5001b8a8de"},"debye-sphere-population":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"ba6d3d858a84e9566fc6812e16b66c4c449fcc0436fa0fa926a1448ace9f31c3"},"electron-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e093f6e80f006bc65ccab842e16c707a007e2ed72ec463fb61960308f73c082"},"ion-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"af1e7d04d5e3e823f25e572fa833b2476a2cc9a98e9ca5b3cea6c168b6e92b00"},"alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b24ca535eea8dca45b0d4f14797f1e5fa2b6ada72e582bb490648acacb4b5935"},"relativistic-alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f3c3416a91823524cb726933f4121c1347996e6ffd24347a0c9ce09625362ed"},"ion-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1a732158f26e9847f6c61276c07a48e95e7fd13bc45678e93f03d0a37fdc8c60"},"mhd-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"66e658f18e914307433a88516f85919696404485d75fcf177de73391cfd2fc2d"},"magnetosonic-speeds":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"958c69c0afbb2fd95f7a54d1ceae89927e1824dda32d4163260cf486ac859c50"},"exb-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"bb97c59713e7b61f0f68f97d2e27cb9d170df0f6050c13d5fc383fbd617b288e"},"diamagnetic-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"42257172f1e0d6f580d87effffd8c41b1953e780579a598e33daa87e66ec99c1"},"species-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"25fd66f92a6d5dd4d538814897848792101d7316f36cc9f5a5d4cd9284132564"},"total-thermal-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e99d88b0de62dc23c9878c87c5bccf910753571a13e7d92b9c0ba7b63feabef0"},"magnetic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e6c918ff2976a94e9d95a9be0530071fd2835c2c89f5deedd0024895eb73d8b4"},"dynamic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a4a3c34ef0a4f3bc7111f9638fad2b5f95003ec1f79ab113ccbb49a1616d905e"},"field-energy-density":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b14ac8ab7245bb3e5860dcc0bee96f785465b4db6eb4a55dd620f485724559e0"},"poynting-flux":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d17172ad15fb347e6391b4026f8a8450b5cc497eddb78c7194dfa37bdf6d5865"},"pressure-balance-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a1b3d30546feb725ede090e70aab5e9f5e1a9ebbbc247cf19877ad39069aecde"},"species-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b5bb2642b2f4429ed48e48e346660e22301ab3926feb9b8637251126edf6cf0a"},"total-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f079739fe03625d7bf9cfd7ac10e01e4853f908367873748a3f4c360a98ffc9"},"mach-numbers":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"c8f0fcdfcb61df88d72055ff557d56016f4e6601435d43180c964be4347daff5"},"magnetization-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2ed4791c298e40f447d7301287decfaf514e1c7c910f1da53db63521fd3e30f2"},"electron-magnetization-ratio":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dcaca358527e80051552cf76cbc48a91bccfd082e53862a37b98d6d75b76be0c"},"plasma-coupling":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"816028773377fe17e41ea478fb277b4e744500a8d519bb0be82c416ef4d08beb"},"electron-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72329891d3b96556530fd7d0fc9106db36c47d9cfb72c5f6b69a32ec35663100"},"ion-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"efc592c41182eca8ebab0e06baea41e9e8f100b62717d8588ee4319f2d4137d2"},"knudsen-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"411dc45085f76e8919921554c5576011e1e5a9db8513727de67c27767e17d856"},"coulomb-log-ei":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dfa6ec3df684913c8aa83c860f020d44ff31aeb43ca0c70945e7d4c97f20a527"},"coulomb-log-ii":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f6e7d1bb1207d45549714bad95cb87d1e8a960572289a3b90614fbd71527dd6f"},"electron-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"138a9373f5c5227055af9ea1c785d39875724f3bcf1fe7df8a646da45f2d8319"},"ion-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2d484416b54e86ae88b77fa86f6e980fa6e31242d79fe9efc71c5563995adfc9"},"electron-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6dafbfcf1e540583d248c3b9e08f6ab7413bb17061deaf28f1d02052b9f123bc"},"ion-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4aad0a689ce990099f6e41fe09a94c093a5451d97a3734105be00cf34132feac"},"spitzer-transport":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"254f84e5067f3aaa7ffe4208c28bee6ea74eb827ab161072eef157e3e777bce9"},"shock-compression":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"21d38a947f4062712961b0b48ca499cbb0db9742fd690bc9608e83d9710b25b9"},"lundquist-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"386ee50a338b2b07a9fdb532d759744bdd0a1663db9660d0d78c76bbc7270ec8"},"magnetic-reynolds-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"242fb859ec6155d51f2f6b8b703521b8955443c62adac89b2cfcfc021a76adde"},"sweet-parker":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5370a002f52df3c0ec57ac53bea9ab9829cc8eb6de8757a00239c08a2378a55f"},"alfven-transit-time":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a385de5b35a6f4fe13952ece4bd9e17639f0655c1d50c6fd085f1ad8e5265a9a"},"taylor-mapping":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dd079c2cbdafad014796ee8530c0f335437110d92339a00eff4b19538bb851e3"},"doppler-shift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72f99d882b8d8311404d4a1e1d38d68e89dc44c225a71fcbc8accaf64ededd2f"},"kinetic-break-frequencies":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d9d0f7c6cf77a6774740829738e20bb595cb1a39e9129fde4511047d77e95070"},"eb-phase-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1d9d06c6e8029f48ef1f9b30d25fcb7e3c4700a166f5c1b65a3139b21a80d1e9"},"current-sheet-crossing":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"01828db017f93d3828647e4f96a27f068b7443a8d7cbf2e79da9eda904745d96"},"current-density-sheet":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e855eda3aa5bf903605e2c48d6e2478b3db522498ae8458a7cdf31c35584dc8"},"alfvenicity":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"19046a7e57732bf461f5469e7e960fcc5d3a467fc3db4a293572646a5124321b"},"kaw-regime":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"743a578aca94afe165865073af71d596e26091b8f028ec85413999f96da1d8c2"},"kaw-normalizations":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"204b0386765909634329aeb4b74f96ac38e3b0836b6935ebd3c71beb77252147"},"kaw-dispersion":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f88631d1c85cb538dc77252b60c00f01a5210cee76e9ea294d62978f72c663ad"},"kaw-landau-accessibility":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fb4148ecfdc8b9ee8b428a134d6a01d1f5658b61f363d48dff73703d59b3c55"},"kaw-eb-diagnostic":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2c521bff69b61accf548f26efa0b43e843f30e64ec152173ce10e5ed9fcbcb7c"},"kaw-parallel-electric-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"943affc1cbd066a6866105fc996e56e6fd0834cb285c3fbf520705a27850d43b"},"fluid-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9fae2fd0c2d25f77f2103dc73584b747854fe7bbe4b25b93c73ad74454b8a7b4"},"fluid-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"da318971c8dff315928ff5c2068b4bae03072348f1b03e10631a223c4d830ca8"},"hellinger-proton-cyclotron":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"00e802c018b8e27020e6457e40639816fbaa0ffbfa36398152815b062df07d9f"},"hellinger-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"35ba91f3937516b114ca431bc80408b551ee00b48750cbb123891659c41267f3"},"hellinger-parallel-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"928590bf375d3d83c7e49fb432250d60dcff6f94bad1149245608ef31f8885eb"},"hellinger-oblique-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7f647f381c7be46d5170b4ca82131e5520e847df7f30cb7bbc51fad2e300cb1c"}};
+const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"2fe1fdc6dabab136c2055bfc37b53f8db706d9f4f25be4471120805425985c0b","files":[{"file":"release-metadata.js","sha256":"f0750a54ff7c92b15f560f571717075c57443adf84b546981a14cf15592c36ae"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"2ef3d575f4e61ac93c8373693d1717cf82dce48b91c284337b3f00fc205f0256"},{"file":"formula-registry.js","sha256":"bdf34b2a63388cb31d79787a356d1bfb20bf93b42c60ac1239aa64e82c66e539"},{"file":"domain-guardrails.js","sha256":"a1ebbe97e4515321b4134735563c92baa9a5f74cf0a0f4b334c06ede114ee203"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"5b892b3e330a3e7192a92d0c28271e6d282c5e4c6d0c74e81c4c539274fa03e7"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
+const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"cf2355d4a0cceb102d4f7132068ed62d450778a128f6ea16dca1129513b6f6d1","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"9c8ea067105a365e2b6492ed0112fe2d4e2a0c63735b7b29c04b375c9efc49ae"},{"file":"index.html","sha256":"2ad9c20680a04f7eb521a466652996a23aefee6470c69c38418303c54519a69a"},{"file":"styles.css","sha256":"35867e91ee16a0a766bc3fe50e04e2cd74e2e95bec24c0b508fc3ca9327d118f"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
 factories['./research-runner.js'] = function(require, module) {
   const Registry = root.PlasmaFormulaRegistry, Units = root.PlasmaUnitRegistry;
   const Exporter = root.AlfvenicaReproducibleExport;
@@ -6350,7 +6350,7 @@ root.AlfvenicaResearch = Object.freeze({
   function parseEnd(text, start) {
     const clean = String(text ?? '').trim();
     const length = clean.match(/^\+?\s*(\d+(?:\.\d+)?)\s*(s|sec|seconds?|m|min|minutes?|h|hrs?|hours?|d|days?)$/i);
-    if (length) return start + Math.round(Number(length[1]) * { s: 1e3, m: 60e3, h: HOUR, d: 24 * HOUR }[length[2][0].toLowerCase()]);
+    if (length) return start + 1e3 * Math.round(Number(length[1]) * { s: 1, m: 60, h: 3600, d: 86400 }[length[2][0].toLowerCase()]); // whole seconds, as shown in the form
     const clock = clean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
     if (clock && Number.isFinite(start)) {
       const same = parseTime(`${new Date(start).toISOString().slice(0, 10)} ${clean}`);
@@ -6457,9 +6457,9 @@ root.AlfvenicaResearch = Object.freeze({
     const cursor = { index: 0 }, electronCursor = { index: 0 };
     let electrons = tables.length === 3 ? tables[1] : null;
     let electronIndex = 0;
-    // Faster electron measurements are checked first and then averaged; the average counts as good.
+    // Faster electron measurements are checked first, also for impossible values, and then averaged; the average counts as good.
     const electronKeys = electronMinimum ? Object.keys(source.requests[1].columns).filter(key => key !== 'flagE') : null;
-    if (electronKeys) electrons = electrons.filter(row => !choice || choice.electrons(row.flagE));
+    if (electronKeys) electrons = electrons.filter(row => (!choice || choice.electrons(row.flagE)) && electronKeys.every(key => !(row[key] <= 0)));
     return base.map(row => {
       const mean = windowMean(averaged, keys, row.time + from, row.time + to, minimum, cursor);
       const joined = { ...row, ...(mean || Object.fromEntries(keys.map(key => [key, NaN]))), unmatched: !mean };
@@ -6510,14 +6510,22 @@ root.AlfvenicaResearch = Object.freeze({
       const values = source.row(raw);
       const needed = [values.n, values.V, values.T, values.B];
       if ('Tperp' in values) needed.push(values.Tperp, values.Tpar);
-      if (source.electrons) needed.push(values.ne, values.Te, values.TePerp);
+      if (source.electrons) needed.push(values.ne, values.Te, values.TePerp, raw.TparE);
       if (!needed.every(value => Number.isFinite(value) && value > 0)) { counts.missing += 1; continue; }
-      rows.push({ time: raw.time, ...derive(values), ...(raw.omniBeta > 0 && raw.omniBeta < 999 ? { omniBeta: raw.omniBeta, omniMach: raw.omniMach } : {}) });
+      // OMNI writes 998 for every beta above 1000.
+      rows.push({ time: raw.time, ...derive(values), ...(raw.omniBeta > 0 && raw.omniBeta < 998 ? { omniBeta: raw.omniBeta, omniMach: raw.omniMach } : {}) });
       counts.used += 1;
     }
-    return { sourceId, quality: choice?.id || null, counts, rows, field, absent: tables.length > 1 && !tables[0].length ? source.requests[0].instrument : '', place: placeOf(source, tables.position || joined) };
+    return { sourceId, quality: choice?.id || null, counts, rows, field, absent: tables.length > 1 && !tables[0].length ? source.requests[0].instrument : '', place: placeOf(source, tables.position ? positionsIn(tables.position, options, inside) : joined) };
   }
 
+  // Positions come every 30 seconds. For a shorter interval the one nearest to its middle is taken.
+  function positionsIn(table, { start, end }, inside) {
+    const within = table.filter(inside);
+    if (within.length || !table.length) return within;
+    const middle = ((start ?? end) + (end ?? start)) / 2;
+    return [table.reduce((best, row) => Math.abs(row.time - middle) < Math.abs(best.time - middle) ? row : best)];
+  }
   // Median position in Earth radii (GSE), or null.
   function placeOf(source, table) {
     if (!source.place) return null;
@@ -6575,7 +6583,7 @@ root.AlfvenicaResearch = Object.freeze({
       if (after[side - 1].time - before[0].time > 1.6 * (2 * side - 1) * cadence) continue;
       const [low, high] = [before, after].map(part => quantile(part.map(row => row[key]).sort((a, b) => a - b), .5));
       const step = Math.abs(Math.log(after[0][key] / before[side - 1][key])), change = Math.abs(Math.log(high / low));
-      if (!best || change > best.change + 1e-9 || Math.abs(change - best.change) <= 1e-9 && step > best.step) best = { change, step, factor: Math.exp(change), from: low, to: high, last: before[side - 1].time, time: after[0].time, missing: after[0].time - before[side - 1].time > 3 * cadence };
+      if (!best || change > best.change + 1e-9 || Math.abs(change - best.change) <= 1e-9 && step > best.step) best = { change, step, factor: Math.exp(change), from: low, to: high, last: before[side - 1].time, time: after[0].time, missing: after[0].time - before[side - 1].time > 1.6 * cadence };
     }
     return best;
   }
@@ -6924,7 +6932,7 @@ root.AlfvenicaResearch = Object.freeze({
     ogilvie: ['Ogilvie et al.', 1995, 'SWE, a comprehensive plasma instrument for the WIND spacecraft', 'Space Sci. Rev.', '71', '55–77', '10.1007/bf00751326', 'Ogilvie, K. W. and others'],
     mccomas: ['McComas et al.', 1998, 'Solar Wind Electron Proton Alpha Monitor (SWEPAM) for the Advanced Composition Explorer', 'Space Sci. Rev.', '86', '563–612', '10.1023/a:1005040232597', 'McComas, D.J. and others'],
     smith: ['Smith et al.', 1998, 'The ACE Magnetic Fields Experiment', 'Space Sci. Rev.', '86', '613–632', '10.1023/a:1005092216668', 'Smith, C.W. and L’Heureux, J. and Ness, N.F. and Acuña, M.H. and Burlaga, L.F. and Scheifele, J.'],
-    king: ['King and Papitashvili', 2005, 'Solar wind spatial scales in and comparisons of hourly Wind and ACE plasma and magnetic field data', 'J. Geophys. Res.', '110', '', '10.1029/2004ja010649', 'King, J. H. and Papitashvili, N. E.'],
+    king: ['King and Papitashvili', 2005, 'Solar wind spatial scales in and comparisons of hourly Wind and ACE plasma and magnetic field data', 'J. Geophys. Res.', '110', 'A02104', '10.1029/2004ja010649', 'King, J. H. and Papitashvili, N. E.'],
     kasper2016: ['Kasper et al.', 2016, 'Solar Wind Electrons Alphas and Protons (SWEAP) Investigation: Design of the Solar Wind and Coronal Plasma Instrument Suite for Solar Probe Plus', 'Space Sci. Rev.', '204', '131–186', '10.1007/s11214-015-0206-3', 'Kasper, Justin C. and others'],
     livi: ['Livi et al.', 2022, 'The Solar Probe ANalyzer—Ions on the Parker Solar Probe', 'Astrophys. J.', '938', '138', '10.3847/1538-4357/ac93f5', 'Livi, Roberto and others'],
     bale2016: ['Bale et al.', 2016, 'The FIELDS Instrument Suite for Solar Probe Plus', 'Space Sci. Rev.', '204', '49–82', '10.1007/s11214-016-0244-5', 'Bale, S. D. and others'],
@@ -6933,7 +6941,7 @@ root.AlfvenicaResearch = Object.freeze({
     pollock: ['Pollock et al.', 2016, 'Fast Plasma Investigation for Magnetospheric Multiscale', 'Space Sci. Rev.', '199', '331–406', '10.1007/s11214-016-0245-4', 'Pollock, C. and others'],
     russell: ['Russell et al.', 2016, 'The Magnetospheric Multiscale Magnetometers', 'Space Sci. Rev.', '199', '189–256', '10.1007/s11214-014-0057-3', 'Russell, C. T. and others'],
     burchMission: ['Burch et al.', 2016, 'Magnetospheric Multiscale Overview and Science Objectives', 'Space Sci. Rev.', '199', '5–21', '10.1007/s11214-015-0164-9', 'Burch, J. L. and Moore, T. E. and Torbert, R. B. and Giles, B. L.'],
-    hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', '', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
+    hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', 'L09101', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -6941,7 +6949,7 @@ root.AlfvenicaResearch = Object.freeze({
     chettriPsbl: ['Chettri et al.', 2026, 'MMS observations of kinetic Alfvén wave turbulence and steep kinetic-range spectra in the outer Plasma Sheet Boundary Layer', 'J. Atmos. Sol.-Terr. Phys.', '286', '106920', '10.1016/j.jastp.2026.106920', 'Chettri, Mani K and Mukherjee, Rupak and Singh, Hemam D.'],
     burlaga: ['Burlaga et al.', 1998, 'A magnetic cloud containing prominence material: January 1997', 'J. Geophys. Res.', '103', '277–285', '10.1029/97ja02768', 'Burlaga, L. and others'],
     lazarus: ['Lazarus', 2000, 'The Day the Solar Wind Almost Disappeared', 'Science', '287', '2172–2173', '10.1126/science.287.5461.2172', 'Lazarus, Alan J.'],
-    chane: ['Chané et al.', 2012, 'Observational evidence of Alfvén wings at the Earth', 'J. Geophys. Res.', '117', '', '10.1029/2012ja017628', 'Chané, E. and Saur, J. and Neubauer, F. M. and Raeder, J. and Poedts, S.'],
+    chane: ['Chané et al.', 2012, 'Observational evidence of Alfvén wings at the Earth', 'J. Geophys. Res.', '117', 'A09217', '10.1029/2012ja017628', 'Chané, E. and Saur, J. and Neubauer, F. M. and Raeder, J. and Poedts, S.'],
     chen: ['Chen et al.', 2024, 'Earth’s Alfvén Wings Driven by the April 2023 Coronal Mass Ejection', 'Geophys. Res. Lett.', '51', 'e2024GL108894', '10.1029/2024gl108894', 'Chen, Li-Jen and others'],
     wu: ['Wu et al.', 2016, 'The first super geomagnetic storm of solar cycle 24: “The St. Patrick’s day event (17 March 2015)”', 'Earth Planets Space', '68', '151', '10.1186/s40623-016-0525-y', 'Wu, Chin-Chun and others'],
     hayakawa: ['Hayakawa et al.', 2025, 'The Solar and Geomagnetic Storms in 2024 May: A Flash Data Report', 'Astrophys. J.', '979', '49', '10.3847/1538-4357/ad9335', 'Hayakawa, Hisashi and others'],
@@ -6970,7 +6978,7 @@ root.AlfvenicaResearch = Object.freeze({
     { id: 'switchback', source: 'psp', from: '2020-06-06 15:00', to: '2020-06-06 19:00', menu: 'Switchbacks, 6 June 2020', label: 'Magnetic switchbacks, 6 June 2020', say: 'Between 15:50 and 16:20 the radial field turns around twice while its strength hardly changes. The speed rises at the same time.', ref: 'badman' },
     { id: 'slow', source: 'solo', from: '2022-09-30 12:00', to: '2022-10-01 00:00', menu: 'Alfvénic slow wind, Sep 2022', label: 'Alfvénic slow wind, 30 September 2022', say: 'Slow wind in which flow and field fluctuate together almost as strongly as in fast wind.', ref: 'damicis' },
     { group: 'Near the Earth' },
-    { id: 'sheath', source: 'mmsburst', from: '2015-12-28 01:48', to: '2015-12-28 01:52:30', menu: 'Magnetosheath, 28 Dec 2015', label: 'Magnetosheath turbulence, 28 December 2015', say: 'Large fluctuations at high beta: the proton gyroradius is several times the proton inertial length, so the two scales can be told apart.', ref: 'chettriSheath' },
+    { id: 'sheath', source: 'mmsburst', from: '2015-12-28 01:48', to: '2015-12-28 01:52:30', menu: 'Magnetosheath, 28 Dec 2015', label: 'Magnetosheath turbulence, 28 December 2015', say: 'Large fluctuations at high beta: the proton gyroradius is typically two to four times the proton inertial length, so the two scales can be told apart.', ref: 'chettriSheath' },
     { id: 'layer', source: 'mmsburst', quality: 'wide', from: '2017-05-31 07:21:20', to: '2017-05-31 07:22:10', menu: 'Plasma sheet boundary, May 2017', label: 'Outer plasma sheet boundary layer, 31 May 2017', say: 'Hot, very thin plasma with kinetic Alfvén wave activity in the magnetotail. All plasma values here carry a warning flag, so densities and temperatures are uncertain.', ref: 'chettriPsbl' },
     { id: 'magnetopause', source: 'mms', from: '2015-10-16 13:05', to: '2015-10-16 13:09', menu: 'Magnetopause, 16 Oct 2015', label: 'Reconnection at the magnetopause, 16 October 2015', say: 'MMS crosses between the dense magnetosheath and the thin, hot magnetosphere. The electron diffusion region itself is far smaller than these measurements can show.', ref: 'burch' },
     { id: 'tail', source: 'mmsburst', quality: 'wide', from: '2017-07-11 22:32', to: '2017-07-11 22:36', menu: 'Magnetotail, 11 July 2017', label: 'Reconnection in the magnetotail, 11 July 2017', say: 'The proton flow along x changes direction near 22:34 while the field is weak.', ref: 'torbert' },
@@ -7017,7 +7025,7 @@ root.AlfvenicaResearch = Object.freeze({
       field('Source').innerHTML = Object.entries(Data.sources).map(([id, item]) => `<option value="${id}">${escapeXml(item.name)}</option>`).join('');
       const groups = [];
       for (const item of examples) { if (item.group) groups.push({ name: item.group, items: [] }); else groups[groups.length - 1].items.push(item); }
-      field('Example').innerHTML = groups.map(group => `<div role="group" aria-label="${escapeXml(group.name)}"><h3>${escapeXml(group.name)}</h3>${group.items.map(item => `<button type="button" class="formula-item" data-event="${item.id}">${escapeXml(item.menu)}</button>`).join('')}</div>`).join('');
+      field('Example').innerHTML = groups.map(group => `<div role="group" aria-label="${escapeXml(group.name)}"><h2>${escapeXml(group.name)}</h2>${group.items.map(item => `<button type="button" class="formula-item" data-event="${item.id}">${escapeXml(item.menu)}</button>`).join('')}</div>`).join('');
       renderSourceLine();
     }
     function renderQualityLine() {
@@ -7315,7 +7323,7 @@ root.AlfvenicaResearch = Object.freeze({
       field('Csv').textContent = other ? `Download CSV (${nameOf(sourceId)})` : 'Download CSV';
       const share = counts.used / counts.total, gap = Data.longestGap(rows, start, end);
       const reasons = [];
-      if (page.onlyField) reasons.push(`${page.onlyField} Only the magnetic field is shown.`);
+      if (page.onlyField) reasons.push(`${page.onlyField} Only ${fieldText('is', 'are')} shown.`);
       else {
         if (share < .5) reasons.push(`Only ${Math.max(1, Math.round(share * 100))}% of the measurements are used.`);
         if (gap > .1 * (end - start)) reasons.push(`There are no usable plasma data for ${durationText(gap)} at a stretch.`);
@@ -7345,22 +7353,22 @@ root.AlfvenicaResearch = Object.freeze({
     /* What the data show: only sentences that are counted from the values, no identification of events. */
     function findings() {
       const { sourceId, start, end } = page.request, item = Data.sources[sourceId], { rows, waves } = page.result, magnetic = page.result.field.filter(row => row.B > 0);
-      const percent = (count, total) => count === 0 ? '0%' : count === total ? '100%' : `${Math.min(99, Math.max(1, Math.round(100 * count / total)))}%`;
+      const percent = (count, total) => { const rounded = Math.round(100 * count / total); return count > 0 && rounded === 0 ? 'less than 1%' : count < total && rounded === 100 ? 'more than 99%' : `${rounded}%`; };
       const list = [];
       const slow = rows.filter(row => row.machA < 1).length;
       if (slow) list.push(slow === rows.length ? 'The flow is slower than the Alfvén speed in all measurements used.' : `The flow is slower than the Alfvén speed in ${percent(slow, rows.length)} of the measurements used.`);
       const step = Data.largestChange(magnetic);
       const large = change => change && change.factor >= 1.25;
       page.step = large(step) ? step : null;
-      const say = change => `by a factor of ${plain(change.factor, 2)}, from ${shown(byKey.B, change.from)} to ${shown(byKey.B, change.to)} ${unitText('magneticField')}`;
+      const say = change => `by a factor of ${plain(change.factor, 2)}, from ${shown(byKey.B, change.from)} to ${shown(byKey.B, change.to)} ${unitText('magneticField')} (medians of the five values before and after)`;
       // A few missing values at the change leave its time open between two measurements.
-      const when = (change, moved = 0) => change.missing ? `between ${momentText(change.last - moved)} and ${momentText(change.time - moved)}, where measurements are missing` : `at ${momentText(change.time - moved)}`;
+      const when = (change, moved = 0) => change.missing ? `between ${momentText(change.last - moved)} and ${momentText(change.time - moved)}, where measurements are missing` : `at about ${momentText(change.time - moved)}`;
       if (page.step) list.push(`The field strength changes most ${when(step)}: ${say(step)}.`);
       if (page.other) {
         const second = Data.largestChange(page.other.result.field.filter(row => row.B > 0)), moved = page.other.shift * 60e3;
         if (page.step && large(second)) {
           const delay = Math.round((second.time - moved - step.time) / 60e3);
-          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is ${step.missing || second.missing ? 'about ' : ''}${delay ? `${Math.abs(delay)} minutes ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same minute as at ${nameOf(sourceId)}`}.`);
+          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is about ${delay ? `${Math.abs(delay)} minute${Math.abs(delay) === 1 ? '' : 's'} ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same time as at ${nameOf(sourceId)}`}.`);
         }
       }
       if (item.frame === 'GSM') {
@@ -7371,7 +7379,7 @@ root.AlfvenicaResearch = Object.freeze({
       }
       if (item.frame === 'RTN') {
         const radial = magnetic.filter(row => Number.isFinite(row.Bx) && row.Bx !== 0), away = radial.filter(row => row.Bx > 0).length;
-        if (radial.length) list.push(away === 0 || away === radial.length ? `The radial component of the field points ${away ? 'away from' : 'towards'} the Sun in all values.` : `The radial component of the field points away from the Sun in ${percent(away, radial.length)} of the values and towards it in ${100 - parseInt(percent(away, radial.length), 10)}%.`);
+        if (radial.length) list.push(away === 0 || away === radial.length ? `The radial component of the field points ${away ? 'away from' : 'towards'} the Sun in all values.` : `The radial component of the field points away from the Sun in ${percent(away, radial.length)} of the values and towards it in ${percent(radial.length - away, radial.length)}.`);
       }
       if (waves.length) {
         const sigma = Data.summarise(waves, 'sigmaC').median, away = Data.summarise(waves, 'away').median;
@@ -7611,7 +7619,7 @@ root.AlfvenicaResearch = Object.freeze({
           if (value < minimum) minimum = value;
           if (value > maximum) maximum = value;
         }
-        const log = minimum > 0 && maximum / minimum > 25;
+        const log = id !== 'waves' && minimum > 0 && maximum / minimum > 25;
         const range = id === 'waves' ? { minimum: -1.08, maximum: 1.08 } : app.rangeWithPadding([minimum, maximum], log);
         if (!log && minimum >= 0 && range.minimum < 0) range.minimum = 0;
         const y = app.axisTransform(range.minimum, range.maximum, base, y0, log);
@@ -7752,6 +7760,11 @@ root.AlfvenicaResearch = Object.freeze({
       const say = (key, label, unit, scale, digits = 3) => { const value = Data.summarise(rows, key); return value ? `${label} = ${[value.median, value.low, value.high].map(item => formatNumber(item * scale, digits)).join('|').replace(/^([^|]+)\|([^|]+)\|(.+)$/, '$1 ($2–$3)')}${unit ? ` ${unit}` : ''}` : ''; };
       return [say('B', 'B', 'nT', 1e9), say('n', 'n_p', 'cm⁻³', 1e-6), say('V', 'V', 'km s⁻¹', 1e-3), say('T', 'T_p', 'eV', 1), say('Te', 'T_e', 'eV', 1), say('betaI', 'β_p', '', 1), say('betaE', 'β_e', '', 1), say('vA', 'v_A', 'km s⁻¹', 1e-3), say('machA', 'M_A', '', 1), say('di', 'd_p', 'km', 1e-3), say('rhoI', 'ρ_p', 'km', 1e-3), wave('sigmaC', 'σ_c'), wave('sigmaR', 'σ_r')].filter(Boolean).join(', ');
     }
+    // What is left without plasma values: the magnetic field, for OMNI also the SYM-H index.
+    function fieldText(one, several) {
+      const magnetic = page.result.field.some(row => row.B > 0), storm = page.result.field.some(row => Number.isFinite(row.symH));
+      return magnetic && storm ? `the magnetic field and the SYM-H index ${several}` : `the ${storm ? 'SYM-H index' : 'magnetic field'} ${one}`;
+    }
     function methodsText() {
       const isoDay = date => date.toISOString().slice(0, 10);
       const { sourceId, start, end, retrieved } = page.request, item = Data.sources[sourceId], { counts, quality, rows, waves, field: all } = page.result, { other } = page;
@@ -7762,16 +7775,17 @@ root.AlfvenicaResearch = Object.freeze({
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : 'Only the magnetic field was used.'}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
     function csvText() {
+      const marked = page.windows.map((range, index) => range && { name: `window_${index + 1}`, range }).filter(Boolean);
       const used = new Map(page.result.rows.map(row => [row.time, row])), all = page.result.field.map(row => ({ ...row, ...used.get(row.time) }));
       const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
         .filter(([key]) => all.some(row => Number.isFinite(row[key])));
-      const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), 'used = 1: this measurement is used in the medians. used = 0: only the magnetic field is given.', `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
-      const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0].join(','));
-      return [...comments, ['time_UTC', ...columns.map(column => column[1]), 'used'].join(','), ...rows].join('\n') + '\n';
+      const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), `${marked.length ? 'used = 1: the plasma values of this measurement passed the checks. window_1 and window_2: 1 when the measurement lies in this window. The medians of a window use its measurements with used = 1.' : 'used = 1: this measurement is used in the medians.'} used = 0: only ${fieldText('is', 'are')} given.`, `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
+      const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0, ...marked.map(({ range }) => row.time >= range[0] && row.time < range[1] ? 1 : 0)].join(','));
+      return [...comments, ['time_UTC', ...columns.map(column => column[1]), 'used', ...marked.map(item => item.name)].join(','), ...rows].join('\n') + '\n';
     }
     // Real size and a font that every computer has.
     const forPrint = svg => svg.replace(/viewBox="0 0 ([\d.]+) ([\d.]+)" font-family="[^"]*"/, (all, width, height) => `width="${(width * printScale).toFixed(1)}mm" height="${(height * printScale).toFixed(1)}mm" viewBox="0 0 ${width} ${height}" font-family="Arial,Helvetica,sans-serif"`);
@@ -8291,7 +8305,7 @@ root.AlfvenicaResearch = Object.freeze({
   // The plasma state is entered once: these quantities keep their value when another calculator is opened.
   const plasmaQuantities = new Set(Object.values(PlotRegistry.stateSemanticIds).concat('electron-number-density'));
   function rememberPlasmaValue(semanticId, value) {
-    if (plasmaQuantities.has(semanticId) && value > 0) state.plasma.set(semanticId, value);
+    if (plasmaQuantities.has(semanticId) && value > 0 && (semanticId !== 'ion-charge-state' || Number.isInteger(value))) state.plasma.set(semanticId, value);
   }
   // Values already known are used again. When only one density is known, the other follows from n_e = Z n_i.
   function carryPlasmaValues(formula) {
@@ -8300,12 +8314,9 @@ root.AlfvenicaResearch = Object.freeze({
     const electrons = input('electron-number-density'), ions = input('ion-number-density');
     const known = new Map(state.plasma);
     state.neutral = '';
-    if (electrons && ions && known.has(electrons.semanticId) !== known.has(ions.semanticId)) {
-      const charge = known.get('ion-charge-state') || 1;
-      if (known.has(ions.semanticId)) known.set(electrons.semanticId, charge * known.get(ions.semanticId));
-      else known.set(ions.semanticId, known.get(electrons.semanticId) / charge);
-      state.neutral = 'n_e=Z n_i';
-    }
+    const charge = known.get('ion-charge-state') || 1, electronDensity = known.get('electron-number-density'), ionDensity = known.get('ion-number-density');
+    if (electrons && !electronDensity && ionDensity) { known.set(electrons.semanticId, charge * ionDensity); state.neutral = 'n_e=Z n_i'; }
+    if (ions && !ionDensity && electronDensity) { known.set(ions.semanticId, electronDensity / charge); state.neutral = 'n_e=Z n_i'; }
     state.carried = formula.inputs.filter(item => {
       const value = known.get(item.semanticId);
       const allowed = plasmaQuantities.has(item.semanticId) && Number.isFinite(value) && !(value < item.min) && !(value > item.max);
@@ -8342,11 +8353,12 @@ root.AlfvenicaResearch = Object.freeze({
   }
 
   // cos 90° is not exactly zero in floating-point arithmetic. A result that is zero at this angle is shown as 0, not as 10⁻¹⁷.
+  // The limit is just above this rounding error, so a small value that is real is still shown.
   function isRoundingNoise(formula, result) {
     const angle = formula.inputs.find(input => input.quantity === 'angle');
     if (!angle || typeof result.value !== 'number' || result.value === 0) return false;
     const reference = formula.calculate({ ...currentValues(formula), [angle.key]:0.7 }).find(other => other.semanticId === result.semanticId);
-    return Math.abs(result.value) < 1e-12 * Math.abs(reference.value);
+    return Math.abs(result.value) < 1e-15 * Math.abs(reference.value);
   }
   function resultText(formula, result) {
     if (isRoundingNoise(formula, result)) result = { ...result, value:0 };
@@ -8355,9 +8367,15 @@ root.AlfvenicaResearch = Object.freeze({
       : formatQuantity(result.quantity, result.value);
     return {
       label: PageText.resultLabels[stripHtml(result.label)] || stripHtml(result.label),
-      value: result.quantity === 'text' ? (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
+      value: result.quantity === 'text' ? outsideFit(formula) || (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
       unit: formatted.unit,
     };
+  }
+  // The contours of Hellinger et al. (2006) were calculated for these values only, so nothing is said about points outside them.
+  function outsideFit(formula) {
+    if (!formula.id.startsWith('hellinger-')) return '';
+    const { beta, A } = currentValues(formula);
+    return beta < .01 || beta > 30 || A < .1 || A > 10 ? 'Outside the range of the fit' : '';
   }
   function resultRows(formula, results) {
     const main = mainResultIndex(formula, results);
@@ -8387,6 +8405,21 @@ root.AlfvenicaResearch = Object.freeze({
     }[match[2]] || match[2];
     return `${name} ${rule}.`;
   }
+  // The label of an input inside a sentence; only names of persons and one-letter names keep their capital.
+  function inputName(formula, input) {
+    const name = localName(formula, input.semanticId) || inputLabel(input);
+    return /^(Alfvén|Mach|Coulomb)/.test(name) ? name : name.replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase());
+  }
+  // The functions in plasma-physics.js check most values. This also keeps every input inside the range given for it.
+  function rangeText(formula, values) {
+    const reference = { 'eb-phase-speed':'vA', 'kaw-eb-diagnostic':'vph' }[formula.id];
+    if (reference && values[reference] === 0) return `The ${inputName(formula, formula.inputs.find(input => input.key === reference))} must be above zero.`;
+    const { key, min, max, quantity } = formula.inputs.find(input => values[input.key] < input.min || values[input.key] > input.max * (1 + 1e-12)) || {};
+    if (!key) return '';
+    const limit = value => `${formatNumber(toDisplay(quantity, value))}${quantity === 'angle' ? '°' : ''}`;
+    const rule = Number.isFinite(max) ? `must be between ${limit(min)} and ${limit(max)}` : min === 0 ? 'cannot be negative' : `must be ${limit(min)} or more`;
+    return `The ${inputName(formula, formula.inputs.find(input => input.key === key))} ${rule}.`;
+  }
   // Nothing is left on screen that does not belong to the values entered now.
   function showNoResult(message) {
     state.lastResults = [];
@@ -8406,17 +8439,22 @@ root.AlfvenicaResearch = Object.freeze({
     const values = currentValues(formula);
     const empty = [...$('inputGrid').querySelectorAll('[data-key]')].find(input => input.value.trim() === '' || !Number.isFinite(Number(input.value)));
     if (empty) {
-      const { semanticId } = formula.inputs.find(input => input.key === empty.dataset.key);
-      const name = localName(formula, semanticId) || semanticSymbol(semanticId).canonicalName;
       state.lastWarnings = [];
       renderWarnings([]);
-      showNoResult(`Enter a number for the ${/^(Alfvén|Mach)/.test(name) ? name : name.replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase())}.`);
+      showNoResult(`Enter a number for the ${inputName(formula, formula.inputs.find(input => input.key === empty.dataset.key))}.`);
       return;
     }
     try {
       const preflightWarnings = Guardrails.evaluate(formula, values, []);
       try {
         const results = formula.calculate(values);
+        const outside = rangeText(formula, values);
+        if (outside) {
+          state.lastWarnings = [];
+          renderWarnings([]);
+          showNoResult(outside);
+          return;
+        }
         state.lastResults = results;
         state.lastWarnings = Guardrails.evaluate(formula, values, results);
         state.lastDomainDiagnostics = Guardrails.diagnostics(formula, values, results);
@@ -8546,11 +8584,6 @@ root.AlfvenicaResearch = Object.freeze({
     { id:'plotZ', key:'Z', quantity:'dimensionless', integer:true },
     { id:'plotMu', key:'mu', quantity:'dimensionless' },
   ]);
-  const legacyPlotStateMetadataSemanticIds = Object.freeze({
-    // Compatibility-only export name retained for Batch 2C. Its scientific
-    // identity is the canonical ion-to-proton-mass-ratio semantic entry.
-    ion_mass_number: PlotRegistry.stateSemanticIds.mu,
-  });
 
   function escapeXml(value) {
     return String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[character]));
@@ -8612,7 +8645,7 @@ root.AlfvenicaResearch = Object.freeze({
       ion_temperature_eV:values.Ti,
       bulk_speed_m_s:values.V,
       ion_charge_state:values.Z,
-      [Object.keys(legacyPlotStateMetadataSemanticIds)[0]]:values.mu,
+      ion_to_proton_mass_ratio:values.mu,
     };
   }
 
@@ -8648,7 +8681,7 @@ root.AlfvenicaResearch = Object.freeze({
     const displayed = Number(event.target.value);
     if (event.target.value.trim() === '' || !Number.isFinite(displayed)) return;
     const canonical = definition.quantity === 'dimensionless' ? displayed : toCanonical(definition.quantity,displayed);
-    state.plotValues[definition.key] = definition.integer ? Math.round(canonical) : canonical;
+    state.plotValues[definition.key] = canonical; // renderPlots says when a value is not possible
     $('plotPresetSelect').value = 'none';
     showPlotOrigin('');
     schedulePlotRender();
@@ -9067,7 +9100,7 @@ root.AlfvenicaResearch = Object.freeze({
   // The page with all scales starts from the values that the calculators already have.
   function openScales(origin = 'These are your values from the calculators.') {
     const known = Object.entries(PlotRegistry.stateSemanticIds).filter(([, semanticId]) => state.plasma.has(semanticId));
-    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = key === 'Z' ? Math.max(1, Math.round(value)) : value; });
+    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = value; });
     $('plotPresetSelect').value = 'none';
     setView('plots');
     const names = { ni:'ion density', B:'magnetic field', Te:'electron temperature', Ti:'ion temperature', V:'flow speed' };
@@ -9251,7 +9284,7 @@ root.AlfvenicaResearch = Object.freeze({
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <button class="brand" id="brandButton" type="button" aria-label="Open the first page">
+      <button class="brand" id="brandButton" type="button" aria-label="Alfvenica, Space Plasma Toolkit: open the first page">
         <img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJBbGZ2ZW5pY2EiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjEyLjUiIGZpbGw9IiMxNjMyNEEiLz4KICA8cGF0aCBkPSJNMTEuMiA1MS4yQzE1LjYgNDAuMiAyMC4xIDI4LjYgMjUgMTcuMkMyNy40IDExLjcgMjkuMiA4LjcgMzEuMiA4LjFDMzIuNSA3LjcgMzMuNCA4LjggMzMgMTAuMkMzMi40IDEyLjUgMzAuOCAxNS40IDI5IDE5LjZDMjQuNiAzMC41IDIwLjcgNDEuNCAxNy42IDUyLjlDMTcuMSA1NC42IDE1LjUgNTUuNSAxMy43IDU0LjlDMTEuOCA1NC4zIDEwLjUgNTIuOSAxMS4yIDUxLjJaIiBmaWxsPSIjQ0JFOUVCIi8+CiAgPHBhdGggZD0iTTUyLjggNTEuMkM0OC40IDQwLjIgNDMuOSAyOC42IDM5IDE3LjJDMzYuNiAxMS43IDM0LjggOC43IDMyLjggOC4xQzMxLjUgNy43IDMwLjYgOC44IDMxIDEwLjJDMzEuNiAxMi41IDMzLjIgMTUuNCAzNSAxOS42QzM5LjQgMzAuNSA0My4zIDQxLjQgNDYuNCA1Mi45QzQ2LjkgNTQuNiA0OC41IDU1LjUgNTAuMyA1NC45QzUyLjIgNTQuMyA1My41IDUyLjkgNTIuOCA1MS4yWiIgZmlsbD0iI0NCRTlFQiIvPgogIDxwYXRoIGQ9Ik0yMS41IDMyLjZDMjguMiAzMi4xIDM1LjggMzIuMSA0Mi41IDMyLjZDNDMuOCAzMi43IDQ0LjUgMzMuNiA0NC4yIDM0LjdDNDQgMzUuOCA0MyAzNi4zIDQxLjggMzYuMkMzNS41IDM1LjcgMjguNSAzNS43IDIyLjIgMzYuMkMyMSAzNi4zIDIwIDM1LjggMTkuOCAzNC43QzE5LjUgMzMuNiAyMC4yIDMyLjcgMjEuNSAzMi42WiIgZmlsbD0iI0NCRTlFQiIvPgo8L3N2Zz4K" alt="" width="34" height="34">
         <span class="brand-copy">
           <span class="brand-name">Alfvenica</span>
@@ -9453,7 +9486,7 @@ root.AlfvenicaResearch = Object.freeze({
       <div class="page-column craft-page">
         <header class="page-header">
           <h1 id="craftHeading">Spacecraft data</h1>
-          <p>Alfvenica is a free toolkit for space plasma physics that runs in your browser. Choose a known event, or a spacecraft and your own time interval. It loads the public data from NASA, plots them, and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=about">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
+          <p>Alfvenica is a free toolkit for space plasma physics that works in any modern web browser. Choose a known event, or a spacecraft and your own time interval. Alfvenica plots the public data from NASA and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=about">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
         </header>
         <div class="craft-shell">
         <section id="craftChoice" class="card craft-choice" aria-label="Choose data">
@@ -9493,7 +9526,7 @@ root.AlfvenicaResearch = Object.freeze({
                 <label id="craftShiftWrap" hidden>Move its times by (minutes) <input id="craftShift" class="search-input" type="number" step="any" value="0"></label>
                 <button id="craftOtherLoad" class="button" type="button" hidden>Add to the figure</button>
               </div>
-              <p>The times are those of each spacecraft. To place the same event together, move the second one: a negative number moves it earlier.</p>
+              <p>The same event can reach two spacecraft at different times. To line it up, move the times of the second spacecraft. A negative number moves them earlier.</p>
               <p id="craftOtherStatus" role="status"></p>
             </div>
             <div id="craftZooms" class="craft-tools" hidden><button id="craftZoom1" class="button" type="button" hidden>Zoom to window 1</button><button id="craftZoom2" class="button" type="button" hidden>Zoom to window 2</button></div>
@@ -9555,7 +9588,7 @@ root.AlfvenicaResearch = Object.freeze({
         <header class="page-header">
           <button class="button page-back" type="button" data-back>← Back to Spacecraft data</button>
           <h1>Prepared Wind file</h1>
-          <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Files stay in your browser. This page is experimental.</p>
+          <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Your files stay on your computer and are not sent anywhere. This page is experimental.</p>
         </header>
         <section class="card" aria-label="Local import">
           <h2>1. Choose files</h2>
@@ -9629,7 +9662,7 @@ root.AlfvenicaResearch = Object.freeze({
         </section>
         <section class="card" aria-label="Display unit systems" data-hide-while-searching>
           <h2>Display units</h2>
-          <p class="card-line">Angles are shown in degrees and collision rates in s⁻¹ in every choice.</p>
+          <p class="card-line">Angles are always shown in degrees, and collision rates in s⁻¹.</p>
           <dl class="definition-rows" data-unit-system-guide></dl>
         </section>
         <section class="card" aria-label="Searchable symbol glossary">
@@ -9647,25 +9680,29 @@ root.AlfvenicaResearch = Object.freeze({
       <div class="page-column">
         <header class="page-header">
           <h1 id="aboutHeading">About Alfvenica</h1>
-          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, for researchers, teachers and students. It loads public spacecraft data from NASA, draws them and calculates the plasma parameters. It also has calculators for your own values. Each result comes with its units, assumptions and sources.</p>
+          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, made for researchers, teachers and students. It plots public spacecraft data from NASA and calculates the plasma parameters. It also has calculators in which you can type your own values. Each result comes with its units, assumptions and sources.</p>
         </header>
         <div class="card about-text">
           <h2>How to use it</h2>
           <ol class="about-steps">
             <li>Open <a href="?view=data">Spacecraft data</a>. One click on a known event loads it.</li>
             <li>For your own data, press “Your interval”. Choose a spacecraft or data set, and write a start and an end, or a duration such as 6 hours. All times are in UTC.</li>
-            <li>For Wind and MMS, choose which measurements are used. Then press “Get data”. NASA may need a minute or two.</li>
+            <li>For Wind and MMS, also choose the data quality. Then press “Get data”. NASA may need a minute or two.</li>
             <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
             <li>Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times. The table then compares both.</li>
-            <li>Take the results with you: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
+            <li>Save the results: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
           </ol>
           <p>For your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
+          <h2>How it works</h2>
+          <p>Alfvenica works in any modern web browser. There is nothing to install, and no programming is needed. The spacecraft data come from CDAWeb, NASA’s public archive of space physics data. The known events open quickly because their data are already stored with the site.</p>
+          <p>Alfvenica first checks the quality of the plasma measurements. Those that are missing or do not pass are left out, and the page says how many and why. It then calculates the plasma parameters for each measurement that remains. The calculations and the figures are made by Alfvenica’s own code, written in JavaScript, without a plotting library.</p>
           <h2>Why I built it</h2>
           <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
+          <p>The Spacecraft data page can compare two time windows and two spacecraft. It does not calculate power spectra, wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
           <h2>Sources and privacy</h2>
-          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose; only the dataset names and the time interval are sent.</p>
+          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>
           <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
           <h2>Corrections and contributions</h2>
@@ -9673,14 +9710,14 @@ root.AlfvenicaResearch = Object.freeze({
         </div>
         <section class="card">
           <h2>How to cite</h2>
-          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.3.0) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
+          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.3.1) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
           <div class="citation-actions">
             <button id="copyCitation" class="button" type="button">Copy citation</button>
             <button id="copyBibtex" class="button" type="button">Copy BibTeX</button>
           </div>
         </section>
         <aside class="about-identity" aria-label="Project identity">
-          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.3.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.3.0">v2.3.0</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
+          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.3.1 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.3.1">v2.3.1</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
         </aside>
       </div>
     </section>

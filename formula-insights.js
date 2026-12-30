@@ -53,7 +53,7 @@
     ),
     'lower-hybrid-frequency': I(
       'This cold-plasma lower-hybrid approximation couples magnetized electron motion to the slower selected-ion response and retains the finite electron-plasma-frequency correction.',
-      'It assumes a cold, quasineutral, single-ion plasma with magnetized electrons and ions. Ion thermal/kinetic and finite-Larmor-radius corrections are omitted, so it is not a completely general lower-hybrid resonance formula. The calculation is angular-rate based and reports fLH only through ωLH/(2π).',
+      'It assumes a cold, quasineutral, single-ion plasma in which, on the time scale of the wave, the electrons are magnetized and the ions are effectively unmagnetized. Ion thermal/kinetic and finite-Larmor-radius corrections are omitted, so it is not a completely general lower-hybrid resonance formula. The calculation is angular-rate based and reports fLH only through ωLH/(2π).',
       ['Estimate the lower-hybrid wave band.', 'Normalize lower-hybrid drift and gradient-driven activity.', 'Compare ion and electron timescales in boundary layers.'],
       ['ion-gyrofrequency', 'electron-gyrofrequency', 'doppler-shift']
     ),
@@ -194,7 +194,7 @@
     ),
     'poynting-flux': I(
       'The Poynting flux is the electromagnetic energy-flow density. In space plasmas it is used to trace wave-energy transport, auroral energy flux, reconnection energy flow, and electromagnetic power entering or leaving a region.',
-      'The vector direction is essential in real analysis; this calculator returns a magnitude from perpendicular fields. Time averaging, coordinate choice, spacecraft-frame transformations, and uncertainty can change the physical interpretation.',
+      'The vector direction is essential in real analysis; this calculator returns the magnitude from the two field strengths and the angle between them. Time averaging, coordinate choice, spacecraft-frame transformations, and uncertainty can change the physical interpretation.',
       ['Estimate wave and auroral electromagnetic energy transport.', 'Track energy flow into reconnection regions.', 'Compare electromagnetic flux with particle energy flux.'],
       ['field-energy-density', 'exb-drift', 'kaw-eb-diagnostic']
     ),
@@ -280,7 +280,7 @@
     ),
     'ion-ion-collision-frequency': I(
       'The characteristic identical-ion Coulomb collision rate follows Alfvenica’s adopted NRL-style collision-time convention. It has unit s⁻¹ and is not a cyclic oscillation frequency.',
-      'Compare νii with expansion, transit, gyro, and instability timescales. A small collision rate allows temperature anisotropy, beams, and non-Maxwellian structure to persist.',
+      'Compare 1/νii with expansion, transit, gyro, and instability timescales. A small collision rate allows temperature anisotropy, beams, and non-Maxwellian structure to persist.',
       ['Estimate ion isotropization and relaxation times.', 'Calculate ion mean free paths and Hall parameters.', 'Assess persistence of ion anisotropy in the solar wind.'],
       ['ion-mean-free-path', 'ion-hall-parameter', 'hellinger-mirror']
     ),

@@ -48,8 +48,23 @@ assert.match(appSource, /Guardrails\.evaluate\(formula, values, results\)/, 'Str
 assert.match(appSource, /const preflightWarnings = Guardrails\.evaluate\(formula, values, \[\]\)/, 'Mathematical-domain warnings are not evaluated before a formula can reject an input');
 assert.match(appSource, /renderWarnings\(preflightWarnings\)/, 'Preflight mathematical-domain warning is discarded after formula rejection');
 assert.match(appSource, /Search\.findSymbolMatches\(Symbols, input\.value\)/, 'Canonical glossary search is not wired to the notation view');
-assert.match(appSource, /ion_mass_number:\s*PlotRegistry\.stateSemanticIds\.mu/, 'Legacy plot-export key is not associated with the canonical mass-ratio semantic ID');
-assert.match(appSource, /\[Object\.keys\(legacyPlotStateMetadataSemanticIds\)\[0\]\]:values\.mu/, 'Legacy ion_mass_number key is no longer emitted by plot metadata');
+assert.match(appSource, /ion_to_proton_mass_ratio:values\.mu/, 'Plot files do not name the mass ratio correctly');
+assert.doesNotMatch(appSource, /ion_mass_number/, 'Plot files call the mass ratio a mass number');
+// When only one density is known, each calculator gets the other one from n_e = Z n_i, also when it asks for one density only.
+{
+  const source = appSource.match(/ {2}function carryPlasmaValues\(formula\) \{[\s\S]*?\n {2}\}\n/)[0];
+  const carried = (known, asked) => {
+    const values = {}, state = { plasma: new Map(Object.entries(known)) };
+    new Function('state', 'currentValues', 'plasmaQuantities', `${source}; return carryPlasmaValues;`)(state, () => values, new Set(['electron-number-density', 'ion-number-density', 'ion-charge-state']))({ inputs: asked.map(id => ({ semanticId: id, key: id, min: 0, default: 5 })) });
+    return [values, state.neutral];
+  };
+  assert.deepEqual(carried({ 'ion-number-density': 7, 'ion-charge-state': 2 }, ['electron-number-density']), [{ 'electron-number-density': 14 }, 'n_e=Z n_i']);
+  assert.deepEqual(carried({ 'electron-number-density': 8, 'ion-charge-state': 2 }, ['ion-number-density']), [{ 'ion-number-density': 4 }, 'n_e=Z n_i']);
+  assert.deepEqual(carried({ 'ion-number-density': 7, 'electron-number-density': 6 }, ['electron-number-density']), [{ 'electron-number-density': 6 }, '']);
+  assert.deepEqual(carried({ 'ion-number-density': 7 }, ['ion-number-density']), [{ 'ion-number-density': 7 }, '']);
+}
+// Cross helicity lies between −1 and 1, so its panel never has a logarithmic axis.
+assert.match(fs.readFileSync(path.join(root, 'spacecraft-page.js'), 'utf8'), /const log = id !== 'waves' && minimum > 0/);
 assert.doesNotMatch(formulaSource, /Ion mass number/i, 'Formula input metadata still exposes the incorrect mu term');
 assert.doesNotMatch(html, /Ion mass number/i, 'Public HTML still exposes the incorrect mu term');
 assert.match(appSource, /Reduced-model regime: kinetic-Alfvén ordering/, 'Cautious KAW ordering label missing');
@@ -84,10 +99,10 @@ assert.doesNotMatch(html, /data-view="validation"|id="validationView"|\?view=val
 assert.match(html, /<a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/blob\/main\/FORMULA_AUDIT\.md">formula audit<\/a>/, 'About page does not link the formula audit');
 assert.match(html, /actions\/workflows\/tests\.yml">automatic tests<\/a>/, 'About page does not link the automatic tests');
 assert.doesNotMatch(html, /\b(?:A_REFERENCE|B_IDENTITY|C_UNIT|D_PROPERTY|E_DOMAIN|F_REGRESSION|P_PROVENANCE)\b/, 'Internal validation codes are visible in public HTML');
-assert.match(html, /Version 2\.3\.0 · Released 30 December 2026/, 'v2.3.0 release identity is missing');
+assert.match(html, /Version 2\.3\.1 · Released 30 December 2026/, 'v2.3.1 release identity is missing');
 assert.doesNotMatch(html, /DOI pending/i, 'The page still says that a DOI is pending');
-assert.doesNotMatch(html, /release candidate/i, 'Current UI describes v2.3.0 as a release candidate');
-assert.doesNotMatch(html, /tag[^<\n]*pending/i, 'Current UI says the v2.3.0 tag is pending');
+assert.doesNotMatch(html, /release candidate/i, 'Current UI describes v2.3.1 as a release candidate');
+assert.doesNotMatch(html, /tag[^<\n]*pending/i, 'Current UI says the v2.3.1 tag is pending');
 assert.doesNotMatch(html, /<strong>Last validated<\/strong>/, 'Ambiguous last-validated release label remains');
 assert.doesNotMatch(html, /Evidence record date|evidence record dated/i, 'Invented evidence-record date remains');
 assert.doesNotMatch(packageMetadata.description, /^Validated\b/i, 'package.json overstates validation status');
@@ -117,7 +132,7 @@ assert.equal(Meta.sourceCommit, null, 'An unverified source commit is exposed');
 assert.equal(Meta.sourceCommitStatus, 'UNAVAILABLE_NOT_EMBEDDED', 'Unavailable source commit is not explicit');
 assert.equal(Meta.releaseStatus, 'RELEASED', 'Released status is missing');
 assert.equal(Meta.releaseDate, '2026-12-30', 'Release date is missing');
-assert.equal(Meta.releaseTag, 'v2.3.0', 'Release tag is missing');
+assert.equal(Meta.releaseTag, 'v2.3.1', 'Release tag is missing');
 const decisionLog = fs.readFileSync(path.join(root, 'SCIENTIFIC_DECISION_LOG.md'), 'utf8');
 for (let index = 1; index <= 10; index += 1) assert.match(decisionLog, new RegExp(`SD-${String(index).padStart(2, '0')}`), `Scientific decision SD-${index} missing`);
 for (const field of ['Calculator/formula ID', 'Production functions', 'Current implementation', 'Current reference metadata', 'Why quarantined', 'Decision required', 'Would a scientific change alter results?', 'Affected surfaces', 'Source needed', 'Priority', 'Recommended action']) {
@@ -140,7 +155,7 @@ assert.doesNotMatch(decisionLog, /\*\*Status:\*\* `OPEN`/, 'A scientific decisio
 const citationCff = fs.readFileSync(path.join(root, 'CITATION.cff'), 'utf8');
 assert.match(citationCff, new RegExp(`version: ${Meta.version.replace(/\./g, '\\.')}`), 'CITATION.cff version mismatch');
 assert.match(citationCff, /^date-released: 2026-12-30$/m, 'CITATION.cff release date mismatch');
-assert.doesNotMatch(citationCff, /^doi:/m, 'Unminted v2.3.0 version DOI was invented');
+assert.doesNotMatch(citationCff, /^doi:/m, 'Unminted v2.3.1 version DOI was invented');
 assert.match(citationCff, /value: 10\.5281\/zenodo\.23061642/, 'CITATION.cff omits the DOI for all versions');
 assert.equal(packageMetadata.version, Meta.version, 'package.json version mismatch');
 assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), new RegExp(`## ${Meta.version.replace(/\./g, '\\.')}`), 'Changelog version missing');
@@ -153,10 +168,10 @@ assert.equal(jsonLd.dateModified, Meta.validationDate, 'JSON-LD audit date misma
 const identityMatch = html.match(/<aside class="about-identity"[^>]*>([\s\S]*?)<\/aside>/);
 assert.ok(identityMatch, 'Understated project identity presentation missing');
 const identityHtml = identityMatch[1];
-assert.equal(plainText(identityHtml), 'Alfvenica · Developed and maintained by Mani K Chettri Version 2.3.0 · Released 30 December 2026 · Source tag v2.3.0 DOI for all versions 10.5281/zenodo.23061642', 'About identity/release text differs from the approved wording');
+assert.equal(plainText(identityHtml), 'Alfvenica · Developed and maintained by Mani K Chettri Version 2.3.1 · Released 30 December 2026 · Source tag v2.3.1 DOI for all versions 10.5281/zenodo.23061642', 'About identity/release text differs from the approved wording');
 assert.match(identityHtml, /<a href="https:\/\/mkchettri\.in\/">Mani K Chettri<\/a>/, 'Maintainer website link missing or incorrect');
-assert.match(identityHtml, /<a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/releases\/tag\/v2\.3\.0">v2\.3\.0<\/a>/, 'Source-tag link missing or incorrect');
-assert.doesNotMatch(identityHtml, /22061119/, 'v1.1.0 DOI is presented as the v2.3.0 DOI');
+assert.match(identityHtml, /<a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/releases\/tag\/v2\.3\.1">v2\.3\.1<\/a>/, 'Source-tag link missing or incorrect');
+assert.doesNotMatch(identityHtml, /22061119/, 'v1.1.0 DOI is presented as the v2.3.1 DOI');
 const footerMatch = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
 assert.ok(footerMatch, 'Global footer missing');
 assert.equal(plainText(footerMatch[1]), 'Alfvenica · Developed and maintained by Mani K Chettri', 'Global footer differs from the approved authorship line');
@@ -224,6 +239,12 @@ assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from 
   assert.deepEqual([...html.matchAll(/class="nav-button[^"]*" type="button" data-view="([a-z]+)"/g)].map(match => match[1]), ['data', 'calculator', 'notation', 'about'], 'Unexpected order of the menu');
   assert.match(html, /<section class="view active" data-view-section="data"/, 'The first page is not the Spacecraft data page');
   assert.equal((html.match(/class="view active"/g) || []).length, 1, 'More than one page is open at the start');
+  // The About page says that the figures are drawn without a library, so every script must be a file of the site.
+  const about = html.slice(html.indexOf('id="aboutView"'), html.indexOf('</main>'));
+  assert.deepEqual([...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ['How to use it', 'How it works', 'Why I built it', 'What it does not do', 'Sources and privacy', 'AI-assisted development', 'Corrections and contributions', 'How to cite'], 'Unexpected sections on the About page');
+  assert.match(about, /own code, written in JavaScript, without a plotting library\./);
+  assert.match(about, /does not calculate power spectra, wavelets, minimum variance directions or shock normals/);
+  assert.ok([...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].every(match => /^[a-z-]+\.js$/.test(match[1]) && fs.existsSync(path.join(root, match[1]))), 'A script comes from outside the site');
   // Two equal ways to begin; the spacecraft comes before the times; the choices about the figure stand above it.
   const order = ['craftOwn', 'craftKnown', 'craftSource', 'craftFrom', 'craftTo', 'craftQuality', 'craftLoad', 'craftExample', 'craftQuantities', 'craftSecond', 'craftFigure', 'craftCounts', 'craftCompare'].map(id => html.indexOf(`id="${id}"`));
   assert.ok(order.every((place, index) => place > 0 && (index === 0 || place > order[index - 1])), 'Unexpected order of the page');

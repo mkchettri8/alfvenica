@@ -141,4 +141,29 @@ const appSource = fs.readFileSync(path.join(root,'app.js'),'utf8');
 for (const definition of Object.values(Guardrails.definitions)) assert.equal(appSource.includes(definition.message),false,`${definition.id}: warning message was duplicated in app.js`);
 assert.match(appSource,/Guardrails\.evaluate\(formula, values, results\)/,'Calculator UI does not use structured guardrail evaluation');
 
+// Every input stays inside the range given for it. The check on the page is taken from app.js as it is.
+{
+  const appSource = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
+  const source = appSource.match(/ {2}function rangeText\(formula, values\) \{[\s\S]*?\n {2}\}\n/);
+  assert.ok(source, 'The range check is missing');
+  const rangeText = new Function('formatNumber', 'toDisplay', 'inputName', `${source[0]}; return rangeText;`)(
+    value => String(Number(value.toPrecision(6))), (quantity, value) => quantity === 'angle' ? value * 180 / Math.PI : value, (_, input) => input.key);
+  const calculation = appSource.slice(appSource.indexOf('  function calculate() {'), appSource.indexOf('  function selectFormula('));
+  assert.ok(calculation.indexOf('rangeText(formula, values)') > 0 && calculation.indexOf('rangeText(formula, values)') < calculation.indexOf('state.lastResults = results'), 'The range is not checked before a result is shown');
+  let refused = 0;
+  for (const formula of Registry.formulas) {
+    const values = Object.fromEntries(formula.inputs.map(input => [input.key, input.default]));
+    assert.equal(rangeText(formula, values), '', `${formula.id}: the first values are refused`);
+    for (const input of formula.inputs) for (const [limit, outside] of [[input.min, input.min - .01], [input.max, input.max + .01]]) {
+      if (!Number.isFinite(limit)) continue;
+      // A reference speed divides the result, so zero is refused as well.
+      const divides = ['eb-phase-speed vA', 'kaw-eb-diagnostic vph'].includes(`${formula.id} ${input.key}`);
+      assert.equal(rangeText(formula, { ...values, [input.key]: limit }), divides ? `The ${input.key} must be above zero.` : '', `${formula.id}: the limit of ${input.key} is treated wrongly`);
+      assert.match(rangeText(formula, { ...values, [input.key]: outside }), /^The \w+ (?:cannot be negative|must be 1 or more|must be between 0° and 180°)\.$/, `${formula.id}: ${input.key} = ${outside} is accepted`);
+      refused += 1;
+    }
+  }
+  assert.ok(refused > 200, 'Too few inputs were checked');
+}
+
 console.log('Alfvenica domain checks passed: 5 active E_DOMAIN warning definitions, deterministic non-mutating records, one threshold-free resolved KAW ordering diagnostic, two source-verified Hellinger fit domains, and two Hellinger branches still review-pending.');

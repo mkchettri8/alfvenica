@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Public spacecraft data from NASA, turned into figures and plasma parameters in your browser. With calculators for space plasma physics, units and sources.">
+  <meta name="description" content="Plot public spacecraft data from NASA and calculate plasma parameters in any modern web browser. With calculators for space plasma physics, units and sources.">
   <meta name="author" content="Mani K Chettri">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#f7f6f2">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://alfvenica.org/">
   <meta property="og:title" content="Alfvenica — Space Plasma Toolkit">
-  <meta property="og:description" content="Public spacecraft data from NASA, turned into figures and plasma parameters in your browser. With calculators for space plasma physics, units and sources.">
+  <meta property="og:description" content="Plot public spacecraft data from NASA and calculate plasma parameters in any modern web browser. With calculators for space plasma physics, units and sources.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://alfvenica.org/">
   <title>Alfvenica — Space Plasma Toolkit</title>
@@ -30,7 +30,7 @@
     "applicationCategory": "ScientificApplication",
     "applicationSubCategory": "Space and astrophysical plasma physics",
     "operatingSystem": "Any modern web browser",
-    "softwareVersion": "2.3.0",
+    "softwareVersion": "2.3.1",
     "datePublished": "2026-08-05",
     "dateModified": "2026-12-30",
     "isAccessibleForFree": true,
@@ -73,7 +73,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <button class="brand" id="brandButton" type="button" aria-label="Open the first page">
+      <button class="brand" id="brandButton" type="button" aria-label="Alfvenica, Space Plasma Toolkit: open the first page">
         <img class="brand-mark" src="assets/favicon.svg" alt="" width="34" height="34">
         <span class="brand-copy">
           <span class="brand-name">Alfvenica</span>
@@ -275,7 +275,7 @@
       <div class="page-column craft-page">
         <header class="page-header">
           <h1 id="craftHeading">Spacecraft data</h1>
-          <p>Alfvenica is a free toolkit for space plasma physics that runs in your browser. Choose a known event, or a spacecraft and your own time interval. It loads the public data from NASA, plots them, and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=about">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
+          <p>Alfvenica is a free toolkit for space plasma physics that works in any modern web browser. Choose a known event, or a spacecraft and your own time interval. Alfvenica plots the public data from NASA and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=about">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
         </header>
         <div class="craft-shell">
         <section id="craftChoice" class="card craft-choice" aria-label="Choose data">
@@ -315,7 +315,7 @@
                 <label id="craftShiftWrap" hidden>Move its times by (minutes) <input id="craftShift" class="search-input" type="number" step="any" value="0"></label>
                 <button id="craftOtherLoad" class="button" type="button" hidden>Add to the figure</button>
               </div>
-              <p>The times are those of each spacecraft. To place the same event together, move the second one: a negative number moves it earlier.</p>
+              <p>The same event can reach two spacecraft at different times. To line it up, move the times of the second spacecraft. A negative number moves them earlier.</p>
               <p id="craftOtherStatus" role="status"></p>
             </div>
             <div id="craftZooms" class="craft-tools" hidden><button id="craftZoom1" class="button" type="button" hidden>Zoom to window 1</button><button id="craftZoom2" class="button" type="button" hidden>Zoom to window 2</button></div>
@@ -377,7 +377,7 @@
         <header class="page-header">
           <button class="button page-back" type="button" data-back>← Back to Spacecraft data</button>
           <h1>Prepared Wind file</h1>
-          <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Files stay in your browser. This page is experimental.</p>
+          <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Your files stay on your computer and are not sent anywhere. This page is experimental.</p>
         </header>
         <section class="card" aria-label="Local import">
           <h2>1. Choose files</h2>
@@ -451,7 +451,7 @@
         </section>
         <section class="card" aria-label="Display unit systems" data-hide-while-searching>
           <h2>Display units</h2>
-          <p class="card-line">Angles are shown in degrees and collision rates in s⁻¹ in every choice.</p>
+          <p class="card-line">Angles are always shown in degrees, and collision rates in s⁻¹.</p>
           <dl class="definition-rows" data-unit-system-guide></dl>
         </section>
         <section class="card" aria-label="Searchable symbol glossary">
@@ -469,25 +469,29 @@
       <div class="page-column">
         <header class="page-header">
           <h1 id="aboutHeading">About Alfvenica</h1>
-          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, for researchers, teachers and students. It loads public spacecraft data from NASA, draws them and calculates the plasma parameters. It also has calculators for your own values. Each result comes with its units, assumptions and sources.</p>
+          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, made for researchers, teachers and students. It plots public spacecraft data from NASA and calculates the plasma parameters. It also has calculators in which you can type your own values. Each result comes with its units, assumptions and sources.</p>
         </header>
         <div class="card about-text">
           <h2>How to use it</h2>
           <ol class="about-steps">
             <li>Open <a href="?view=data">Spacecraft data</a>. One click on a known event loads it.</li>
             <li>For your own data, press “Your interval”. Choose a spacecraft or data set, and write a start and an end, or a duration such as 6 hours. All times are in UTC.</li>
-            <li>For Wind and MMS, choose which measurements are used. Then press “Get data”. NASA may need a minute or two.</li>
+            <li>For Wind and MMS, also choose the data quality. Then press “Get data”. NASA may need a minute or two.</li>
             <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
             <li>Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times. The table then compares both.</li>
-            <li>Take the results with you: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
+            <li>Save the results: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
           </ol>
           <p>For your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
+          <h2>How it works</h2>
+          <p>Alfvenica works in any modern web browser. There is nothing to install, and no programming is needed. The spacecraft data come from CDAWeb, NASA’s public archive of space physics data. The known events open quickly because their data are already stored with the site.</p>
+          <p>Alfvenica first checks the quality of the plasma measurements. Those that are missing or do not pass are left out, and the page says how many and why. It then calculates the plasma parameters for each measurement that remains. The calculations and the figures are made by Alfvenica’s own code, written in JavaScript, without a plotting library.</p>
           <h2>Why I built it</h2>
           <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
+          <p>The Spacecraft data page can compare two time windows and two spacecraft. It does not calculate power spectra, wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
           <h2>Sources and privacy</h2>
-          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose; only the dataset names and the time interval are sent.</p>
+          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>
           <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
           <h2>Corrections and contributions</h2>
@@ -495,14 +499,14 @@
         </div>
         <section class="card">
           <h2>How to cite</h2>
-          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.3.0) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
+          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.3.1) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
           <div class="citation-actions">
             <button id="copyCitation" class="button" type="button">Copy citation</button>
             <button id="copyBibtex" class="button" type="button">Copy BibTeX</button>
           </div>
         </section>
         <aside class="about-identity" aria-label="Project identity">
-          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.3.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.3.0">v2.3.0</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
+          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.3.1 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.3.1">v2.3.1</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
         </aside>
       </div>
     </section>

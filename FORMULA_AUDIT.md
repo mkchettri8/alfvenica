@@ -52,8 +52,8 @@ The complete registry is searchable by canonical name, rendered symbol, plain
 form, semantic ID, and curated aliases.
 
 The canonical μ entry supplies the public ion-to-proton mass-ratio terminology
-and relation; the old `ion_mass_number` plot-export key is retained only as a
-legacy compatibility field pending explicit export schema versioning. Registry
+and relation; the plot files name it `ion_to_proton_mass_ratio` since version 2.3.1
+(before, `ion_mass_number`, with the same meaning). Registry
 review labels remain conservative: review-pending or quarantined descriptions
 do not promote formula validity or resolve the scientific decisions listed
 below. This notation layer does not alter production numerical calculations.
@@ -180,7 +180,8 @@ for SD-01 through SD-10 are retained in
   cyclic-frequency conversion or factor of `2 pi` is applied; these are not
   anomalous-transport estimates.
 - The lower-hybrid result is a cold, quasineutral, single-ion approximation
-  with magnetized electrons and ions and a finite electron-plasma-frequency
+  with magnetized electrons, ions that are effectively unmagnetized on the time scale
+  of the wave, and a finite electron-plasma-frequency
   correction. It omits
   ion thermal/kinetic and finite-Larmor-radius effects, asserts no numerical
   applicability cutoff, and derives cyclic `f_LH` explicitly from angular

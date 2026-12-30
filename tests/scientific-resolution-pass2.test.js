@@ -78,7 +78,7 @@ assert.equal(lowerOutputs[0].quantity, 'frequency');
 assert.equal(lowerOutputs[1].quantity, 'angularFrequency');
 assert.equal(lowerOutputs[0].value, lowerOmega / (2 * Math.PI));
 assert.equal(lowerOutputs[1].value, lowerOmega);
-assert.match(lower.assumptions.join(' '), /cold, quasineutral, single-ion plasma with magnetized electrons and ions/i);
+assert.match(lower.assumptions.join(' '), /cold, quasineutral, single-ion plasma\. On the time scale of the wave the electrons are magnetized and the ions are effectively unmagnetized/i);
 assert.match(lower.assumptions.join(' '), /thermal\/kinetic and finite-Larmor-radius corrections are omitted/i);
 assert.match(lower.assumptions.join(' '), /not a completely general lower-hybrid resonance formula/i);
 assert.equal(lower.note, 'No numerical applicability cutoff is imposed.');

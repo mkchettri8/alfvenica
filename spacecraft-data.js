@@ -236,7 +236,7 @@
   function parseEnd(text, start) {
     const clean = String(text ?? '').trim();
     const length = clean.match(/^\+?\s*(\d+(?:\.\d+)?)\s*(s|sec|seconds?|m|min|minutes?|h|hrs?|hours?|d|days?)$/i);
-    if (length) return start + Math.round(Number(length[1]) * { s: 1e3, m: 60e3, h: HOUR, d: 24 * HOUR }[length[2][0].toLowerCase()]);
+    if (length) return start + 1e3 * Math.round(Number(length[1]) * { s: 1, m: 60, h: 3600, d: 86400 }[length[2][0].toLowerCase()]); // whole seconds, as shown in the form
     const clock = clean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
     if (clock && Number.isFinite(start)) {
       const same = parseTime(`${new Date(start).toISOString().slice(0, 10)} ${clean}`);
@@ -343,9 +343,9 @@
     const cursor = { index: 0 }, electronCursor = { index: 0 };
     let electrons = tables.length === 3 ? tables[1] : null;
     let electronIndex = 0;
-    // Faster electron measurements are checked first and then averaged; the average counts as good.
+    // Faster electron measurements are checked first, also for impossible values, and then averaged; the average counts as good.
     const electronKeys = electronMinimum ? Object.keys(source.requests[1].columns).filter(key => key !== 'flagE') : null;
-    if (electronKeys) electrons = electrons.filter(row => !choice || choice.electrons(row.flagE));
+    if (electronKeys) electrons = electrons.filter(row => (!choice || choice.electrons(row.flagE)) && electronKeys.every(key => !(row[key] <= 0)));
     return base.map(row => {
       const mean = windowMean(averaged, keys, row.time + from, row.time + to, minimum, cursor);
       const joined = { ...row, ...(mean || Object.fromEntries(keys.map(key => [key, NaN]))), unmatched: !mean };
@@ -396,14 +396,22 @@
       const values = source.row(raw);
       const needed = [values.n, values.V, values.T, values.B];
       if ('Tperp' in values) needed.push(values.Tperp, values.Tpar);
-      if (source.electrons) needed.push(values.ne, values.Te, values.TePerp);
+      if (source.electrons) needed.push(values.ne, values.Te, values.TePerp, raw.TparE);
       if (!needed.every(value => Number.isFinite(value) && value > 0)) { counts.missing += 1; continue; }
-      rows.push({ time: raw.time, ...derive(values), ...(raw.omniBeta > 0 && raw.omniBeta < 999 ? { omniBeta: raw.omniBeta, omniMach: raw.omniMach } : {}) });
+      // OMNI writes 998 for every beta above 1000.
+      rows.push({ time: raw.time, ...derive(values), ...(raw.omniBeta > 0 && raw.omniBeta < 998 ? { omniBeta: raw.omniBeta, omniMach: raw.omniMach } : {}) });
       counts.used += 1;
     }
-    return { sourceId, quality: choice?.id || null, counts, rows, field, absent: tables.length > 1 && !tables[0].length ? source.requests[0].instrument : '', place: placeOf(source, tables.position || joined) };
+    return { sourceId, quality: choice?.id || null, counts, rows, field, absent: tables.length > 1 && !tables[0].length ? source.requests[0].instrument : '', place: placeOf(source, tables.position ? positionsIn(tables.position, options, inside) : joined) };
   }
 
+  // Positions come every 30 seconds. For a shorter interval the one nearest to its middle is taken.
+  function positionsIn(table, { start, end }, inside) {
+    const within = table.filter(inside);
+    if (within.length || !table.length) return within;
+    const middle = ((start ?? end) + (end ?? start)) / 2;
+    return [table.reduce((best, row) => Math.abs(row.time - middle) < Math.abs(best.time - middle) ? row : best)];
+  }
   // Median position in Earth radii (GSE), or null.
   function placeOf(source, table) {
     if (!source.place) return null;
@@ -461,7 +469,7 @@
       if (after[side - 1].time - before[0].time > 1.6 * (2 * side - 1) * cadence) continue;
       const [low, high] = [before, after].map(part => quantile(part.map(row => row[key]).sort((a, b) => a - b), .5));
       const step = Math.abs(Math.log(after[0][key] / before[side - 1][key])), change = Math.abs(Math.log(high / low));
-      if (!best || change > best.change + 1e-9 || Math.abs(change - best.change) <= 1e-9 && step > best.step) best = { change, step, factor: Math.exp(change), from: low, to: high, last: before[side - 1].time, time: after[0].time, missing: after[0].time - before[side - 1].time > 3 * cadence };
+      if (!best || change > best.change + 1e-9 || Math.abs(change - best.change) <= 1e-9 && step > best.step) best = { change, step, factor: Math.exp(change), from: low, to: high, last: before[side - 1].time, time: after[0].time, missing: after[0].time - before[side - 1].time > 1.6 * cadence };
     }
     return best;
   }

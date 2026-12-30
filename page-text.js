@@ -145,7 +145,7 @@
     alfvenicity:{ line:'How closely velocity and magnetic fluctuations follow each other.', assumes:['One component with its sign; this is not a full vector Walén test.', 'No de Hoffmann–Teller frame, regression, propagation direction or pressure-anisotropy correction.', 'Mass density of one ion species.'],
       about:'These numbers describe one pair of values of one component, for which σ_c² + σ_r² is always 1. To judge how Alfvénic an interval is, average the energies and the cross helicity of the full vectors over that interval first.' },
 
-    'kaw-regime':{ line:'Whether electron pressure or electron inertia controls a dispersive Alfvén wave.', assumes:['Below 0.1 is called inertial, above 10 kinetic, and between them a transition. These limits are a guide.'],
+    'kaw-regime':{ line:'Whether electron pressure or electron inertia controls a dispersive Alfvén wave.', assumes:['Below 0.1 is called inertial, above 10 kinetic, and between them a transition. These limits are a guide for singly charged ions. For Z above 1, compare R/Z with them.'],
       about:'The solar wind is usually on the kinetic side and the low-altitude auroral region on the inertial side. This does not identify a wave; that needs its scale, polarization and propagation.' },
     'kaw-normalizations':{ line:'Perpendicular wavenumber multiplied by the four kinetic lengths.', assumes:[isothermal, oneIon],
       about:'Well below one, the wave is larger than that length; near one, that physics enters. Several products are often close to one together.' },
