@@ -2,6 +2,71 @@
 
 All notable changes to Alfvenica are recorded here.
 
+## 2.3.0 — 2026-12-30
+
+No formula, constant or calculated number of the 70 calculators changed.
+
+### Added
+
+- Known events on the Spacecraft data page, from published papers: shocks and
+  storms, unusual solar wind, Parker Solar Probe and Solar Orbiter intervals, and
+  MMS intervals in the magnetosheath, at the magnetopause, in the tail and in the
+  plasma sheet boundary layer. Each event links to its paper.
+- MMS 1 in burst mode, and a second quality rule for thin, hot plasma.
+- Times can be written in several natural forms, such as `21 Jan 2012 04:00`. The
+  end can be a duration, such as `6 hours`.
+- The figure also shows the components of the magnetic field and of the flow, the
+  cross helicity and residual energy, and SYM-H for OMNI. The reader chooses what
+  is shown.
+- “What the data show”: short sentences counted from the values.
+- A second spacecraft in the same figure and table, with a time shift that the
+  user chooses.
+- Earlier, later and zoom. The position of the spacecraft is shown.
+- References for the event, the instruments and the methods, also as BibTeX.
+- Where no plasma values can be used, the magnetic field is still shown.
+
+### Changed
+
+- alfvenica.org opens on Spacecraft data; the calculators are the second page. Links to
+  a calculator, such as `/#total-beta`, work as before.
+- The first page shows a finished example at once: the interplanetary shock of
+  21 January 2012, from Wind data that are stored with the toolkit. It also works
+  without internet and when CDAWeb is slow.
+- On a wide screen the form stands beside the results and stays in view.
+- The first page says in a few sentences what Alfvenica is. The About page explains in
+  six steps how to use it.
+- Two equal ways to begin stand side by side: “Your interval”, with the spacecraft first,
+  and “Known events”, a list in which one click loads an event.
+- The data of the known events are stored with the site, so an event opens at once, also
+  when CDAWeb is slow. Every other interval is asked from CDAWeb.
+- The choice of quantities and the second spacecraft stand above the figure. A link to
+  the page also keeps the chosen quantities.
+- Every panel of the figure has a fine frame with tick marks. The downloaded figure is
+  183 mm wide, with 7-point text and lettered panels, ready for a journal.
+- The Plots page is no longer in the menu. Its scales are now “Plasma scales”,
+  opened from a calculator or from the measured medians.
+- The page “Spacecraft” is now called “Spacecraft data”.
+- The magnetic field of Parker Solar Probe is turned to RTN with the orientation
+  given in the same data set.
+- Errors, warnings and notes are shown in one calm style, as a soft card with a thin
+  outline.
+- The CSV file holds every measurement shown in the figure. The column `used` marks
+  those that enter the medians.
+- The choice of measurements is now called “Data quality”, in plain words and with a
+  short explanation. The methods text gives the exact flags.
+
+### Fixed
+
+- Marking a window in the figure no longer selects the text of the page.
+- The pages outside the menu (Plasma scales, example states and prepared Wind files)
+  have a button that leads back. Opening them no longer loads the page again, so
+  data and values stay.
+- A measurement whose quality flag is missing is left out.
+- The caption of the anisotropy figure names the angular gyrofrequency and the
+  range for which Hellinger et al. (2006) give the contours.
+
+The release source tag is `v2.3.0`.
+
 ## 2.2.0 — 2026-12-30
 
 No formula, constant or calculated number of the 70 calculators changed.
@@ -30,7 +95,7 @@ No formula, constant or calculated number of the 70 calculators changed.
 
 - `release-metadata.js` named the all-versions DOI of the separate v1.1.0 record.
 
-The release source tag is `v2.2.0`.
+The release source tag is `v2.2.0`. Zenodo DOI: https://doi.org/10.5281/zenodo.25780103
 
 ## 2.1.0 — 2026-12-30
 

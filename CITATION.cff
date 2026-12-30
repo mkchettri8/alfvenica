@@ -6,7 +6,7 @@ authors:
   - family-names: Chettri
     given-names: Mani Kumar
     orcid: "https://orcid.org/0009-0000-1368-9263"
-version: 2.2.0
+version: 2.3.0
 date-released: 2026-12-30
 url: "https://alfvenica.org/"
 repository-code: "https://github.com/mkchettri8/alfvenica"
@@ -16,6 +16,7 @@ identifiers:
     value: 10.5281/zenodo.23061642
     description: "All versions since 2.0.0"
 keywords:
+  - spacecraft data analysis
   - plasma physics
   - space plasma
   - astrophysical plasma

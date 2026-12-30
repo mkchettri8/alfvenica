@@ -11,7 +11,7 @@ function render() {
   // The replacement is a function so that "$" in the code is never read as a pattern.
   html = html.replace('  <link rel="stylesheet" href="styles.css">', () => `  <style>\n${inlineAsset(css, 'assets/fonts/alfvenica-math.woff2', 'font/woff2')}\n  </style>`);
   html = inlineAsset(html, 'assets/favicon.svg', 'image/svg+xml');
-  for (const file of ['release-metadata.js', 'plasma-physics.js', 'unit-registry.js', 'symbol-registry.js', 'formula-registry.js', 'domain-guardrails.js', 'plot-registry.js', 'formula-insights.js', 'validation.js', 'reproducible-export.js', 'search.js', 'math-display.js', 'page-text.js', 'research-browser.js', 'wind-workbench.js', 'spacecraft-data.js', 'spacecraft-page.js', 'app.js']) {
+  for (const file of ['release-metadata.js', 'plasma-physics.js', 'unit-registry.js', 'symbol-registry.js', 'formula-registry.js', 'domain-guardrails.js', 'plot-registry.js', 'formula-insights.js', 'validation.js', 'reproducible-export.js', 'search.js', 'math-display.js', 'page-text.js', 'research-browser.js', 'wind-workbench.js', 'spacecraft-data.js', 'spacecraft-example.js', 'spacecraft-page.js', 'app.js']) {
     const code = fs.readFileSync(path.join(root, file), 'utf8').replace(/<\/script/gi, '<\\/script');
     html = html.replace(`  <script src="${file}" defer></script>`, () => `  <script>\n${code}\n  </script>`);
   }

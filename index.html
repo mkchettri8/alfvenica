@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Alfvenica is a unit-explicit calculator, plotting environment, and reference for space and astrophysical plasma physics, with documented assumptions and sources.">
+  <meta name="description" content="Public spacecraft data from NASA, turned into figures and plasma parameters in your browser. With calculators for space plasma physics, units and sources.">
   <meta name="author" content="Mani K Chettri">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#f7f6f2">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://alfvenica.org/">
   <meta property="og:title" content="Alfvenica — Space Plasma Toolkit">
-  <meta property="og:description" content="A unit-explicit toolkit for space and astrophysical plasma calculations, interpretation, and plotting.">
+  <meta property="og:description" content="Public spacecraft data from NASA, turned into figures and plasma parameters in your browser. With calculators for space plasma physics, units and sources.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://alfvenica.org/">
   <title>Alfvenica — Space Plasma Toolkit</title>
@@ -30,13 +30,13 @@
     "applicationCategory": "ScientificApplication",
     "applicationSubCategory": "Space and astrophysical plasma physics",
     "operatingSystem": "Any modern web browser",
-    "softwareVersion": "2.2.0",
+    "softwareVersion": "2.3.0",
     "datePublished": "2026-08-05",
     "dateModified": "2026-12-30",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
-    "description": "An open-source, unit-explicit browser toolkit for space and astrophysical plasma calculations, interpretation, and plotting.",
-    "keywords": ["space plasma physics", "plasma calculator", "kinetic Alfvén waves", "heliophysics", "research software"],
+    "description": "An open-source browser toolkit that turns public spacecraft data from NASA CDAWeb into figures and plasma parameters, with calculators for space and astrophysical plasma physics.",
+    "keywords": ["spacecraft data analysis", "space plasma physics", "solar wind", "plasma calculator", "kinetic Alfvén waves", "heliophysics", "research software"],
     "author": {
       "@type": "Person",
       "name": "Mani K Chettri",
@@ -65,6 +65,7 @@
   <script src="research-browser.js" defer></script>
   <script src="wind-workbench.js" defer></script>
   <script src="spacecraft-data.js" defer></script>
+  <script src="spacecraft-example.js" defer></script>
   <script src="spacecraft-page.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -72,7 +73,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <button class="brand" id="brandButton" type="button" aria-label="Open calculator home">
+      <button class="brand" id="brandButton" type="button" aria-label="Open the first page">
         <img class="brand-mark" src="assets/favicon.svg" alt="" width="34" height="34">
         <span class="brand-copy">
           <span class="brand-name">Alfvenica</span>
@@ -80,9 +81,8 @@
         </span>
       </button>
       <nav class="top-nav" aria-label="Primary">
-        <button class="nav-button active" type="button" data-view="calculator">Calculator</button>
-        <button class="nav-button" type="button" data-view="plots">Plots</button>
-        <button class="nav-button" type="button" data-view="data">Spacecraft</button>
+        <button class="nav-button active" type="button" data-view="data">Spacecraft data</button>
+        <button class="nav-button" type="button" data-view="calculator">Calculator</button>
         <button class="nav-button" type="button" data-view="notation">Symbols</button>
         <button class="nav-button" type="button" data-view="about">About</button>
       </nav>
@@ -99,7 +99,7 @@
   </header>
 
   <main id="main">
-    <section id="calculatorView" class="view active" aria-labelledby="calculatorHeading">
+    <section id="calculatorView" class="view" aria-labelledby="calculatorHeading">
       <h1 id="calculatorHeading" class="visually-hidden">Space-plasma calculator</h1>
       <div class="calculator-shell">
         <aside class="formula-browser card" aria-label="Find a calculator">
@@ -111,6 +111,7 @@
             </div>
             <p id="searchStatus" class="visually-hidden" aria-live="polite"></p>
           </div>
+          <button id="openScales" class="button" type="button">All scales of one plasma</button>
           <button id="browseToggle" class="button browse-toggle" type="button" aria-expanded="false" aria-controls="browsePanel">Browse all calculators</button>
           <div id="browsePanel" class="browse-panel">
             <select id="categorySelect" class="select" aria-label="Show one group of calculators"></select>
@@ -193,8 +194,9 @@
     <section id="plotsView" class="view" aria-labelledby="plotsHeading">
       <div class="page-column">
         <header class="page-header">
-          <h1 id="plotsHeading">Plots</h1>
-          <p>The plots use the same equations as the calculators. The electron density follows from charge neutrality, <span data-plot-neutrality></span>. Points are joined by lines; nothing is smoothed or fitted.</p>
+          <button class="button page-back" type="button" data-back>← Back to the calculator</button>
+          <h1 id="plotsHeading">Plasma scales</h1>
+          <p>All characteristic frequencies and lengths of one plasma, side by side. The electron density follows from charge neutrality, <span data-plot-neutrality></span>.</p>
         </header>
 
         <section class="card" aria-labelledby="plotStateHeading">
@@ -202,6 +204,7 @@
             <h2 id="plotStateHeading">Plasma state</h2>
             <button id="resetPlotState" class="button" type="button">Reset</button>
           </div>
+          <p id="plotOrigin" class="card-line" hidden></p>
           <div class="example-bar">
             <label for="plotPresetSelect">Example values</label>
             <select id="plotPresetSelect" class="select"></select>
@@ -240,8 +243,9 @@
           </section>
         </div>
 
-        <section class="card" aria-labelledby="explorerHeading">
-          <h2 id="explorerHeading">Change one quantity</h2>
+        <section class="card" aria-label="Change one quantity">
+          <details id="explorer" class="card-fold">
+          <summary>Change one quantity</summary>
           <p class="card-line">All other values stay as in the plasma state above.</p>
           <div class="explorer-controls">
             <div class="input-group"><label class="field-label" for="sweepVariable">Change</label><select id="sweepVariable" class="select"></select></div>
@@ -262,35 +266,61 @@
             <button id="sweepSvg" class="button" type="button">Download SVG</button>
           </div>
           <details class="fold"><summary>Values</summary><div id="sweepDataTable" class="table-scroll"></div></details>
+          </details>
         </section>
       </div>
     </section>
 
-    <section class="view" data-view-section="data" aria-labelledby="craftHeading">
-      <div class="page-column">
+    <section class="view active" data-view-section="data" aria-labelledby="craftHeading">
+      <div class="page-column craft-page">
         <header class="page-header">
           <h1 id="craftHeading">Spacecraft data</h1>
-          <p>Choose a spacecraft and a time interval. The public data come straight from NASA CDAWeb, and your browser calculates the plasma parameters.</p>
+          <p>Alfvenica is a free toolkit for space plasma physics that runs in your browser. Choose a known event, or a spacecraft and your own time interval. It loads the public data from NASA, plots them, and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=about">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
         </header>
-        <section class="card" aria-label="Choose data">
-          <form id="craftForm" class="craft-form" novalidate>
-            <label class="craft-wide">Example intervals <select id="craftExample" class="select"></select></label>
-            <label>Spacecraft <select id="craftSource" class="select"></select></label>
-            <label>Start (UTC) <input id="craftFrom" class="search-input" type="text" autocomplete="off" placeholder="2022-01-10 00:00"></label>
-            <label>End (UTC) <input id="craftTo" class="search-input" type="text" autocomplete="off" placeholder="2022-01-11 00:00"></label>
-            <label id="craftQualityWrap">Measurements to use <select id="craftQuality" class="select"></select></label>
-            <p id="craftSourceLine" class="craft-wide"></p>
-            <div class="craft-wide craft-buttons"><button id="craftLoad" class="button button-main" type="submit">Get data</button><button id="craftCancel" class="button" type="button" hidden>Stop</button></div>
+        <div class="craft-shell">
+        <section id="craftChoice" class="card craft-choice" aria-label="Choose data">
+          <div class="craft-ways" role="group" aria-label="Two ways to choose data">
+            <button id="craftOwn" class="button" type="button" aria-pressed="false" aria-controls="craftForm">Your interval</button>
+            <button id="craftKnown" class="button" type="button" aria-pressed="true" aria-controls="craftExample">Known events</button>
+          </div>
+          <form id="craftForm" class="craft-form" novalidate hidden>
+            <label class="craft-start">Spacecraft or data set <select id="craftSource" class="select" aria-describedby="craftSourceLine"></select></label>
+            <p id="craftSourceLine" class="craft-wide craft-line"></p>
+            <label class="craft-start">Start (UTC) <input id="craftFrom" class="search-input" type="text" autocomplete="off" aria-describedby="craftTimeHelp"></label>
+            <label class="craft-start">End (UTC) or duration <input id="craftTo" class="search-input" type="text" autocomplete="off" aria-describedby="craftTimeHelp"></label>
+            <label id="craftQualityWrap">Data quality <select id="craftQuality" class="select" aria-describedby="craftQualityLine"></select></label>
+            <p id="craftQualityLine" class="craft-wide craft-line" hidden></p>
+            <div class="craft-wide craft-buttons"><button id="craftLoad" class="button button-main" type="submit">Get data</button></div>
+            <p id="craftTimeHelp" class="craft-wide">Write times like 2012-01-21 01:00 or 21 Jan 2012, and a duration like 6 hours. <span id="craftLength"></span></p>
           </form>
-          <p id="craftStatus" class="craft-status" role="status" aria-live="polite"></p>
+          <div id="craftExample" class="craft-events"></div>
         </section>
+        <div class="craft-main">
+        <div id="craftStatusCard" class="craft-status" hidden><p id="craftStatus" role="status" aria-live="polite"></p><button id="craftCancel" class="button" type="button" hidden>Stop</button></div>
         <div id="craftResults" hidden>
           <section class="card" aria-label="Time series">
+            <p class="craft-jump craft-again"><a id="craftAgain" href="#craftChoice">Choose another event or interval</a></p>
             <h2 id="craftTitle"></h2>
             <p id="craftInterval" class="card-line"></p>
-            <p id="craftCounts" class="card-line"></p>
+            <p id="craftStory" class="card-line" hidden></p>
             <p id="craftWarning" class="plot-warning" hidden></p>
+            <div class="craft-tools"><button id="craftEarlier" class="button" type="button">Earlier</button><button id="craftLater" class="button" type="button">Later</button><button id="craftQuantities" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftPanelBox">Choose quantities</button><button id="craftSecond" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftSecondBox">Add a spacecraft</button><button id="craftBack" class="button" type="button" hidden>Back</button></div>
+            <div id="craftPanelBox" class="craft-box" hidden>
+              <div id="craftPanels" class="craft-panels"></div>
+              <p id="craftPanelNote"></p>
+            </div>
+            <div id="craftSecondBox" class="craft-box" hidden>
+              <div class="craft-second">
+                <label>Spacecraft or data set <select id="craftOther" class="select"></select></label>
+                <label id="craftShiftWrap" hidden>Move its times by (minutes) <input id="craftShift" class="search-input" type="number" step="any" value="0"></label>
+                <button id="craftOtherLoad" class="button" type="button" hidden>Add to the figure</button>
+              </div>
+              <p>The times are those of each spacecraft. To place the same event together, move the second one: a negative number moves it earlier.</p>
+              <p id="craftOtherStatus" role="status"></p>
+            </div>
+            <div id="craftZooms" class="craft-tools" hidden><button id="craftZoom1" class="button" type="button" hidden>Zoom to window 1</button><button id="craftZoom2" class="button" type="button" hidden>Zoom to window 2</button></div>
             <div id="craftFigure" class="plot-canvas craft-figure"></div>
+            <p id="craftCounts" class="craft-counts"></p>
             <details id="craftCompare" class="fold">
               <summary>Compare two windows</summary>
               <p class="card-line">Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times.</p>
@@ -302,30 +332,41 @@
               <button id="craftClear" class="button" type="button">Clear windows</button>
             </details>
           </section>
-          <section class="card" aria-label="Plasma parameters">
+          <section id="craftFindings" class="card" aria-label="What the data show">
+            <h2>What the data show</h2>
+            <ul id="craftFindingList" class="craft-notes"></ul>
+            <p class="card-line">These numbers come directly from the data. Whether a change is a shock, or a region is unstable, is for you to decide.</p>
+            <div class="plot-actions"><button id="craftSides" class="button" type="button">Compare before and after the largest change</button></div>
+          </section>
+          <section id="craftParameters" class="card" aria-label="Plasma parameters">
             <h2>Plasma parameters</h2>
             <p id="craftTableNote" class="card-line"></p>
             <p id="craftTableWarning" class="plot-warning" hidden></p>
             <div id="craftTable" class="craft-table-wrap"></div>
-            <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button></div>
+            <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button><button id="craftScales" class="button" type="button">Show all plasma scales</button></div>
           </section>
           <section id="craftAnisotropyCard" class="card" aria-label="Temperature anisotropy" hidden>
             <h2>Temperature anisotropy</h2>
-            <p class="card-line">Each point is one measurement. The curves are the instability contours of Hellinger et al. (2006) for a growth rate of 10⁻³ of the proton gyrofrequency. A point beyond a curve does not prove that the plasma is unstable.</p>
+            <p class="card-line">Each point is one measurement. The curves are the instability contours of Hellinger et al. (2006) for a growth rate of 10⁻³ of the angular proton gyrofrequency (2π times the gyrofrequency in the table). The paper gives them for a parallel beta from 0.01 to 30 and a temperature ratio from 0.1 to 10. A point beyond a curve does not prove that the plasma is unstable.</p>
             <div id="craftAnisotropy" class="plot-canvas craft-anisotropy"></div>
             <div class="plot-actions"><button id="craftAnisotropySvg" class="button" type="button">Download SVG</button></div>
           </section>
           <section class="card" aria-label="Save and share">
             <h2>Save and share</h2>
             <p class="card-line">The link opens the same interval and windows again. The archive may revise its data later; the CSV file keeps the values used here.</p>
-            <div class="plot-actions"><button id="craftLink" class="button" type="button">Copy link</button><button id="craftCsv" class="button" type="button">Download CSV</button><button id="craftSvg" class="button" type="button">Download figure (SVG)</button><button id="craftMethods" class="button" type="button">Copy methods text</button></div>
+            <div class="plot-actions"><button id="craftLink" class="button" type="button">Copy link</button><button id="craftCsv" class="button" type="button">Download CSV</button><button id="craftSvg" class="button" type="button">Download figure (SVG)</button><button id="craftMethods" class="button" type="button">Copy methods text</button><button id="craftBibtex" class="button" type="button">Download references (BibTeX)</button></div>
           </section>
-          <section class="card" aria-label="About these data">
-            <h2>About these data</h2>
+          <section class="card" aria-label="Data, methods and references">
+            <h2>Data, methods and references</h2>
             <ul id="craftNotes" class="craft-notes"></ul>
             <h3>Datasets</h3>
             <ul id="craftDatasets" class="craft-notes"></ul>
+            <h3>References</h3>
+            <ul id="craftReferences" class="craft-notes"></ul>
+            <p class="card-line">Please also cite the archive: NASA Space Physics Data Facility (SPDF), Registry of Research Data Repositories, <a href="https://doi.org/10.17616/R3P301">doi:10.17616/R3P301</a>.</p>
           </section>
+        </div>
+        </div>
         </div>
         <p class="page-end">You can also analyse <a href="?view=wind">a Wind file that you prepared yourself</a>.</p>
       </div>
@@ -334,6 +375,7 @@
     <section class="view wind-workbench" data-view-section="wind" data-wind-workbench aria-label="Wind interval workbench">
       <div class="page-column">
         <header class="page-header">
+          <button class="button page-back" type="button" data-back>← Back to Spacecraft data</button>
           <h1>Prepared Wind file</h1>
           <p>Calculate four proton quantities from a prepared Wind interval (dataset WI_H1_SWE). You check which rows are left out before anything is calculated. Files stay in your browser. This page is experimental.</p>
         </header>
@@ -387,6 +429,7 @@
     <section id="examplesView" class="view" aria-labelledby="examplesHeading">
       <div class="page-column">
         <header class="page-header">
+          <button class="button page-back" type="button" data-back>← Back to Plasma scales</button>
           <h1 id="examplesHeading">Example plasma states</h1>
           <p>Typical values for a first look, not data from a published event. Check them against your own interval before you use them.</p>
         </header>
@@ -426,15 +469,25 @@
       <div class="page-column">
         <header class="page-header">
           <h1 id="aboutHeading">About Alfvenica</h1>
-          <p>Alfvenica is an open-source calculator for space and astrophysical plasma physics, for researchers, teachers and students. Each result comes with its units, assumptions and sources.</p>
+          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, for researchers, teachers and students. It loads public spacecraft data from NASA, draws them and calculates the plasma parameters. It also has calculators for your own values. Each result comes with its units, assumptions and sources.</p>
         </header>
         <div class="card about-text">
+          <h2>How to use it</h2>
+          <ol class="about-steps">
+            <li>Open <a href="?view=data">Spacecraft data</a>. One click on a known event loads it.</li>
+            <li>For your own data, press “Your interval”. Choose a spacecraft or data set, and write a start and an end, or a duration such as 6 hours. All times are in UTC.</li>
+            <li>For Wind and MMS, choose which measurements are used. Then press “Get data”. NASA may need a minute or two.</li>
+            <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
+            <li>Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times. The table then compares both.</li>
+            <li>Take the results with you: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
+          </ol>
+          <p>For your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
           <h2>Why I built it</h2>
           <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
           <h2>Sources and privacy</h2>
-          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere. The Spacecraft page asks NASA CDAWeb for the data you choose; only the dataset names and the time interval are sent.</p>
+          <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations run in your browser, and the values you enter are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose; only the dataset names and the time interval are sent.</p>
           <h2>AI-assisted development</h2>
           <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
           <h2>Corrections and contributions</h2>
@@ -442,14 +495,14 @@
         </div>
         <section class="card">
           <h2>How to cite</h2>
-          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.2.0) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
+          <p id="citationText">Chettri, M. K. (2026). <em>Alfvenica: Interactive Space Plasma Toolkit</em> (Version 2.3.0) [Computer software]. <a href="https://doi.org/10.5281/zenodo.23061642">https://doi.org/10.5281/zenodo.23061642</a></p>
           <div class="citation-actions">
             <button id="copyCitation" class="button" type="button">Copy citation</button>
             <button id="copyBibtex" class="button" type="button">Copy BibTeX</button>
           </div>
         </section>
         <aside class="about-identity" aria-label="Project identity">
-          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.2.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.2.0">v2.2.0</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
+          <p>Alfvenica · Developed and maintained by <a href="https://mkchettri.in/">Mani K Chettri</a><br>Version 2.3.0 · Released 30 December 2026 · Source tag <a href="https://github.com/mkchettri8/alfvenica/releases/tag/v2.3.0">v2.3.0</a><br>DOI for all versions <a href="https://doi.org/10.5281/zenodo.23061642">10.5281/zenodo.23061642</a></p>
         </aside>
       </div>
     </section>

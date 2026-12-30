@@ -29,7 +29,7 @@
 
   const storedUnitSystem = storage.get('alfvenica-units', 'space');
   const state = {
-    view: 'calculator',
+    view: 'data',
     theme: storage.get('alfvenica-theme', 'light'),
     unitSystem: Units.hasSystem(storedUnitSystem) ? storedUnitSystem : 'space',
     category: 'All formulas',
@@ -686,8 +686,8 @@
 
   // Downloaded figures always use the light colours, so that they can go straight into a paper or a slide.
   const plotColors = {
-    light:{ text:'#14283b', grid:'#e3e9ec', axis:'#8fa3b1', surface:'#ffffff', series:['#00897a','#c25a1f','#5f55bd'] },
-    dark:{ text:'#e8f0f4', grid:'#263945', axis:'#6f8796', surface:'#14212b', series:['#1fa394','#d0733a','#8a80e4'] },
+    light:{ text:'#14283b', grid:'#e3e9ec', axis:'#8fa3b1', frame:'#5d7485', surface:'#ffffff', series:['#00897a','#c25a1f','#5f55bd'] },
+    dark:{ text:'#e8f0f4', grid:'#263945', axis:'#6f8796', frame:'#8ba2b1', surface:'#14212b', series:['#1fa394','#d0733a','#8a80e4'] },
   };
   const plotFont = "'DM Sans','Segoe UI',Arial,sans-serif";
   const plotSymbolFont = "'Alfvenica Math','STIX Two Text','Times New Roman',serif";
@@ -761,12 +761,14 @@
     const canonical = definition.quantity === 'dimensionless' ? displayed : toCanonical(definition.quantity,displayed);
     state.plotValues[definition.key] = definition.integer ? Math.round(canonical) : canonical;
     $('plotPresetSelect').value = 'none';
+    showPlotOrigin('');
     schedulePlotRender();
   }
 
   function applyPlotPreset() {
     const preset = presets.find(item => item.id === $('plotPresetSelect').value);
     if (!preset || preset.id === 'none') return;
+    showPlotOrigin('');
     for (const key of ['ni','B','Te','Ti','V','Z','mu']) {
       if (Object.prototype.hasOwnProperty.call(preset.values,key)) state.plotValues[key] = preset.values[key];
     }
@@ -776,6 +778,7 @@
 
   function resetPlotState() {
     state.plotValues = { ...PlotRegistry.defaultState };
+    showPlotOrigin('');
     state.plotSweep = { variable:'ni', min:0.1e6, max:100e6, spacing:'log', family:'length', outputs:['lambdaDe','de','di'], yScale:'log' };
     $('plotPresetSelect').value = 'none';
     renderPlotControls();
@@ -1152,6 +1155,7 @@
     $('plotFamily').addEventListener('change',event=>{state.plotSweep.family=event.target.value;state.plotSweep.outputs=[...PlotRegistry.defaultSelections[state.plotSweep.family]];renderOutputSelectors();schedulePlotRender();});
     ['sweepMin','sweepMax'].forEach(id=>$(id).addEventListener('input',event=>{if(event.target.value.trim()!=='')schedulePlotRender();}));
     ['sweepYScale','plotOutput1','plotOutput2','plotOutput3'].forEach(id=>$(id).addEventListener('change',schedulePlotRender));
+    $('explorer').addEventListener('toggle',()=>{if($('explorer').open)schedulePlotRender();});
     let plotViewWidth = window.innerWidth;
     window.addEventListener('resize',()=>{if(window.innerWidth!==plotViewWidth){if(state.view==='plots')schedulePlotRender();if(state.view==='data')spacecraft.render();}plotViewWidth=window.innerWidth;});
     $('frequencyCsv').addEventListener('click',()=>downloadTextFile('alfvenica-characteristic-frequencies.csv',state.plotCache.hierarchy.frequency.csv,'text/csv;charset=utf-8'));
@@ -1163,31 +1167,48 @@
   }
 
   // Medians of a spacecraft interval become the plasma state of every calculator.
-  function useInCalculators(values, withoutElectrons) {
+  function useInCalculators(values, withoutElectrons, scalesOf = '') {
     state.plasma.clear();
     values.forEach(([semanticId, value]) => rememberPlasmaValue(semanticId, value));
+    if (scalesOf) { openScales(`Medians of ${scalesOf}.`); return; }
     setView('calculator');
     selectFormula(state.formulaId);
     showToast(withoutElectrons ? 'The medians are now in all calculators. The electron temperature was not measured: please enter your own.' : 'The medians are now in all calculators.');
   }
+  // The page with all scales starts from the values that the calculators already have.
+  function openScales(origin = 'These are your values from the calculators.') {
+    const known = Object.entries(PlotRegistry.stateSemanticIds).filter(([, semanticId]) => state.plasma.has(semanticId));
+    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = key === 'Z' ? Math.max(1, Math.round(value)) : value; });
+    $('plotPresetSelect').value = 'none';
+    setView('plots');
+    const names = { ni:'ion density', B:'magnetic field', Te:'electron temperature', Ti:'ion temperature', V:'flow speed' };
+    const missing = Object.keys(names).filter(key => !known.some(([item]) => item === key)).map(key => names[key]);
+    if (known.some(([key]) => names[key])) {
+      const list = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0];
+      showPlotOrigin(`${origin}${missing.length ? ` The ${list} ${missing.length > 1 ? 'are' : 'is'} not known: the ${missing.length > 1 ? 'values' : 'value'} below ${missing.length > 1 ? 'are examples' : 'is an example'}, so please enter your own.` : ''}`);
+    }
+  }
+  function showPlotOrigin(text) { $('plotOrigin').textContent = text; $('plotOrigin').hidden = !text; }
   function hellingerContour(id, beta) {
     try { return formulaById(`hellinger-${id}`).calculate({ beta, A:1 })[0].value; } catch { return NaN; }
   }
   const spacecraft = window.AlfvenicaSpacecraftPage.create({
-    $, escapeXml, toDisplay, unitLabel, formatNumber, plotSymbol, plotColors, plotFont, plotWidth, copyText, downloadTextFile, showToast, useInCalculators,
+    $, escapeXml, toDisplay, unitLabel, formatNumber, plotSymbol, plotSymbolFont, plotColors, plotFont, plotWidth, copyText, downloadTextFile, showToast, useInCalculators,
     axisTransform, rangeWithPadding, niceLinearTicks, fullLogTicks, tickLabel, meta:Meta, hellinger:hellingerContour,
-    symbolHtml: semanticId => MathDisplay.symbol(semanticSymbol(semanticId)), theme: () => state.theme, updateUrl: () => updateViewUrl('data', 'replace'),
+    symbolHtml: semanticId => MathDisplay.symbol(semanticSymbol(semanticId)), theme: () => state.theme, recallWay: () => storage.get('alfvenica-way', ''), keepWay: way => storage.set('alfvenica-way', way), updateUrl: () => updateViewUrl('data', 'replace'),
   });
 
   function viewFromUrl() {
     const view = new URLSearchParams(location.search).get('view');
     if (view === 'validation') return 'about'; // links to the former Validation page
-    return validViews.has(view) ? view : 'calculator';
+    if (validViews.has(view)) return view;
+    if (formulaById(location.hash.slice(1))) return 'calculator'; // the address of a calculator is /#name
+    return location.hash ? state.view : 'data';
   }
 
   function updateViewUrl(view, mode = 'push') {
     const url = new URL(location.href);
-    ['sc', 'from', 'to', 'rows', 'w1', 'w2'].forEach(name => url.searchParams.delete(name));
+    ['sc', 'from', 'to', 'rows', 'show', 'w1', 'w2', 'with', 'shift'].forEach(name => url.searchParams.delete(name));
     if (view === 'data') Object.entries(spacecraft.urlParameters()).forEach(([name, value]) => url.searchParams.set(name, value));
     if (view === 'calculator') {
       url.searchParams.delete('view');
@@ -1202,12 +1223,25 @@
     history[mode === 'replace' ? 'replaceState' : 'pushState'](null, '', next);
   }
 
+  // Pages outside the menu: where each one leads back to, and how far down that page was.
+  const parents = { wind:'data', examples:'plots', plots:'calculator' };
+  const places = {};
+  const menuPage = view => parents[view] ? menuPage(parents[view]) : view;
+  function goBack() {
+    const parent = parents[state.view];
+    setView(parent, { scroll:false });
+    window.scrollTo({ top: places[parent] || 0, behavior: 'instant' });
+  }
+
   function setView(view, { updateUrl = true, scroll = true } = {}) {
-    if (!validViews.has(view)) view = 'calculator';
+    if (!validViews.has(view)) view = 'data';
+    if (view !== state.view) places[state.view] = window.scrollY;
+    if (view === 'plots' && (state.view === 'data' || state.view === 'calculator')) parents.plots = state.view;
     state.view = view;
     if (view !== 'calculator') closeSearchSuggestions();
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.viewSection === view || v.id === `${view}View`));
-    document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === (view === 'wind' ? 'data' : view === 'examples' ? 'plots' : view)));
+    document.querySelectorAll('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === menuPage(view)));
+    $('plotsView').querySelector('[data-back]').textContent = parents.plots === 'data' ? '← Back to Spacecraft data' : '← Back to the calculator';
     if (view === 'plots') renderPlotsPage();
     if (view === 'examples') renderExamples();
     if (view === 'data') spacecraft.render();
@@ -1290,8 +1324,16 @@
     document.querySelector('[data-download-calculation-record]').addEventListener('click', downloadCalculationRecord);
     $('copyCitation').addEventListener('click', copyCitation);
     $('copyBibtex').addEventListener('click', copyBibtex);
-    $('brandButton').addEventListener('click', () => setView('calculator'));
+    $('openScales').addEventListener('click', () => openScales());
+    $('brandButton').addEventListener('click', () => setView('data'));
     document.querySelectorAll('.nav-button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', goBack));
+    // Links between pages of the toolkit do not load it again, so data and values stay. A new tab works as usual.
+    document.querySelectorAll('a[href^="?view="]').forEach(link => link.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      setView(new URLSearchParams(link.getAttribute('href')).get('view'));
+    }));
     window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (formulaById(id)) selectFormula(id, false); });
     window.addEventListener('popstate', () => {
       const id = location.hash.slice(1);

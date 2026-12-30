@@ -84,10 +84,10 @@ assert.doesNotMatch(html, /data-view="validation"|id="validationView"|\?view=val
 assert.match(html, /<a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/blob\/main\/FORMULA_AUDIT\.md">formula audit<\/a>/, 'About page does not link the formula audit');
 assert.match(html, /actions\/workflows\/tests\.yml">automatic tests<\/a>/, 'About page does not link the automatic tests');
 assert.doesNotMatch(html, /\b(?:A_REFERENCE|B_IDENTITY|C_UNIT|D_PROPERTY|E_DOMAIN|F_REGRESSION|P_PROVENANCE)\b/, 'Internal validation codes are visible in public HTML');
-assert.match(html, /Version 2\.2\.0 · Released 30 December 2026/, 'v2.2.0 release identity is missing');
+assert.match(html, /Version 2\.3\.0 · Released 30 December 2026/, 'v2.3.0 release identity is missing');
 assert.doesNotMatch(html, /DOI pending/i, 'The page still says that a DOI is pending');
-assert.doesNotMatch(html, /release candidate/i, 'Current UI describes v2.2.0 as a release candidate');
-assert.doesNotMatch(html, /tag[^<\n]*pending/i, 'Current UI says the v2.2.0 tag is pending');
+assert.doesNotMatch(html, /release candidate/i, 'Current UI describes v2.3.0 as a release candidate');
+assert.doesNotMatch(html, /tag[^<\n]*pending/i, 'Current UI says the v2.3.0 tag is pending');
 assert.doesNotMatch(html, /<strong>Last validated<\/strong>/, 'Ambiguous last-validated release label remains');
 assert.doesNotMatch(html, /Evidence record date|evidence record dated/i, 'Invented evidence-record date remains');
 assert.doesNotMatch(packageMetadata.description, /^Validated\b/i, 'package.json overstates validation status');
@@ -117,7 +117,7 @@ assert.equal(Meta.sourceCommit, null, 'An unverified source commit is exposed');
 assert.equal(Meta.sourceCommitStatus, 'UNAVAILABLE_NOT_EMBEDDED', 'Unavailable source commit is not explicit');
 assert.equal(Meta.releaseStatus, 'RELEASED', 'Released status is missing');
 assert.equal(Meta.releaseDate, '2026-12-30', 'Release date is missing');
-assert.equal(Meta.releaseTag, 'v2.2.0', 'Release tag is missing');
+assert.equal(Meta.releaseTag, 'v2.3.0', 'Release tag is missing');
 const decisionLog = fs.readFileSync(path.join(root, 'SCIENTIFIC_DECISION_LOG.md'), 'utf8');
 for (let index = 1; index <= 10; index += 1) assert.match(decisionLog, new RegExp(`SD-${String(index).padStart(2, '0')}`), `Scientific decision SD-${index} missing`);
 for (const field of ['Calculator/formula ID', 'Production functions', 'Current implementation', 'Current reference metadata', 'Why quarantined', 'Decision required', 'Would a scientific change alter results?', 'Affected surfaces', 'Source needed', 'Priority', 'Recommended action']) {
@@ -140,7 +140,7 @@ assert.doesNotMatch(decisionLog, /\*\*Status:\*\* `OPEN`/, 'A scientific decisio
 const citationCff = fs.readFileSync(path.join(root, 'CITATION.cff'), 'utf8');
 assert.match(citationCff, new RegExp(`version: ${Meta.version.replace(/\./g, '\\.')}`), 'CITATION.cff version mismatch');
 assert.match(citationCff, /^date-released: 2026-12-30$/m, 'CITATION.cff release date mismatch');
-assert.doesNotMatch(citationCff, /^doi:/m, 'Unminted v2.2.0 version DOI was invented');
+assert.doesNotMatch(citationCff, /^doi:/m, 'Unminted v2.3.0 version DOI was invented');
 assert.match(citationCff, /value: 10\.5281\/zenodo\.23061642/, 'CITATION.cff omits the DOI for all versions');
 assert.equal(packageMetadata.version, Meta.version, 'package.json version mismatch');
 assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), new RegExp(`## ${Meta.version.replace(/\./g, '\\.')}`), 'Changelog version missing');
@@ -153,10 +153,10 @@ assert.equal(jsonLd.dateModified, Meta.validationDate, 'JSON-LD audit date misma
 const identityMatch = html.match(/<aside class="about-identity"[^>]*>([\s\S]*?)<\/aside>/);
 assert.ok(identityMatch, 'Understated project identity presentation missing');
 const identityHtml = identityMatch[1];
-assert.equal(plainText(identityHtml), 'Alfvenica · Developed and maintained by Mani K Chettri Version 2.2.0 · Released 30 December 2026 · Source tag v2.2.0 DOI for all versions 10.5281/zenodo.23061642', 'About identity/release text differs from the approved wording');
+assert.equal(plainText(identityHtml), 'Alfvenica · Developed and maintained by Mani K Chettri Version 2.3.0 · Released 30 December 2026 · Source tag v2.3.0 DOI for all versions 10.5281/zenodo.23061642', 'About identity/release text differs from the approved wording');
 assert.match(identityHtml, /<a href="https:\/\/mkchettri\.in\/">Mani K Chettri<\/a>/, 'Maintainer website link missing or incorrect');
-assert.match(identityHtml, /<a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/releases\/tag\/v2\.2\.0">v2\.2\.0<\/a>/, 'Source-tag link missing or incorrect');
-assert.doesNotMatch(identityHtml, /22061119/, 'v1.1.0 DOI is presented as the v2.2.0 DOI');
+assert.match(identityHtml, /<a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/releases\/tag\/v2\.3\.0">v2\.3\.0<\/a>/, 'Source-tag link missing or incorrect');
+assert.doesNotMatch(identityHtml, /22061119/, 'v1.1.0 DOI is presented as the v2.3.0 DOI');
 const footerMatch = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
 assert.ok(footerMatch, 'Global footer missing');
 assert.equal(plainText(footerMatch[1]), 'Alfvenica · Developed and maintained by Mani K Chettri', 'Global footer differs from the approved authorship line');
@@ -205,7 +205,8 @@ for (const formula of Registry.formulas) {
   }
 }
 
-assert.match(html, /data-view="plots"/, 'Plots navigation entry missing');
+assert.doesNotMatch(html, /class="nav-button[^>]*data-view="plots"/, 'Plasma scales are reached from the calculators and the data, not from the menu');
+assert.ok(ids.includes('openScales') && ids.includes('craftScales') && ids.includes('plotsView'), 'A way to the plasma scales is missing');
 assert.ok(ids.includes('frequencyHierarchyPlot') && ids.includes('sweepPlot'), 'Plot containers missing');
 const standalone = fs.readFileSync(path.join(root, 'alfvenica_standalone.html'), 'utf8');
 for (const file of requiredFiles) {
@@ -213,12 +214,19 @@ for (const file of requiredFiles) {
   assert.doesNotMatch(standalone, new RegExp(`(?:href|src)="${escaped}"`), `Standalone output still depends on ${file}`);
 }
 assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from release metadata');
-// Spacecraft page
+// Spacecraft data page
 {
   const pageSource = fs.readFileSync(path.join(root, 'spacecraft-page.js'), 'utf8');
   const wanted = new Set([...pageSource.matchAll(/field\('([A-Za-z0-9]+)'\)/g)].map(match => `craft${match[1]}`));
   for (const id of wanted) assert.ok(ids.includes(id), `spacecraft-page.js references missing HTML ID: ${id}`);
-  assert.ok(html.includes('data-view="data"') && html.includes('href="?view=wind"'), 'The Spacecraft page or the link to prepared files is missing');
+  assert.ok(html.includes('data-view="data"') && html.includes('href="?view=wind"'), 'The Spacecraft data page or the link to prepared files is missing');
+  // The first page is the Spacecraft data page, also before the scripts run; the menu starts with it.
+  assert.deepEqual([...html.matchAll(/class="nav-button[^"]*" type="button" data-view="([a-z]+)"/g)].map(match => match[1]), ['data', 'calculator', 'notation', 'about'], 'Unexpected order of the menu');
+  assert.match(html, /<section class="view active" data-view-section="data"/, 'The first page is not the Spacecraft data page');
+  assert.equal((html.match(/class="view active"/g) || []).length, 1, 'More than one page is open at the start');
+  // Two equal ways to begin; the spacecraft comes before the times; the choices about the figure stand above it.
+  const order = ['craftOwn', 'craftKnown', 'craftSource', 'craftFrom', 'craftTo', 'craftQuality', 'craftLoad', 'craftExample', 'craftQuantities', 'craftSecond', 'craftFigure', 'craftCounts', 'craftCompare'].map(id => html.indexOf(`id="${id}"`));
+  assert.ok(order.every((place, index) => place > 0 && (index === 0 || place > order[index - 1])), 'Unexpected order of the page');
   const scripts = [...html.matchAll(/<script src="([^"]+)" defer>/g)].map(match => match[1]);
   const standalone = fs.readFileSync(path.join(root, 'build-standalone.js'), 'utf8');
   for (const script of scripts) assert.ok(standalone.includes(`'${script}'`), `${script} is missing in the one-file version`);

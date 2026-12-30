@@ -1,7 +1,7 @@
 {
   "name": "Alfvenica \u2014 Space Plasma Toolkit",
   "short_name": "Alfvenica",
-  "description": "Unit-explicit tools for space and astrophysical plasma calculations, interpretation, and visualisation.",
+  "description": "Public spacecraft data from NASA, turned into figures and plasma parameters, with calculators for space plasma physics.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f6f8f9",
