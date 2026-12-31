@@ -119,7 +119,7 @@
     'spitzer-transport':{ line:'Resistivity, conductivity and magnetic diffusivity from electron-ion collisions.', note:'The full Spitzer or Braginskii coefficients, such as the factor 0.51 along the field for Z = 1, are not included.', assumes:['Fully ionized, unmagnetized plasma with one scalar resistivity.', nrlRate],
       about:'In most space plasmas this resistivity is far too small to explain fast reconnection. It is the reference value for collisional plasmas.' },
 
-    'shock-compression':{ line:'Density jump across a gas-dynamic shock.', note:'M must be above 1. Below 1 there is no compressive shock, and the ratio has no physical meaning.', assumes:['Plane, steady, adiabatic shock without a magnetic field.', 'M is the upstream sonic Mach number along the shock normal.'],
+    'shock-compression':{ line:'Density jump across a gas-dynamic shock.', note:'A shock needs a Mach number above 1. At exactly 1 nothing is compressed.', assumes:['Plane, steady, adiabatic shock without a magnetic field.', 'M is the upstream sonic Mach number along the shock normal.'],
       about:'For γ above 1, the jump cannot exceed (γ + 1)/(γ − 1), which is 4 for γ = 5/3. Real collisionless shocks also depend on the field direction, beta and reflected particles.' },
     'lundquist-number':{ line:'Resistive diffusion time compared with the Alfvén time.', assumes:['Uniform scalar resistivity.'],
       about:'A large S means that the field diffuses much more slowly than an Alfvén wave crosses the system, and that a Sweet–Parker layer is thin and slow. Classical resistivity gives very large values in space plasmas; read them with care.' },

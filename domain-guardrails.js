@@ -217,5 +217,15 @@
     return Object.freeze(Object.values(definitions).filter(definition => definition.reviewStatus === 'REVIEW_PENDING' && definition.formulaIds.includes(formulaId)));
   }
 
-  return Object.freeze({ severities, warningTypes, definitions, evaluate, diagnostics, reviewPendingFor });
+  // The contours of Hellinger et al. (2006) were calculated for these values only, so nothing is said about points outside them.
+  // At low beta the firehose fits fall below zero, and no ratio of temperatures can be that small.
+  const firehoseFits = { 'hellinger-parallel-firehose': [-0.47, 0.53, 0.59], 'hellinger-oblique-firehose': [-1.4, 1, -0.11] };
+  function fitText(formulaId, { beta, A } = {}) {
+    if (!formulaId.startsWith('hellinger-')) return '';
+    if (!(beta >= .01 && beta <= 30 && A >= .1 && A <= 10)) return 'Outside the range of the fit';
+    const fit = firehoseFits[formulaId];
+    return fit && beta > fit[2] && P.hellingerThreshold(beta, ...fit) <= 0 ? 'No firehose threshold at this beta' : '';
+  }
+
+  return Object.freeze({ severities, warningTypes, definitions, evaluate, diagnostics, reviewPendingFor, fitText });
 }));

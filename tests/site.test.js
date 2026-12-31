@@ -63,6 +63,16 @@ assert.doesNotMatch(appSource, /ion_mass_number/, 'Plot files call the mass rati
   assert.deepEqual(carried({ 'ion-number-density': 7, 'electron-number-density': 6 }, ['electron-number-density']), [{ 'electron-number-density': 6 }, '']);
   assert.deepEqual(carried({ 'ion-number-density': 7 }, ['ion-number-density']), [{ 'ion-number-density': 7 }, '']);
 }
+// Plasma scales: a quantity that an interval does not have goes back to its example value and is not kept from the interval before.
+{
+  const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/ {2}function openScales\(origin[\s\S]*?\n {2}\}\n/)[0];
+  const quantities = { stateSemanticIds: { Te: 'electron-temperature', B: 'magnetic-field-magnitude' }, defaultState: { Te: 12, B: 5e-9 } };
+  const state = { plasma: new Map([['magnetic-field-magnitude', 4e-9]]), plotValues: { Te: 47, B: 2e-8 } };
+  new Function('state', 'PlotRegistry', '$', 'setView', 'showPlotOrigin', 'renderPlots', `${source}; openScales();`)(state, quantities, () => ({}), () => {}, () => {}, () => {});
+  assert.deepEqual(state.plotValues, { Te: 12, B: 4e-9 });
+}
+// A shock needs a Mach number of 1 or more.
+assert.equal(require(path.join(root, 'formula-registry.js')).formulas.find(item => item.id === 'shock-compression').inputs.find(input => input.key === 'M').min, 1);
 // The known events stand in groups that open one at a time, and the group of the event on the page is open.
 {
   const page = fs.readFileSync(path.join(root, 'spacecraft-page.js'), 'utf8');
@@ -257,7 +267,7 @@ assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from 
   const about = html.slice(html.indexOf('id="aboutView"'), html.indexOf('</main>'));
   assert.deepEqual([...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ['How to use it', 'How it works', 'Why I built it', 'What it does not do', 'Sources and privacy', 'AI-assisted development', 'Corrections and contributions', 'How to cite'], 'Unexpected sections on the About page');
   assert.match(about, /own code, written in JavaScript, without a plotting library\./);
-  assert.match(about, /does not calculate power spectra, wavelets, minimum variance directions or shock normals/);
+  assert.match(about, /draws the power spectrum of the magnetic field\. It does not calculate wavelets, minimum variance directions or shock normals/);
   assert.ok([...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].every(match => /^[a-z-]+\.js$/.test(match[1]) && fs.existsSync(path.join(root, match[1]))), 'A script comes from outside the site');
   // Two equal ways to begin; the spacecraft comes before the times; the choices about the figure stand above it.
   const order = ['craftOwn', 'craftKnown', 'craftSource', 'craftFrom', 'craftTo', 'craftQuality', 'craftLoad', 'craftExample', 'craftQuantities', 'craftSecond', 'craftFigure', 'craftCounts', 'craftCompare'].map(id => html.indexOf(`id="${id}"`));

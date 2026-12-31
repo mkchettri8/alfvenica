@@ -182,7 +182,7 @@
     };
   }
 
-  function outputRecord(result, index, unitSystemId) {
+  function outputRecord(result, index, unitSystemId, fitText) {
     if (result.quantity === 'text') {
       return {
         key: `categorical-output-${index + 1}`,
@@ -190,7 +190,7 @@
         kind: 'categorical',
         semanticId: null,
         label: result.label,
-        value: String(result.value),
+        value: fitText || String(result.value),
         measurementSemantics: false,
       };
     }
@@ -300,7 +300,7 @@
           equationSymbolIds: [...formula.equationSymbolIds],
         },
         inputs: formula.inputs.map(input => inputRecord(input, internalInputs[input.key], unitSystemId, displayInputs[input.key])),
-        outputs: results.map((result, index) => outputRecord(result, index, unitSystemId)),
+        outputs: results.map((result, index) => outputRecord(result, index, unitSystemId, Guardrails.fitText(formula.id, internalInputs))),
         symbols: formulaSymbols,
         conventions: {
           calculationBoundary: 'Calculations use the internal values and units recorded for each input; display values are presentation-boundary conversions.',

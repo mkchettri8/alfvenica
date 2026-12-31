@@ -464,15 +464,9 @@
       : formatQuantity(result.quantity, result.value);
     return {
       label: PageText.resultLabels[stripHtml(result.label)] || stripHtml(result.label),
-      value: result.quantity === 'text' ? outsideFit(formula) || (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
+      value: result.quantity === 'text' ? Guardrails.fitText(formula.id, currentValues(formula)) || (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
       unit: formatted.unit,
     };
-  }
-  // The contours of Hellinger et al. (2006) were calculated for these values only, so nothing is said about points outside them.
-  function outsideFit(formula) {
-    if (!formula.id.startsWith('hellinger-')) return '';
-    const { beta, A } = currentValues(formula);
-    return beta < .01 || beta > 30 || A < .1 || A > 10 ? 'Outside the range of the fit' : '';
   }
   function resultRows(formula, results) {
     const main = mainResultIndex(formula, results);
@@ -1197,7 +1191,8 @@
   // The page with all scales starts from the values that the calculators already have.
   function openScales(origin = 'These are your values from the calculators.') {
     const known = Object.entries(PlotRegistry.stateSemanticIds).filter(([, semanticId]) => state.plasma.has(semanticId));
-    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = value; });
+    // Whatever is not known goes back to its example value, so nothing stays from an earlier interval.
+    state.plotValues = { ...PlotRegistry.defaultState, ...Object.fromEntries(known.map(([key, semanticId]) => [key, state.plasma.get(semanticId)])) };
     $('plotPresetSelect').value = 'none';
     setView('plots');
     const names = { ni:'ion density', B:'magnetic field', Te:'electron temperature', Ti:'ion temperature', V:'flow speed' };

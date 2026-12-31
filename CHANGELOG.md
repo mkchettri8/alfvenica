@@ -4,6 +4,25 @@ All notable changes to Alfvenica are recorded here.
 
 ## Unreleased
 
+### Added
+
+- The power spectrum of the magnetic field, from the fast field data of Wind, ACE, Parker
+  Solar Probe, Solar Orbiter and MMS. It is drawn for the interval or for each window,
+  with the proton gyrofrequency, inertial length and gyroradius marked, and dragging
+  across the curve measures a slope. The figure and the values can be saved.
+- The CSV file has the perpendicular electron temperature of MMS.
+
+### Fixed
+
+- “Show all plasma scales” no longer keeps the electron temperature of an earlier
+  interval when the new one has none.
+- The shock calculator does not accept a Mach number below 1.
+- An exported record says, like the page, when a point lies outside the range of a
+  Hellinger fit. At low beta the page says that there is no firehose threshold.
+- The note on the lower-hybrid frequency no longer says that the ions are magnetized.
+- For Solar Orbiter, minutes without plasma values of good quality are counted as such.
+- Times in short intervals are given with seconds.
+
 ### Changed
 
 - The known events stand in four groups, and one group is open at a time. Every event

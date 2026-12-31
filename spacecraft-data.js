@@ -65,6 +65,11 @@
   const sources = Object.freeze({
     wind: {
       name: 'Wind', region: 'Solar wind, near L1 since 2004', frame: 'GSE', outward: -1, papers: ['ogilvie', 'lepping'], maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
+      fast: {
+        packed: true, dataset: 'WI_H2_MFI', doi: '10.48322/0v0h-df27', investigator: 'A. Koval', instrument: 'fast MFI', cadence: .092, maximumHours: 4,
+        variables: ['BGSE'], columns: { Bx: 'BX_(GSE)_nT', By: 'BY_(GSE)_nT', Bz: 'BZ_(GSE)_nT' },
+        note: 'Wind turns once in 3 seconds, so narrow peaks at 0.33 Hz and its multiples can come from the spacecraft.',
+      },
       requests: [{
         dataset: 'WI_H1_SWE', doi: '10.48322/nasd-j276', investigator: 'K. W. Ogilvie, A. J. Lazarus and J. C. Kasper', instrument: 'SWE and MFI', cadence: 97,
         variables: ['fit_flag', 'Proton_V_nonlin', 'Proton_VX_nonlin', 'Proton_VY_nonlin', 'Proton_VZ_nonlin', 'Proton_W_nonlin', 'Proton_Wperp_nonlin', 'Proton_Wpar_nonlin', 'Proton_Np_nonlin', 'BX', 'BY', 'BZ', 'xgse', 'ygse', 'zgse'],
@@ -90,6 +95,11 @@
     },
     ace: {
       name: 'ACE', region: 'Solar wind near L1', frame: 'GSE', outward: -1, papers: ['mccomas', 'smith'], maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
+      fast: {
+        packed: true, dataset: 'AC_H3_MFI', doi: '10.48322/7xyh-4z44', investigator: 'N. Ness', instrument: 'fast MAG', cadence: 1, maximumHours: 24,
+        variables: ['BGSEc'], columns: { Bx: 'BX_GSE_(@_x_component_)_nT', By: 'BY_GSE_(@_y_component_)_nT', Bz: 'BZ_GSE_(@_z_component_)_nT' },
+        note: 'ACE turns five times a minute, so narrow peaks at 0.083 Hz and its multiples can come from the spacecraft. Each value is an average over one second. This lowers the curve by about 12% at 0.2 Hz and by about 60% at its end, so do not measure a slope above 0.2 Hz.',
+      },
       requests: [{
         dataset: 'AC_H0_SWE', doi: '10.48322/tsfn-6v47', investigator: 'D. J. McComas', instrument: 'SWEPAM', cadence: 64,
         variables: ['Np', 'Vp', 'Tpr', 'V_GSE', 'SC_pos_GSE'],
@@ -126,6 +136,11 @@
     },
     psp: {
       name: 'Parker Solar Probe', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['kasper2016', 'livi', 'bale2016'], maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
+      fast: {
+        packed: true, dataset: 'PSP_FLD_L2_MAG_RTN_4_SA_PER_CYC', doi: '10.48322/wqcs-a534', investigator: 'S. D. Bale', instrument: 'fast FIELDS', cadence: .2185, maximumHours: 8,
+        variables: ['psp_fld_l2_mag_RTN_4_Sa_per_Cyc'], columns: { Bx: 'B_R_(@_1_)_nT', By: 'B_T_(@_2_)_nT', Bz: 'B_N_(@_3_)_nT' },
+        note: 'The flow speed is given in the frame of the Sun. Close to the Sun the spacecraft itself moves fast, so the proton scales usually pass it at somewhat higher frequencies than marked here.',
+      },
       requests: [{
         dataset: 'PSP_SWP_SPI_SF00_L3_MOM', doi: '10.48322/vw42-m541', investigator: 'M. L. Stevens', instrument: 'SPAN-I, with FIELDS magnetic field', cadence: 7,
         variables: ['QUALITY_FLAG', 'DENS', 'VEL_RTN_SUN', 'TEMP', 'SUN_DIST', 'MAGF_SC', 'QUAT_SC_TO_RTN'],
@@ -147,6 +162,10 @@
     },
     solo: {
       name: 'Solar Orbiter', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['owen', 'horbury'], maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
+      fast: {
+        packed: true, dataset: 'SOLO_L2_MAG-RTN-NORMAL', doi: null, investigator: 'T. Horbury', instrument: 'fast MAG', cadence: .125, maximumHours: 5,
+        variables: ['B_RTN'], columns: { Bx: 'B_R_nT', By: 'B_T_nT', Bz: 'B_N_nT' },
+      },
       requests: [{
         dataset: 'SOLO_L2_SWA-PAS-GRND-MOM', doi: null, investigator: 'C. J. Owen', instrument: 'SWA-PAS', cadence: 4,
         variables: ['quality_factor', 'N', 'V_RTN', 'T'], columns: { quality: 'QUALITY_FACTOR_', n: 'DENSITY_cm^-3', T: 'TEMPERATURE_eV', Vx: 'VR_RTN_km/s', Vy: 'VT_RTN_km/s', Vz: 'VN_RTN_km/s' }, pad: [30e3, 30e3],
@@ -156,6 +175,7 @@
       }],
       join: { from: -30e3, to: 30e3, minimum: 8, averagePlasma: true },
       averagedQuality: r => r.quality < .2,
+      rejects: 'fewer than 8 plasma values of good quality in the minute',
       row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, ...flowParts(r), ...vectorField(r) }),
       field: vectorField,
       notes: [
@@ -166,6 +186,11 @@
     },
     mms: {
       name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, ...mmsCommon,
+      fast: {
+        packed: true, dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 16, maximumHours: 2,
+        variables: ['mms1_fgm_b_gse_srvy_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
+        note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
+      },
       requests: [{
         dataset: 'MMS1_FPI_FAST_L2_DIS-MOMS', doi: '10.48322/kgr0-yb53', investigator: 'J. Burch, C. Pollock and B. Giles', instrument: 'FPI-DIS', cadence: 4.5,
         variables: ['mms1_dis_errorflags_fast', 'mms1_dis_numberdensity_fast', 'mms1_dis_bulkv_gse_fast', 'mms1_dis_temppara_fast', 'mms1_dis_tempperp_fast'],
@@ -186,6 +211,11 @@
     },
     mmsburst: {
       name: 'MMS 1, burst mode', short: 'MMS 1', region: 'The same regions at full plasma resolution, but only for the short times that were chosen for burst mode', maximumHours: 1 / 6, cadence: .15, support: .15, ...mmsCommon,
+      fast: {
+        packed: true, dataset: 'MMS1_FGM_BRST_L2', doi: '10.48322/pj0n-m695', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 128, maximumHours: 1 / 6,
+        variables: ['mms1_fgm_b_gse_brst_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
+        note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
+      },
       requests: [{
         dataset: 'MMS1_FPI_BRST_L2_DIS-MOMS', doi: '10.48322/qggf-vr83', investigator: 'J. Burch, C. Pollock and B. Giles', instrument: 'FPI-DIS burst', cadence: .15,
         variables: ['mms1_dis_errorflags_brst', 'mms1_dis_numberdensity_brst', 'mms1_dis_bulkv_gse_brst', 'mms1_dis_temppara_brst', 'mms1_dis_tempperp_brst'],
@@ -265,6 +295,7 @@
       DatasetRequest: { DatasetId: request.dataset, VariableName: request.variables },
       Format: 'CSV',
     };
+    if (request.packed && typeof DecompressionStream === 'function') text.Compression = 'Gzip';
     if (request.bin) text.BinData = { Interval: request.bin, InterpolateMissingValues: false, SigmaMultiplier: 0, OverrideDefaultBinning: true };
     return { TextRequest: text };
   }
@@ -332,6 +363,7 @@
   }
 
   function joinRows(source, tables, choice = null) {
+    const unchecked = tables[0];
     if (source.averagedQuality) tables = [tables[0].filter(source.averagedQuality), ...tables.slice(1)];
     if (tables.length === 1) return tables[0];
     const { from, to, minimum, averagePlasma, electrons: electronMinimum } = source.join;
@@ -340,7 +372,7 @@
     const base = averagePlasma ? field : plasma;
     const averaged = averagePlasma ? plasma : field;
     const keys = Object.keys(source.requests[averagePlasma ? 0 : magneticIndex].columns);
-    const cursor = { index: 0 }, electronCursor = { index: 0 };
+    const cursor = { index: 0 }, electronCursor = { index: 0 }, uncheckedCursor = { index: 0 };
     let electrons = tables.length === 3 ? tables[1] : null;
     let electronIndex = 0;
     // Faster electron measurements are checked first, also for impossible values, and then averaged; the average counts as good.
@@ -349,6 +381,8 @@
     return base.map(row => {
       const mean = windowMean(averaged, keys, row.time + from, row.time + to, minimum, cursor);
       const joined = { ...row, ...(mean || Object.fromEntries(keys.map(key => [key, NaN]))), unmatched: !mean };
+      // Enough measurements were there, but too few of good quality.
+      if (source.averagedQuality) joined.poor = !mean && !!windowMean(unchecked, keys, row.time + from, row.time + to, minimum, uncheckedCursor);
       if (electronKeys) {
         const average = windowMean(electrons, electronKeys, row.time + from, row.time + to, electronMinimum, electronCursor);
         Object.assign(joined, average || Object.fromEntries(electronKeys.map(key => [key, NaN])), { flagE: average ? 0 : NaN });
@@ -390,6 +424,7 @@
       const magnetic = source.field(raw);
       if (magnetic.B > 0 || Number.isFinite(magnetic.symH)) field.push({ time: raw.time, ...magnetic });
       const good = (!choice || choice.test(raw.flag)) && (!source.quality || source.quality(raw)) && (!choice?.electrons || Number.isNaN(raw.flagE) && !Number.isFinite(raw.ne) || choice.electrons(raw.flagE));
+      if (raw.poor) { counts.flagged += 1; continue; }
       if (raw.unmatched) { counts.unmatched += 1; continue; }
       if (!good) { counts.flagged += 1; continue; }
       if (source.screen && !source.screen(raw)) { counts.screened += 1; continue; }
@@ -491,25 +526,44 @@
     return Math.max(longest, end - last);
   }
 
-  async function fetchTables(sourceId, start, end, { fetcher = fetch, signal, onProgress = () => {} } = {}) {
-    const source = sources[sourceId];
+  // The text of a file from CDAWeb; `tell` hears which part of it has arrived.
+  async function fileText(answer, name, length, tell) {
+    if (!name.endsWith('.gz')) return answer.text();
+    let received = 0;
+    const counted = answer.body.pipeThrough(new TransformStream({ transform(chunk, control) { received += chunk.byteLength; if (length > 0) tell(Math.min(1, received / length)); control.enqueue(chunk); } }));
+    return new Response(counted.pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+
+  async function requestTable(request, start, end, { fetcher = fetch, signal, onProgress = () => {} }, describe) {
+    onProgress({ ...describe, step: 'asking' });
+    const answer = await fetcher(serviceUrl, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(requestBody(request, start, end)) });
+    if (!answer.ok) throw new Error(`CDAWeb answered with error ${answer.status} for ${request.dataset}. Please try again in a few minutes.`);
+    const description = await answer.json();
+    const file = description.FileDescription?.[0]?.Name;
+    if (!file) {
+      const empty = /no data/i.test((description.Status || []).join(' '));
+      throw Object.assign(new Error(empty ? `CDAWeb has no ${request.instrument} data for this interval.` : `CDAWeb could not prepare ${request.dataset}: ${(description.Error || []).join(' ') || 'no reason given'}`), { empty });
+    }
+    if (new URL(file).origin !== new URL(serviceUrl).origin) throw new Error('CDAWeb pointed to a file on another server; it was not opened.');
+    onProgress({ ...describe, step: 'loading' });
+    const data = await fetcher(file, { signal });
+    if (!data.ok) throw new Error(`The file for ${request.dataset} could not be loaded (error ${data.status}). Please try again.`);
+    return parseCsv(await fileText(data, file, Number(description.FileDescription[0].Length), share => onProgress({ ...describe, step: 'loading', share })), request);
+  }
+
+  // Median proton gyrofrequency (Hz) of rows with the field components in nT.
+  function fieldGyrofrequency(rows) {
+    const strengths = rows.map(row => size(row.Bx, row.By, row.Bz)).filter(value => value > 0).sort((a, b) => a - b);
+    return strengths.length ? P.ionGyroAngular(nanotesla(strengths[strengths.length >> 1]), 1, 1) / (2 * Math.PI) : null;
+  }
+
+  // The magnetic field at full speed, only for the spectrum.
+  const fetchFast = (sourceId, start, end, options = {}) => requestTable(sources[sourceId].fast, start, end, options, { index: 1, count: 1, request: sources[sourceId].fast });
+
+  async function fetchTables(sourceId, start, end, options = {}) {
+    const source = sources[sourceId], { signal } = options;
     const tables = [];
-    const get = async (request, describe) => {
-      onProgress({ ...describe, step: 'asking' });
-      const answer = await fetcher(serviceUrl, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(requestBody(request, start, end)) });
-      if (!answer.ok) throw new Error(`CDAWeb answered with error ${answer.status} for ${request.dataset}. Please try again in a few minutes.`);
-      const description = await answer.json();
-      const file = description.FileDescription?.[0]?.Name;
-      if (!file) {
-        const empty = /no data/i.test((description.Status || []).join(' '));
-        throw Object.assign(new Error(empty ? `CDAWeb has no ${request.instrument} data for this interval.` : `CDAWeb could not prepare ${request.dataset}: ${(description.Error || []).join(' ') || 'no reason given'}`), { empty });
-      }
-      if (new URL(file).origin !== new URL(serviceUrl).origin) throw new Error('CDAWeb pointed to a file on another server; it was not opened.');
-      onProgress({ ...describe, step: 'loading' });
-      const data = await fetcher(file, { signal });
-      if (!data.ok) throw new Error(`The file for ${request.dataset} could not be loaded (error ${data.status}). Please try again.`);
-      return parseCsv(await data.text(), request);
-    };
+    const get = (request, describe) => requestTable(request, start, end, options, describe);
     let absent = null;
     for (const [index, request] of source.requests.entries()) {
       try { tables.push(await get(request, { index: index + 1, count: source.requests.length + (source.position ? 1 : 0), request })); } catch (error) {
@@ -526,5 +580,5 @@
     return tables;
   }
 
-  return Object.freeze({ serviceUrl, sources, sunRadius: SUN_RADIUS * 1e3, parseTime, parseEnd, timeText, limitText, checkInterval, requestBody, parseCsv, joinRows, derive, analyse, spacing, rotate, alfvenicity, largestChange, summarise, longestGap, fetchTables });
+  return Object.freeze({ serviceUrl, sources, sunRadius: SUN_RADIUS * 1e3, parseTime, parseEnd, timeText, limitText, checkInterval, requestBody, parseCsv, joinRows, derive, analyse, spacing, rotate, alfvenicity, largestChange, summarise, longestGap, fetchTables, fetchFast, fieldGyrofrequency });
 }));

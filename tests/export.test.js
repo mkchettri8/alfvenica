@@ -241,6 +241,16 @@ for (const id of ['hellinger-mirror', 'hellinger-oblique-firehose']) {
   assert.deepEqual(record.calculation.applicability.reviewPending.map(pending => pending.id), ['hellinger-fit-domain-review-pending'], `${id}: unresolved domain metadata missing`);
 }
 
+// The exported record says the same as the page about points for which the fit says nothing.
+const contourText = (id, beta, A) => Exporter.createRecord({ formula: formula(id), canonicalInputs: { beta, A }, exportedAt: timestampA }).calculation.outputs.find(output => output.kind === 'categorical').value;
+assert.equal(contourText('hellinger-mirror', 100, 5), 'Outside the range of the fit');
+assert.equal(contourText('hellinger-mirror', 1, 5), 'Above contour');
+assert.equal(contourText('hellinger-oblique-firehose', 1, .5), 'No firehose threshold at this beta');
+assert.equal(contourText('hellinger-parallel-firehose', .8, .5), 'No firehose threshold at this beta');
+assert.equal(contourText('hellinger-oblique-firehose', 2, .2), 'Below contour');
+// Ions are not magnetized on the time scale of a lower-hybrid wave.
+assert.doesNotMatch(JSON.stringify(Exporter.createRecord({ formula: formula('lower-hybrid-frequency'), canonicalInputs: defaults(formula('lower-hybrid-frequency')), exportedAt: timestampA })), /magnetized electrons and ions;/);
+
 assert.match(Exporter.filename('ion-gyrofrequency', timestampA), /^alfvenica-ion-gyrofrequency-20260822T010203Z\.json$/, 'Informative export filename changed');
 assert.equal(JSON.parse(Exporter.serializeRecord(recordSpace)).schema.version, '1.0.0', 'Serialized JSON is not a valid versioned record');
 

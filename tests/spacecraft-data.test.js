@@ -318,6 +318,12 @@ assert.equal(Data.timeText(Date.UTC(2015, 11, 28, 1, 52, 30)), '2015-12-28 01:52
   const storm = read(events('may'));
   storm[0].forEach(row => { row.omniBeta = 998; });
   assert.ok(Data.analyse('omni', storm).rows.every(row => row.omniBeta === undefined), 'The replacement value 998 is taken as a beta');
+  // Solar Orbiter: a minute without good plasma values is counted as poor quality, not as missing data.
+  const poor = read(events('slow')), first = Data.analyse('solo', poor).counts;
+  const from = poor[1][100].time - 30e3, until = poor[1][103].time - 30e3;
+  poor[0].forEach(row => { if (row.time >= from && row.time < until) row.quality = 1; });
+  const second = Data.analyse('solo', poor).counts;
+  assert.deepEqual([second.flagged - first.flagged, second.unmatched - first.unmatched, first.used - second.used], [3, 0, 3]);
 }
 
 console.log('Spacecraft data tests passed.');

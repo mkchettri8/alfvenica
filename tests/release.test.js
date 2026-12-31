@@ -220,12 +220,14 @@ const v230StandaloneHash = 'd8fa5294862fd330a8db0d089f0319ce94b14d00ee4ed2eb7b73
 const v231StandaloneHash = '30af9e5c73bc540c58c4e232c13f350358d63cb504fa6b8bcdad03ededfc66ff';
 // The known events stand in four groups that open one at a time; on the website after 2.3.1, without a release of its own.
 const nextStandaloneHash = '2d316067ee563970fe6e1b2adb2dbaf0e6705c93f75706f2f596ccd409db451e';
+// The version in preparation: corrections after the review of 30 December 2026 and the magnetic power spectrum.
+const preparedStandaloneHash = 'c60c9e65f2e5ca0333e6ef3e53c29996e41df4fba1250327512211e40444bb5e';
 const committedStandalone = childProcess.execFileSync('git', ['show', 'HEAD:alfvenica_standalone.html'], { cwd: root });
 const committedHash = crypto.createHash('sha256').update(committedStandalone).digest('hex');
-assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
+assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, preparedStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
 const developmentStandalone = fs.readFileSync(path.join(root, 'alfvenica_standalone.html'), 'utf8');
 assert.equal(developmentStandalone, require(path.join(root, 'build-standalone.js')).render(), 'Development standalone differs from current source generation');
-assert.equal(sha256('alfvenica_standalone.html'), nextStandaloneHash, 'Standalone SHA differs from the generated release artifact');
+assert.equal(sha256('alfvenica_standalone.html'), preparedStandaloneHash, 'Standalone SHA differs from the generated release artifact');
 assert.match(developmentStandalone, /Version 2\.3\.1/);
 assert.match(developmentStandalone, /Wind interval workbench/);
 

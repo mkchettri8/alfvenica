@@ -370,6 +370,9 @@ input::placeholder{color:var(--hint);opacity:1}
 .craft-table td{font-variant-numeric:tabular-nums}
 .craft-range{display:block}
 .craft-anisotropy{max-width:760px}
+.craft-slopes{display:grid;justify-content:start;grid-template-columns:auto minmax(0,150px) minmax(0,150px) auto;gap:10px 18px;align-items:center;margin-bottom:14px}
+.craft-slopes span,.craft-slopes output{font-weight:600}
+.craft-slopes label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
 .craft-notes{margin:8px 0 0;padding-left:20px}
 .craft-notes li+li{margin-top:5px}
 #craftResults h3{margin-top:20px}
@@ -420,6 +423,9 @@ input::placeholder{color:var(--hint);opacity:1}
   .craft-tools .craft-more{grid-column:1/-1}
   .craft-windows{justify-content:stretch;grid-template-columns:minmax(0,1fr)}
   .craft-windows label{grid-template-columns:3em minmax(0,1fr)}
+  .craft-slopes{justify-content:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .craft-slopes span{grid-column:1/-1}
+  .craft-slopes output{grid-column:1/-1;margin-bottom:8px}
   h1{font-size:1.6rem}
   .formula-header h2{font-size:1.5rem}
   .equation{font-size:1.15rem}
@@ -476,7 +482,7 @@ input::placeholder{color:var(--hint);opacity:1}
     physicsCoreSha256: 'e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756',
     formulaSmokeCount: 70,
     plotMetricCount: 28,
-    htmlIdCount: 167,
+    htmlIdCount: 185,
     repositoryUrl: 'https://github.com/mkchettri8/alfvenica',
     versionDoi: null,
     versionDoiStatus: 'PENDING',
@@ -1278,7 +1284,7 @@ input::placeholder{color:var(--hint);opacity:1}
   D('ion-plasma-period','Ion plasma period','τ_pi','tau_pi','\\tau_{pi}','Period corresponding to the selected-ion plasma frequency.','time',{species:{subject:'selected-ion'}});
   D('upper-hybrid-frequency','Upper-hybrid frequency','f_UH','f_UH','f_{UH}','Cyclic frequency corresponding to the implemented upper-hybrid angular frequency.','frequency');
   D('upper-hybrid-angular-frequency','Upper-hybrid angular frequency','ω_UH','omega_UH','\\omega_{UH}','Angular frequency of the implemented cold-plasma upper-hybrid resonance.','angularFrequency');
-  D('lower-hybrid-frequency','Cold-plasma lower-hybrid cyclic frequency approximation','f_LH','f_LH','f_{LH}','Cyclic frequency derived as omega_LH/(2 pi) from the implemented cold-plasma lower-hybrid angular-rate approximation.','frequency',{conventionNotes:['Cold, quasineutral, single-ion scope with magnetized electrons and ions; thermal, kinetic, and finite-Larmor-radius corrections are omitted.']});
+  D('lower-hybrid-frequency','Cold-plasma lower-hybrid cyclic frequency approximation','f_LH','f_LH','f_{LH}','Cyclic frequency derived as omega_LH/(2 pi) from the implemented cold-plasma lower-hybrid angular-rate approximation.','frequency',{conventionNotes:['Cold, quasineutral, single-ion scope with magnetized electrons and ions that are effectively unmagnetized on the time scale of the wave; thermal, kinetic, and finite-Larmor-radius corrections are omitted.']});
   D('lower-hybrid-angular-frequency','Cold-plasma lower-hybrid angular-rate approximation','ω_LH','omega_LH','\\omega_{LH}','Angular rate returned by the cold-plasma lower-hybrid approximation with finite electron-plasma-frequency correction.','angularFrequency',{conventionNotes:['This is not presented as a completely general lower-hybrid resonance formula.']});
   D('lower-hybrid-to-ion-cyclotron-frequency-ratio','Lower-hybrid to ion-cyclotron angular-rate ratio','f_LH/f_ci','f_LH/f_ci','f_{LH}/f_{ci}','Dimensionless ratio omega_LH/Omega_ci, equivalently f_LH/f_ci when both angular rates are converted consistently.','dimensionless');
   D('spacecraft-frame-frequency','Spacecraft-frame frequency','f_sc','f_sc','f_{sc}','Cyclic frequency measured in the spacecraft frame.','frequency');
@@ -1702,7 +1708,7 @@ input::placeholder{color:var(--hint);opacity:1}
     entry('spitzer-transport','Collisions and transport','Classical electron-ion collisional resistive transport','η<sub>coll</sub> = m<sub>e</sub>ν<sub>ei</sub>/(n<sub>e</sub>e²), &nbsp; σ=1/η<sub>coll</sub>, &nbsp; η<sub>m</sub>=η<sub>coll</sub>/μ<sub>0</sub>','\\eta_{coll}=m_e\\nu_{ei}/(n_ee^2),\\quad \\sigma=1/\\eta_{coll},\\quad \\eta_m=\\eta_{coll}/\\mu_0','Classical electron-ion collisional resistive transport derived from Alfvenica’s defined characteristic electron-ion collision rate.',[common.ne(),common.Te(),common.Z(),common.lnL()],x=>{const nu=P.electronIonCollisionFrequency(x.ne,x.Te,x.Z,x.lnLambda),eta=P.spitzerResistivity(x.ne,nu);return[O('Characteristic collision rate','νei','rate',nu),O('Collisional resistivity','ηcoll','resistivity',eta),O('Conductivity','σ','conductivity',1/eta),O('Magnetic diffusivity','ηm','magneticDiffusivity',eta/C.vacuumPermeability)];},{assumptions:['Classical fully ionized plasma; scalar, unmagnetized electron-ion collisional relation.','Source-specific Spitzer or Braginskii parallel and perpendicular transport can contain additional coefficients depending on collision-time convention and plasma assumptions.'],keywords:['spitzer','resistivity','collisional transport'],note:'No 0.51 or generalized-Z transport coefficient is inserted.',scientificReviewStatus:'RESOLVED_SCOPE',decisionIds:['SD-01','SD-02']}),
 
     // MHD and reconnection
-    entry('shock-compression','MHD and reconnection','Adiabatic shock compression','r = [(γ+1)M²]/[(γ−1)M²+2]','r=\\frac{(\\gamma+1)M^2}{(\\gamma-1)M^2+2}','Hydrodynamic Rankine-Hugoniot density compression ratio.',[I('M','Upstream Mach number','M','dimensionless',3,{min:0}),I('gamma','Adiabatic index','γ','dimensionless',5/3,{min:1})],x=>[O('Compression ratio','r','dimensionless',P.shockCompressionRatio(x.M,x.gamma)),O('Strong-shock limit','r∞','dimensionless',(x.gamma+1)/(x.gamma-1))],{assumptions:['Plane, steady, adiabatic hydrodynamic shock; not a general oblique MHD shock solver.']}),
+    entry('shock-compression','MHD and reconnection','Adiabatic shock compression','r = [(γ+1)M²]/[(γ−1)M²+2]','r=\\frac{(\\gamma+1)M^2}{(\\gamma-1)M^2+2}','Hydrodynamic Rankine-Hugoniot density compression ratio.',[I('M','Upstream Mach number','M','dimensionless',3,{min:1}),I('gamma','Adiabatic index','γ','dimensionless',5/3,{min:1})],x=>[O('Compression ratio','r','dimensionless',P.shockCompressionRatio(x.M,x.gamma)),O('Strong-shock limit','r∞','dimensionless',(x.gamma+1)/(x.gamma-1))],{assumptions:['Plane, steady, adiabatic hydrodynamic shock; not a general oblique MHD shock solver.']}),
     entry('lundquist-number','MHD and reconnection','Lundquist number','S = μ<sub>0</sub>Lv<sub>A</sub>/η','S=\\mu_0Lv_A/\\eta','Ratio of Alfvénic induction to resistive diffusion.',[I('L','System length','L','length',L(100000),{min:0}),I('vA','Alfvén speed','vA','speed',v(1000),{min:0}),I('eta','Resistivity','η','resistivity',1e-6,{min:0})],x=>[O('Lundquist number','S','dimensionless',P.lundquistNumber(x.L,x.vA,x.eta)),O('Alfvén time','τA','time',x.L/x.vA),O('Resistive diffusion time','τη','time',C.vacuumPermeability*x.L*x.L/x.eta)]),
     entry('magnetic-reynolds-number','MHD and reconnection','Magnetic Reynolds number','R<sub>m</sub> = μ<sub>0</sub>VL/η','R_m=\\mu_0VL/\\eta','Ratio of magnetic-field advection to resistive diffusion.',[I('L','System length','L','length',L(100000),{min:0}),common.V(),I('eta','Resistivity','η','resistivity',1e-6,{min:0})],x=>[O('Magnetic Reynolds number','Rm','dimensionless',P.magneticReynoldsNumber(x.L,x.V,x.eta)),O('Advection time','τadv','time',x.L/x.V),O('Diffusion time','τη','time',C.vacuumPermeability*x.L*x.L/x.eta)]),
     entry('sweet-parker','MHD and reconnection','Sweet-Parker reconnection estimate','δ/L = v<sub>in</sub>/v<sub>A</sub> = S<sup>−1/2</sup>','\\delta/L=v_{in}/v_A=S^{-1/2}','Classical steady resistive-MHD current-sheet scaling.',[I('L','Current-sheet length','L','length',L(100000),{min:0}),I('vA','Upstream Alfvén speed','vA','speed',v(1000),{min:0}),I('eta','Resistivity','η','resistivity',1e-6,{min:0}),common.B()],x=>{const s=P.sweetParker(x.L,x.vA,x.eta,x.B);return[O('Lundquist number','S','dimensionless',s.S),O('Sheet half-thickness','δ','length',s.delta),O('Inflow speed','vin','speed',s.inflow),O('Normalized rate','vin/vA','dimensionless',s.inflow/x.vA),O('Reconnection electric field','Erec','electricField',s.electricField)];},{references:[REF.sweet,REF.parker,REF.nrl],assumptions:['Steady, two-dimensional, collisional resistive MHD with uniform scalar resistivity.']}),
@@ -2393,7 +2399,17 @@ input::placeholder{color:var(--hint);opacity:1}
     return Object.freeze(Object.values(definitions).filter(definition => definition.reviewStatus === 'REVIEW_PENDING' && definition.formulaIds.includes(formulaId)));
   }
 
-  return Object.freeze({ severities, warningTypes, definitions, evaluate, diagnostics, reviewPendingFor });
+  // The contours of Hellinger et al. (2006) were calculated for these values only, so nothing is said about points outside them.
+  // At low beta the firehose fits fall below zero, and no ratio of temperatures can be that small.
+  const firehoseFits = { 'hellinger-parallel-firehose': [-0.47, 0.53, 0.59], 'hellinger-oblique-firehose': [-1.4, 1, -0.11] };
+  function fitText(formulaId, { beta, A } = {}) {
+    if (!formulaId.startsWith('hellinger-')) return '';
+    if (!(beta >= .01 && beta <= 30 && A >= .1 && A <= 10)) return 'Outside the range of the fit';
+    const fit = firehoseFits[formulaId];
+    return fit && beta > fit[2] && P.hellingerThreshold(beta, ...fit) <= 0 ? 'No firehose threshold at this beta' : '';
+  }
+
+  return Object.freeze({ severities, warningTypes, definitions, evaluate, diagnostics, reviewPendingFor, fitText });
 }));
 
   </script>
@@ -3447,7 +3463,7 @@ input::placeholder{color:var(--hint);opacity:1}
     };
   }
 
-  function outputRecord(result, index, unitSystemId) {
+  function outputRecord(result, index, unitSystemId, fitText) {
     if (result.quantity === 'text') {
       return {
         key: `categorical-output-${index + 1}`,
@@ -3455,7 +3471,7 @@ input::placeholder{color:var(--hint);opacity:1}
         kind: 'categorical',
         semanticId: null,
         label: result.label,
-        value: String(result.value),
+        value: fitText || String(result.value),
         measurementSemantics: false,
       };
     }
@@ -3565,7 +3581,7 @@ input::placeholder{color:var(--hint);opacity:1}
           equationSymbolIds: [...formula.equationSymbolIds],
         },
         inputs: formula.inputs.map(input => inputRecord(input, internalInputs[input.key], unitSystemId, displayInputs[input.key])),
-        outputs: results.map((result, index) => outputRecord(result, index, unitSystemId)),
+        outputs: results.map((result, index) => outputRecord(result, index, unitSystemId, Guardrails.fitText(formula.id, internalInputs))),
         symbols: formulaSymbols,
         conventions: {
           calculationBoundary: 'Calculations use the internal values and units recorded for each input; display values are presentation-boundary conversions.',
@@ -4336,7 +4352,7 @@ input::placeholder{color:var(--hint);opacity:1}
     'spitzer-transport':{ line:'Resistivity, conductivity and magnetic diffusivity from electron-ion collisions.', note:'The full Spitzer or Braginskii coefficients, such as the factor 0.51 along the field for Z = 1, are not included.', assumes:['Fully ionized, unmagnetized plasma with one scalar resistivity.', nrlRate],
       about:'In most space plasmas this resistivity is far too small to explain fast reconnection. It is the reference value for collisional plasmas.' },
 
-    'shock-compression':{ line:'Density jump across a gas-dynamic shock.', note:'M must be above 1. Below 1 there is no compressive shock, and the ratio has no physical meaning.', assumes:['Plane, steady, adiabatic shock without a magnetic field.', 'M is the upstream sonic Mach number along the shock normal.'],
+    'shock-compression':{ line:'Density jump across a gas-dynamic shock.', note:'A shock needs a Mach number above 1. At exactly 1 nothing is compressed.', assumes:['Plane, steady, adiabatic shock without a magnetic field.', 'M is the upstream sonic Mach number along the shock normal.'],
       about:'For γ above 1, the jump cannot exceed (γ + 1)/(γ − 1), which is 4 for γ = 5/3. Real collisionless shocks also depend on the field direction, beta and reflected particles.' },
     'lundquist-number':{ line:'Resistive diffusion time compared with the Alfvén time.', assumes:['Uniform scalar resistivity.'],
       about:'A large S means that the field diffuses much more slowly than an Alfvén wave crosses the system, and that a Sweet–Parker layer is thin and slow. Classical resistivity gives very large values in space plasmas; read them with care.' },
@@ -4673,8 +4689,8 @@ input::placeholder{color:var(--hint);opacity:1}
 
 const factories = Object.create(null), cache = Object.create(null);
 const formulaIdentities = {"electron-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"36e7761c71c7fa89f28582bf3b98d233d94d52fe5a1211c62589640f2a39bcda"},"ion-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"74eee4caab024c779038e4be0c158ff01eb9b8cb6c4347eb4c3e04ca5367c0f6"},"electron-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"0b3a0a97ab55dd25e77e41ee837224751b2c8000e4b418a11ceb043e3da2a76d"},"ion-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7d5936730fd36c23faebc1ceb8a14139e13df48688cc67ae4cf7736ed8fc36f5"},"upper-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"07bb395d2408da4d410dd0feae2a7e5dd8eefab498bb2375b3a7e46b90773579"},"lower-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"aeb15ff790d5b1a895dacf68ec4866ed45ce8a575cbd279d5adfcb63ed8d0792"},"electron-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9746f632ab77d62894603e619428df3f195ae2a0132b557470b373e095146021"},"total-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4e913e0a2c970751c6ebd7826d60b6754a52fe918bad934f4a7bcc434c060670"},"electron-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fab375419d3d2db1e9aa3a2b5f61f533fd9dd1a62c38fb461ae4fb590e59ea2"},"ion-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"401577a59cef63344f32f43d192cd6137e350a0109039e75392af1b25ee8f291"},"electron-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b2a3a7137e79524b84405e2b6bdd7384b0549396cf321256431ce61abffa8c4a"},"ion-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8082e22ee2cf1a77e8aaad1f752e29087dfd900c989edbd742bf52eada4955f7"},"ion-sound-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5b90dad0b78796ad53f923cecbf3cd2620c29cc1eefc8a1dbe0ecc5001b8a8de"},"debye-sphere-population":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"ba6d3d858a84e9566fc6812e16b66c4c449fcc0436fa0fa926a1448ace9f31c3"},"electron-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e093f6e80f006bc65ccab842e16c707a007e2ed72ec463fb61960308f73c082"},"ion-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"af1e7d04d5e3e823f25e572fa833b2476a2cc9a98e9ca5b3cea6c168b6e92b00"},"alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b24ca535eea8dca45b0d4f14797f1e5fa2b6ada72e582bb490648acacb4b5935"},"relativistic-alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f3c3416a91823524cb726933f4121c1347996e6ffd24347a0c9ce09625362ed"},"ion-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1a732158f26e9847f6c61276c07a48e95e7fd13bc45678e93f03d0a37fdc8c60"},"mhd-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"66e658f18e914307433a88516f85919696404485d75fcf177de73391cfd2fc2d"},"magnetosonic-speeds":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"958c69c0afbb2fd95f7a54d1ceae89927e1824dda32d4163260cf486ac859c50"},"exb-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"bb97c59713e7b61f0f68f97d2e27cb9d170df0f6050c13d5fc383fbd617b288e"},"diamagnetic-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"42257172f1e0d6f580d87effffd8c41b1953e780579a598e33daa87e66ec99c1"},"species-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"25fd66f92a6d5dd4d538814897848792101d7316f36cc9f5a5d4cd9284132564"},"total-thermal-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e99d88b0de62dc23c9878c87c5bccf910753571a13e7d92b9c0ba7b63feabef0"},"magnetic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e6c918ff2976a94e9d95a9be0530071fd2835c2c89f5deedd0024895eb73d8b4"},"dynamic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a4a3c34ef0a4f3bc7111f9638fad2b5f95003ec1f79ab113ccbb49a1616d905e"},"field-energy-density":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b14ac8ab7245bb3e5860dcc0bee96f785465b4db6eb4a55dd620f485724559e0"},"poynting-flux":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d17172ad15fb347e6391b4026f8a8450b5cc497eddb78c7194dfa37bdf6d5865"},"pressure-balance-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a1b3d30546feb725ede090e70aab5e9f5e1a9ebbbc247cf19877ad39069aecde"},"species-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b5bb2642b2f4429ed48e48e346660e22301ab3926feb9b8637251126edf6cf0a"},"total-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f079739fe03625d7bf9cfd7ac10e01e4853f908367873748a3f4c360a98ffc9"},"mach-numbers":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"c8f0fcdfcb61df88d72055ff557d56016f4e6601435d43180c964be4347daff5"},"magnetization-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2ed4791c298e40f447d7301287decfaf514e1c7c910f1da53db63521fd3e30f2"},"electron-magnetization-ratio":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dcaca358527e80051552cf76cbc48a91bccfd082e53862a37b98d6d75b76be0c"},"plasma-coupling":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"816028773377fe17e41ea478fb277b4e744500a8d519bb0be82c416ef4d08beb"},"electron-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72329891d3b96556530fd7d0fc9106db36c47d9cfb72c5f6b69a32ec35663100"},"ion-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"efc592c41182eca8ebab0e06baea41e9e8f100b62717d8588ee4319f2d4137d2"},"knudsen-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"411dc45085f76e8919921554c5576011e1e5a9db8513727de67c27767e17d856"},"coulomb-log-ei":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dfa6ec3df684913c8aa83c860f020d44ff31aeb43ca0c70945e7d4c97f20a527"},"coulomb-log-ii":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f6e7d1bb1207d45549714bad95cb87d1e8a960572289a3b90614fbd71527dd6f"},"electron-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"138a9373f5c5227055af9ea1c785d39875724f3bcf1fe7df8a646da45f2d8319"},"ion-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2d484416b54e86ae88b77fa86f6e980fa6e31242d79fe9efc71c5563995adfc9"},"electron-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6dafbfcf1e540583d248c3b9e08f6ab7413bb17061deaf28f1d02052b9f123bc"},"ion-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4aad0a689ce990099f6e41fe09a94c093a5451d97a3734105be00cf34132feac"},"spitzer-transport":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"254f84e5067f3aaa7ffe4208c28bee6ea74eb827ab161072eef157e3e777bce9"},"shock-compression":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"21d38a947f4062712961b0b48ca499cbb0db9742fd690bc9608e83d9710b25b9"},"lundquist-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"386ee50a338b2b07a9fdb532d759744bdd0a1663db9660d0d78c76bbc7270ec8"},"magnetic-reynolds-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"242fb859ec6155d51f2f6b8b703521b8955443c62adac89b2cfcfc021a76adde"},"sweet-parker":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5370a002f52df3c0ec57ac53bea9ab9829cc8eb6de8757a00239c08a2378a55f"},"alfven-transit-time":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a385de5b35a6f4fe13952ece4bd9e17639f0655c1d50c6fd085f1ad8e5265a9a"},"taylor-mapping":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dd079c2cbdafad014796ee8530c0f335437110d92339a00eff4b19538bb851e3"},"doppler-shift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72f99d882b8d8311404d4a1e1d38d68e89dc44c225a71fcbc8accaf64ededd2f"},"kinetic-break-frequencies":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d9d0f7c6cf77a6774740829738e20bb595cb1a39e9129fde4511047d77e95070"},"eb-phase-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1d9d06c6e8029f48ef1f9b30d25fcb7e3c4700a166f5c1b65a3139b21a80d1e9"},"current-sheet-crossing":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"01828db017f93d3828647e4f96a27f068b7443a8d7cbf2e79da9eda904745d96"},"current-density-sheet":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e855eda3aa5bf903605e2c48d6e2478b3db522498ae8458a7cdf31c35584dc8"},"alfvenicity":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"19046a7e57732bf461f5469e7e960fcc5d3a467fc3db4a293572646a5124321b"},"kaw-regime":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"743a578aca94afe165865073af71d596e26091b8f028ec85413999f96da1d8c2"},"kaw-normalizations":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"204b0386765909634329aeb4b74f96ac38e3b0836b6935ebd3c71beb77252147"},"kaw-dispersion":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f88631d1c85cb538dc77252b60c00f01a5210cee76e9ea294d62978f72c663ad"},"kaw-landau-accessibility":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fb4148ecfdc8b9ee8b428a134d6a01d1f5658b61f363d48dff73703d59b3c55"},"kaw-eb-diagnostic":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2c521bff69b61accf548f26efa0b43e843f30e64ec152173ce10e5ed9fcbcb7c"},"kaw-parallel-electric-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"943affc1cbd066a6866105fc996e56e6fd0834cb285c3fbf520705a27850d43b"},"fluid-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9fae2fd0c2d25f77f2103dc73584b747854fe7bbe4b25b93c73ad74454b8a7b4"},"fluid-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"da318971c8dff315928ff5c2068b4bae03072348f1b03e10631a223c4d830ca8"},"hellinger-proton-cyclotron":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"00e802c018b8e27020e6457e40639816fbaa0ffbfa36398152815b062df07d9f"},"hellinger-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"35ba91f3937516b114ca431bc80408b551ee00b48750cbb123891659c41267f3"},"hellinger-parallel-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"928590bf375d3d83c7e49fb432250d60dcff6f94bad1149245608ef31f8885eb"},"hellinger-oblique-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7f647f381c7be46d5170b4ca82131e5520e847df7f30cb7bbc51fad2e300cb1c"}};
-const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"2fe1fdc6dabab136c2055bfc37b53f8db706d9f4f25be4471120805425985c0b","files":[{"file":"release-metadata.js","sha256":"f0750a54ff7c92b15f560f571717075c57443adf84b546981a14cf15592c36ae"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"2ef3d575f4e61ac93c8373693d1717cf82dce48b91c284337b3f00fc205f0256"},{"file":"formula-registry.js","sha256":"bdf34b2a63388cb31d79787a356d1bfb20bf93b42c60ac1239aa64e82c66e539"},{"file":"domain-guardrails.js","sha256":"a1ebbe97e4515321b4134735563c92baa9a5f74cf0a0f4b334c06ede114ee203"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"5b892b3e330a3e7192a92d0c28271e6d282c5e4c6d0c74e81c4c539274fa03e7"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
-const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"2d2ebecc708489946cb3ccde1df788bc137120f7fcfb2b1e655b67563d481baf","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"9c8ea067105a365e2b6492ed0112fe2d4e2a0c63735b7b29c04b375c9efc49ae"},{"file":"index.html","sha256":"991e596c79137e1d8f80b472addbced6f0207fd7c7a35f6e5d85662a6727ef07"},{"file":"styles.css","sha256":"bfc89f55dd64d741e52209fb7cca11407b7a6afd7937c23e58e4b21d0940131d"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
+const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"14c1240321da7c05001e64dc91840fcf3e8dce76fca204c4015c517daada7382","files":[{"file":"release-metadata.js","sha256":"dbcddd4cc0ae337609240fa80872401b427dcd0cd4cdf2095f3d07078716f3f8"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"8d6445a2bd720a380cbe893f39b3dc8407e067bf0866bfe93f7e73f400bb9ea4"},{"file":"formula-registry.js","sha256":"d1dd3e2b6b0c285026b522cb9a9c06aeb4ac4c2fa978427a3d25e17f81978acd"},{"file":"domain-guardrails.js","sha256":"b34133fff0a3399bcfd2e82fb068b977b09bfc48e3f1c87a9deffa2e5bbd2889"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"d486b2cd7ea9045679cc5c735d278c6e1a7f546a91f48ce8164dde7e4fb4e35e"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
+const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"ead0e063cb0186ec225ef06e31566f6c10eaa285a8cb21de958465ccaad0f121","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"7ba3c68910978526377f1f1c693a33ced2b0e6abadd660157432af6642415560"},{"file":"index.html","sha256":"f63b8884587e8db1e4b46689ee3b4544ad9173bf84047b998fc47f1152cefc02"},{"file":"styles.css","sha256":"7a7f0c48d5934b445aa883762a2df5e14412fa7332fd147be4aa4376527aef29"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
 factories['./research-runner.js'] = function(require, module) {
   const Registry = root.PlasmaFormulaRegistry, Units = root.PlasmaUnitRegistry;
   const Exporter = root.AlfvenicaReproducibleExport;
@@ -6200,6 +6216,11 @@ root.AlfvenicaResearch = Object.freeze({
   const sources = Object.freeze({
     wind: {
       name: 'Wind', region: 'Solar wind, near L1 since 2004', frame: 'GSE', outward: -1, papers: ['ogilvie', 'lepping'], maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
+      fast: {
+        packed: true, dataset: 'WI_H2_MFI', doi: '10.48322/0v0h-df27', investigator: 'A. Koval', instrument: 'fast MFI', cadence: .092, maximumHours: 4,
+        variables: ['BGSE'], columns: { Bx: 'BX_(GSE)_nT', By: 'BY_(GSE)_nT', Bz: 'BZ_(GSE)_nT' },
+        note: 'Wind turns once in 3 seconds, so narrow peaks at 0.33 Hz and its multiples can come from the spacecraft.',
+      },
       requests: [{
         dataset: 'WI_H1_SWE', doi: '10.48322/nasd-j276', investigator: 'K. W. Ogilvie, A. J. Lazarus and J. C. Kasper', instrument: 'SWE and MFI', cadence: 97,
         variables: ['fit_flag', 'Proton_V_nonlin', 'Proton_VX_nonlin', 'Proton_VY_nonlin', 'Proton_VZ_nonlin', 'Proton_W_nonlin', 'Proton_Wperp_nonlin', 'Proton_Wpar_nonlin', 'Proton_Np_nonlin', 'BX', 'BY', 'BZ', 'xgse', 'ygse', 'zgse'],
@@ -6225,6 +6246,11 @@ root.AlfvenicaResearch = Object.freeze({
     },
     ace: {
       name: 'ACE', region: 'Solar wind near L1', frame: 'GSE', outward: -1, papers: ['mccomas', 'smith'], maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
+      fast: {
+        packed: true, dataset: 'AC_H3_MFI', doi: '10.48322/7xyh-4z44', investigator: 'N. Ness', instrument: 'fast MAG', cadence: 1, maximumHours: 24,
+        variables: ['BGSEc'], columns: { Bx: 'BX_GSE_(@_x_component_)_nT', By: 'BY_GSE_(@_y_component_)_nT', Bz: 'BZ_GSE_(@_z_component_)_nT' },
+        note: 'ACE turns five times a minute, so narrow peaks at 0.083 Hz and its multiples can come from the spacecraft. Each value is an average over one second. This lowers the curve by about 12% at 0.2 Hz and by about 60% at its end, so do not measure a slope above 0.2 Hz.',
+      },
       requests: [{
         dataset: 'AC_H0_SWE', doi: '10.48322/tsfn-6v47', investigator: 'D. J. McComas', instrument: 'SWEPAM', cadence: 64,
         variables: ['Np', 'Vp', 'Tpr', 'V_GSE', 'SC_pos_GSE'],
@@ -6261,6 +6287,11 @@ root.AlfvenicaResearch = Object.freeze({
     },
     psp: {
       name: 'Parker Solar Probe', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['kasper2016', 'livi', 'bale2016'], maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
+      fast: {
+        packed: true, dataset: 'PSP_FLD_L2_MAG_RTN_4_SA_PER_CYC', doi: '10.48322/wqcs-a534', investigator: 'S. D. Bale', instrument: 'fast FIELDS', cadence: .2185, maximumHours: 8,
+        variables: ['psp_fld_l2_mag_RTN_4_Sa_per_Cyc'], columns: { Bx: 'B_R_(@_1_)_nT', By: 'B_T_(@_2_)_nT', Bz: 'B_N_(@_3_)_nT' },
+        note: 'The flow speed is given in the frame of the Sun. Close to the Sun the spacecraft itself moves fast, so the proton scales usually pass it at somewhat higher frequencies than marked here.',
+      },
       requests: [{
         dataset: 'PSP_SWP_SPI_SF00_L3_MOM', doi: '10.48322/vw42-m541', investigator: 'M. L. Stevens', instrument: 'SPAN-I, with FIELDS magnetic field', cadence: 7,
         variables: ['QUALITY_FLAG', 'DENS', 'VEL_RTN_SUN', 'TEMP', 'SUN_DIST', 'MAGF_SC', 'QUAT_SC_TO_RTN'],
@@ -6282,6 +6313,10 @@ root.AlfvenicaResearch = Object.freeze({
     },
     solo: {
       name: 'Solar Orbiter', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['owen', 'horbury'], maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
+      fast: {
+        packed: true, dataset: 'SOLO_L2_MAG-RTN-NORMAL', doi: null, investigator: 'T. Horbury', instrument: 'fast MAG', cadence: .125, maximumHours: 5,
+        variables: ['B_RTN'], columns: { Bx: 'B_R_nT', By: 'B_T_nT', Bz: 'B_N_nT' },
+      },
       requests: [{
         dataset: 'SOLO_L2_SWA-PAS-GRND-MOM', doi: null, investigator: 'C. J. Owen', instrument: 'SWA-PAS', cadence: 4,
         variables: ['quality_factor', 'N', 'V_RTN', 'T'], columns: { quality: 'QUALITY_FACTOR_', n: 'DENSITY_cm^-3', T: 'TEMPERATURE_eV', Vx: 'VR_RTN_km/s', Vy: 'VT_RTN_km/s', Vz: 'VN_RTN_km/s' }, pad: [30e3, 30e3],
@@ -6291,6 +6326,7 @@ root.AlfvenicaResearch = Object.freeze({
       }],
       join: { from: -30e3, to: 30e3, minimum: 8, averagePlasma: true },
       averagedQuality: r => r.quality < .2,
+      rejects: 'fewer than 8 plasma values of good quality in the minute',
       row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, ...flowParts(r), ...vectorField(r) }),
       field: vectorField,
       notes: [
@@ -6301,6 +6337,11 @@ root.AlfvenicaResearch = Object.freeze({
     },
     mms: {
       name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, ...mmsCommon,
+      fast: {
+        packed: true, dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 16, maximumHours: 2,
+        variables: ['mms1_fgm_b_gse_srvy_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
+        note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
+      },
       requests: [{
         dataset: 'MMS1_FPI_FAST_L2_DIS-MOMS', doi: '10.48322/kgr0-yb53', investigator: 'J. Burch, C. Pollock and B. Giles', instrument: 'FPI-DIS', cadence: 4.5,
         variables: ['mms1_dis_errorflags_fast', 'mms1_dis_numberdensity_fast', 'mms1_dis_bulkv_gse_fast', 'mms1_dis_temppara_fast', 'mms1_dis_tempperp_fast'],
@@ -6321,6 +6362,11 @@ root.AlfvenicaResearch = Object.freeze({
     },
     mmsburst: {
       name: 'MMS 1, burst mode', short: 'MMS 1', region: 'The same regions at full plasma resolution, but only for the short times that were chosen for burst mode', maximumHours: 1 / 6, cadence: .15, support: .15, ...mmsCommon,
+      fast: {
+        packed: true, dataset: 'MMS1_FGM_BRST_L2', doi: '10.48322/pj0n-m695', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 128, maximumHours: 1 / 6,
+        variables: ['mms1_fgm_b_gse_brst_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
+        note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
+      },
       requests: [{
         dataset: 'MMS1_FPI_BRST_L2_DIS-MOMS', doi: '10.48322/qggf-vr83', investigator: 'J. Burch, C. Pollock and B. Giles', instrument: 'FPI-DIS burst', cadence: .15,
         variables: ['mms1_dis_errorflags_brst', 'mms1_dis_numberdensity_brst', 'mms1_dis_bulkv_gse_brst', 'mms1_dis_temppara_brst', 'mms1_dis_tempperp_brst'],
@@ -6400,6 +6446,7 @@ root.AlfvenicaResearch = Object.freeze({
       DatasetRequest: { DatasetId: request.dataset, VariableName: request.variables },
       Format: 'CSV',
     };
+    if (request.packed && typeof DecompressionStream === 'function') text.Compression = 'Gzip';
     if (request.bin) text.BinData = { Interval: request.bin, InterpolateMissingValues: false, SigmaMultiplier: 0, OverrideDefaultBinning: true };
     return { TextRequest: text };
   }
@@ -6467,6 +6514,7 @@ root.AlfvenicaResearch = Object.freeze({
   }
 
   function joinRows(source, tables, choice = null) {
+    const unchecked = tables[0];
     if (source.averagedQuality) tables = [tables[0].filter(source.averagedQuality), ...tables.slice(1)];
     if (tables.length === 1) return tables[0];
     const { from, to, minimum, averagePlasma, electrons: electronMinimum } = source.join;
@@ -6475,7 +6523,7 @@ root.AlfvenicaResearch = Object.freeze({
     const base = averagePlasma ? field : plasma;
     const averaged = averagePlasma ? plasma : field;
     const keys = Object.keys(source.requests[averagePlasma ? 0 : magneticIndex].columns);
-    const cursor = { index: 0 }, electronCursor = { index: 0 };
+    const cursor = { index: 0 }, electronCursor = { index: 0 }, uncheckedCursor = { index: 0 };
     let electrons = tables.length === 3 ? tables[1] : null;
     let electronIndex = 0;
     // Faster electron measurements are checked first, also for impossible values, and then averaged; the average counts as good.
@@ -6484,6 +6532,8 @@ root.AlfvenicaResearch = Object.freeze({
     return base.map(row => {
       const mean = windowMean(averaged, keys, row.time + from, row.time + to, minimum, cursor);
       const joined = { ...row, ...(mean || Object.fromEntries(keys.map(key => [key, NaN]))), unmatched: !mean };
+      // Enough measurements were there, but too few of good quality.
+      if (source.averagedQuality) joined.poor = !mean && !!windowMean(unchecked, keys, row.time + from, row.time + to, minimum, uncheckedCursor);
       if (electronKeys) {
         const average = windowMean(electrons, electronKeys, row.time + from, row.time + to, electronMinimum, electronCursor);
         Object.assign(joined, average || Object.fromEntries(electronKeys.map(key => [key, NaN])), { flagE: average ? 0 : NaN });
@@ -6525,6 +6575,7 @@ root.AlfvenicaResearch = Object.freeze({
       const magnetic = source.field(raw);
       if (magnetic.B > 0 || Number.isFinite(magnetic.symH)) field.push({ time: raw.time, ...magnetic });
       const good = (!choice || choice.test(raw.flag)) && (!source.quality || source.quality(raw)) && (!choice?.electrons || Number.isNaN(raw.flagE) && !Number.isFinite(raw.ne) || choice.electrons(raw.flagE));
+      if (raw.poor) { counts.flagged += 1; continue; }
       if (raw.unmatched) { counts.unmatched += 1; continue; }
       if (!good) { counts.flagged += 1; continue; }
       if (source.screen && !source.screen(raw)) { counts.screened += 1; continue; }
@@ -6626,25 +6677,44 @@ root.AlfvenicaResearch = Object.freeze({
     return Math.max(longest, end - last);
   }
 
-  async function fetchTables(sourceId, start, end, { fetcher = fetch, signal, onProgress = () => {} } = {}) {
-    const source = sources[sourceId];
+  // The text of a file from CDAWeb; `tell` hears which part of it has arrived.
+  async function fileText(answer, name, length, tell) {
+    if (!name.endsWith('.gz')) return answer.text();
+    let received = 0;
+    const counted = answer.body.pipeThrough(new TransformStream({ transform(chunk, control) { received += chunk.byteLength; if (length > 0) tell(Math.min(1, received / length)); control.enqueue(chunk); } }));
+    return new Response(counted.pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+
+  async function requestTable(request, start, end, { fetcher = fetch, signal, onProgress = () => {} }, describe) {
+    onProgress({ ...describe, step: 'asking' });
+    const answer = await fetcher(serviceUrl, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(requestBody(request, start, end)) });
+    if (!answer.ok) throw new Error(`CDAWeb answered with error ${answer.status} for ${request.dataset}. Please try again in a few minutes.`);
+    const description = await answer.json();
+    const file = description.FileDescription?.[0]?.Name;
+    if (!file) {
+      const empty = /no data/i.test((description.Status || []).join(' '));
+      throw Object.assign(new Error(empty ? `CDAWeb has no ${request.instrument} data for this interval.` : `CDAWeb could not prepare ${request.dataset}: ${(description.Error || []).join(' ') || 'no reason given'}`), { empty });
+    }
+    if (new URL(file).origin !== new URL(serviceUrl).origin) throw new Error('CDAWeb pointed to a file on another server; it was not opened.');
+    onProgress({ ...describe, step: 'loading' });
+    const data = await fetcher(file, { signal });
+    if (!data.ok) throw new Error(`The file for ${request.dataset} could not be loaded (error ${data.status}). Please try again.`);
+    return parseCsv(await fileText(data, file, Number(description.FileDescription[0].Length), share => onProgress({ ...describe, step: 'loading', share })), request);
+  }
+
+  // Median proton gyrofrequency (Hz) of rows with the field components in nT.
+  function fieldGyrofrequency(rows) {
+    const strengths = rows.map(row => size(row.Bx, row.By, row.Bz)).filter(value => value > 0).sort((a, b) => a - b);
+    return strengths.length ? P.ionGyroAngular(nanotesla(strengths[strengths.length >> 1]), 1, 1) / (2 * Math.PI) : null;
+  }
+
+  // The magnetic field at full speed, only for the spectrum.
+  const fetchFast = (sourceId, start, end, options = {}) => requestTable(sources[sourceId].fast, start, end, options, { index: 1, count: 1, request: sources[sourceId].fast });
+
+  async function fetchTables(sourceId, start, end, options = {}) {
+    const source = sources[sourceId], { signal } = options;
     const tables = [];
-    const get = async (request, describe) => {
-      onProgress({ ...describe, step: 'asking' });
-      const answer = await fetcher(serviceUrl, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(requestBody(request, start, end)) });
-      if (!answer.ok) throw new Error(`CDAWeb answered with error ${answer.status} for ${request.dataset}. Please try again in a few minutes.`);
-      const description = await answer.json();
-      const file = description.FileDescription?.[0]?.Name;
-      if (!file) {
-        const empty = /no data/i.test((description.Status || []).join(' '));
-        throw Object.assign(new Error(empty ? `CDAWeb has no ${request.instrument} data for this interval.` : `CDAWeb could not prepare ${request.dataset}: ${(description.Error || []).join(' ') || 'no reason given'}`), { empty });
-      }
-      if (new URL(file).origin !== new URL(serviceUrl).origin) throw new Error('CDAWeb pointed to a file on another server; it was not opened.');
-      onProgress({ ...describe, step: 'loading' });
-      const data = await fetcher(file, { signal });
-      if (!data.ok) throw new Error(`The file for ${request.dataset} could not be loaded (error ${data.status}). Please try again.`);
-      return parseCsv(await data.text(), request);
-    };
+    const get = (request, describe) => requestTable(request, start, end, options, describe);
     let absent = null;
     for (const [index, request] of source.requests.entries()) {
       try { tables.push(await get(request, { index: index + 1, count: source.requests.length + (source.position ? 1 : 0), request })); } catch (error) {
@@ -6661,7 +6731,7 @@ root.AlfvenicaResearch = Object.freeze({
     return tables;
   }
 
-  return Object.freeze({ serviceUrl, sources, sunRadius: SUN_RADIUS * 1e3, parseTime, parseEnd, timeText, limitText, checkInterval, requestBody, parseCsv, joinRows, derive, analyse, spacing, rotate, alfvenicity, largestChange, summarise, longestGap, fetchTables });
+  return Object.freeze({ serviceUrl, sources, sunRadius: SUN_RADIUS * 1e3, parseTime, parseEnd, timeText, limitText, checkInterval, requestBody, parseCsv, joinRows, derive, analyse, spacing, rotate, alfvenicity, largestChange, summarise, longestGap, fetchTables, fetchFast, fieldGyrofrequency });
 }));
 
   </script>
@@ -6897,10 +6967,166 @@ root.AlfvenicaResearch = Object.freeze({
 
   </script>
   <script>
+/* Alfvenica magnetic power spectrum: trace spectrum of the magnetic field with Welch's method.
+ * Times are in milliseconds, fields in any unit u, and the spectrum is in u²/Hz. This file knows nothing about the page. */
+(function initSpectrum(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AlfvenicaSpectrum = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpectrum() {
+  'use strict';
+
+  const components = ['Bx', 'By', 'Bz'];
+  const smallestSegment = 128;     // samples
+  const mostFilled = .05;          // share of a segment that may be filled in
+  const fewestSegments = 4;
+  const pointsPerDecade = 20;
+
+  // Fast Fourier transform in place; the length is a power of two.
+  function transform(real, imaginary) {
+    const length = real.length;
+    for (let index = 1, reversed = 0; index < length; index += 1) {
+      let bit = length >> 1;
+      for (; reversed & bit; bit >>= 1) reversed ^= bit;
+      reversed ^= bit;
+      if (index < reversed) {
+        [real[index], real[reversed]] = [real[reversed], real[index]];
+        [imaginary[index], imaginary[reversed]] = [imaginary[reversed], imaginary[index]];
+      }
+    }
+    for (let size = 2; size <= length; size *= 2) {
+      const half = size / 2;
+      for (let offset = 0; offset < half; offset += 1) {
+        const angle = -2 * Math.PI * offset / size, cosine = Math.cos(angle), sine = Math.sin(angle);
+        for (let first = offset; first < length; first += size) {
+          const second = first + half;
+          const re = real[second] * cosine - imaginary[second] * sine, im = real[second] * sine + imaginary[second] * cosine;
+          real[second] = real[first] - re; imaginary[second] = imaginary[first] - im;
+          real[first] += re; imaginary[first] += im;
+        }
+      }
+    }
+  }
+
+  // Usual time step: the mean of the steps close to the median, because some archives round their times to milliseconds.
+  function usualStep(rows) {
+    const steps = [];
+    for (let index = 1; index < rows.length; index += 1) steps.push(rows[index].time - rows[index - 1].time);
+    const middle = [...steps].sort((a, b) => a - b)[steps.length >> 1];
+    let sum = 0, count = 0;
+    for (const step of steps) if (Math.abs(step - middle) < .5 * middle) { sum += step; count += 1; }
+    return sum / count;
+  }
+
+  // The measured values one after the other. Missing ones between them are filled with a straight line and marked in `filled`.
+  // After a gap the counting starts again at the next measurement, so its own values are never changed by interpolation.
+  function evenly(rows, step) {
+    const places = new Array(rows.length).fill(0);
+    for (let index = 1; index < rows.length; index += 1) places[index] = places[index - 1] + Math.max(1, Math.round((rows[index].time - rows[index - 1].time) / step));
+    const count = places[places.length - 1] + 1, values = components.map(() => new Float64Array(count)), filled = new Uint8Array(count);
+    components.forEach((key, component) => {
+      const series = values[component];
+      series[0] = rows[0][key];
+      for (let index = 1; index < rows.length; index += 1) {
+        const from = places[index - 1], width = places[index] - from;
+        for (let place = 1; place <= width; place += 1) series[from + place] = rows[index - 1][key] + (rows[index][key] - rows[index - 1][key]) * place / width;
+        if (width > 1) filled.fill(1, from + 1, from + width);
+      }
+    });
+    return { values, filled };
+  }
+
+  // First samples of the segments. They overlap by at least half and cover every stretch between long gaps;
+  // short gaps may lie inside a segment as long as few of its values are filled in.
+  function placeSegments(length, filled) {
+    const count = filled.length, limit = mostFilled * length, starts = [], sums = new Float64Array(count + 1);
+    for (let index = 0; index < count; index += 1) sums[index + 1] = sums[index] + filled[index];
+    const cover = (from, to) => {
+      if (to - from < length) return;
+      const total = Math.ceil((to - from - length) / (length / 2)) + 1;
+      for (let segment = 0; segment < total; segment += 1) {
+        const first = from + (total > 1 ? Math.round(segment * (to - from - length) / (total - 1)) : 0);
+        if (sums[first + length] - sums[first] <= limit) starts.push(first);
+      }
+    };
+    let from = 0;
+    for (let index = 0; index < count; index += 1) {
+      if (!filled[index]) continue;
+      let end = index;
+      while (end < count && filled[end]) end += 1;
+      if (end - index > limit) { cover(from, index); from = end; }
+      index = end;
+    }
+    cover(from, count);
+    return starts;
+  }
+
+  /* Trace spectrum of rows { time, Bx, By, Bz }. Returns frequencies (Hz), power (u²/Hz) and how they were made. */
+  function traceSpectrum(rows) {
+    const complete = rows.filter(row => components.every(key => Number.isFinite(row[key])));
+    if (complete.length < 4 * smallestSegment) throw new Error('There are too few measurements for a spectrum. Choose a longer interval.');
+    const step = usualStep(complete), { values, filled } = evenly(complete, step), count = filled.length;
+    // The longest segment of which the record holds at least four; shorter ones when gaps leave too few.
+    let length = Math.max(smallestSegment, 2 ** Math.floor(Math.log2(count / 4))), starts = placeSegments(length, filled);
+    while (starts.length < fewestSegments && length > smallestSegment) { length /= 2; starts = placeSegments(length, filled); }
+    if (starts.length < fewestSegments) throw new Error('The measurements have too many gaps for a spectrum. Choose another interval.');
+    const window = Float64Array.from({ length }, (_, index) => .5 - .5 * Math.cos(2 * Math.PI * index / length));
+    const weight = window.reduce((sum, value) => sum + value * value, 0), rate = 1000 / step;
+    const power = new Float64Array(length / 2 + 1), middle = (length - 1) / 2, spread = length * (length * length - 1) / 12;
+    const covered = new Uint8Array(count);
+    for (const first of starts) {
+      for (const series of values) {
+        // The mean and the straight trend are taken away from every segment.
+        let mean = 0, slope = 0;
+        for (let index = 0; index < length; index += 1) { mean += series[first + index] / length; slope += series[first + index] * (index - middle) / spread; }
+        const real = new Float64Array(length), imaginary = new Float64Array(length);
+        for (let index = 0; index < length; index += 1) real[index] = (series[first + index] - mean - slope * (index - middle)) * window[index];
+        transform(real, imaginary);
+        for (let index = 1; index <= length / 2; index += 1) power[index] += (index === length / 2 ? 1 : 2) * (real[index] ** 2 + imaginary[index] ** 2) / (rate * weight * starts.length);
+      }
+      covered.fill(1, first, first + length);
+    }
+    const filledCount = filled.reduce((sum, value, index) => sum + (value && covered[index]), 0), coveredCount = covered.reduce((sum, value) => sum + value, 0);
+    return {
+      // The two lowest frequencies are changed by the removed trend, and the highest one is the limit of the sampling.
+      frequency: Array.from({ length: length / 2 - 3 }, (_, index) => (index + 3) * rate / length), power: Array.from(power.subarray(3, length / 2)),
+      rate, length, segments: starts.length, filledShare: filledCount / coveredCount, usedShare: coveredCount / count,
+    };
+  }
+
+  // Mean power in steps of equal size on a logarithmic frequency axis.
+  function smooth({ frequency, power }) {
+    const points = [];
+    let current = null;
+    frequency.forEach((value, index) => {
+      const bin = Math.floor(Math.log10(value) * pointsPerDecade);
+      if (!current || current.bin !== bin) { current = { bin, logs: 0, sum: 0, count: 0 }; points.push(current); }
+      current.logs += Math.log(value); current.sum += power[index]; current.count += 1;
+    });
+    return points.map(({ logs, sum, count }) => ({ frequency: Math.exp(logs / count), power: sum / count, count }));
+  }
+
+  // Straight line through the smoothed spectrum between two frequencies, on logarithmic axes. Only values inside the range are used.
+  // The error describes the scatter around the line; it is smaller than the real uncertainty.
+  function fitSlope({ frequency, power }, from, to) {
+    const inside = frequency.map((value, index) => index).filter(index => frequency[index] >= from && frequency[index] <= to);
+    const chosen = smooth({ frequency: inside.map(index => frequency[index]), power: inside.map(index => power[index]) }).filter(point => point.power > 0).map(point => [Math.log10(point.frequency), Math.log10(point.power)]);
+    if (chosen.length < 5) return null;
+    const mean = position => chosen.reduce((sum, point) => sum + point[position], 0) / chosen.length, x = mean(0), y = mean(1);
+    const xx = chosen.reduce((sum, point) => sum + (point[0] - x) ** 2, 0), slope = chosen.reduce((sum, point) => sum + (point[0] - x) * (point[1] - y), 0) / xx;
+    const rest = chosen.reduce((sum, point) => sum + (point[1] - y - slope * (point[0] - x)) ** 2, 0);
+    return { slope, error: Math.sqrt(rest / (chosen.length - 2) / xx), points: chosen.length, at: value => 10 ** (y + slope * (Math.log10(value) - x)) };
+  }
+
+  return Object.freeze({ traceSpectrum, smooth, fitSlope, usualStep });
+}));
+
+  </script>
+  <script>
 /* The Spacecraft data page: choose an interval, look at the data, compare windows and take the results away. */
 (function initSpacecraftPage(root, factory) {
-  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample);
-}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example) {
+  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum) {
   'use strict';
 
   // [key, symbol, quantity, name]
@@ -6963,6 +7189,8 @@ root.AlfvenicaResearch = Object.freeze({
     russell: ['Russell et al.', 2016, 'The Magnetospheric Multiscale Magnetometers', 'Space Sci. Rev.', '199', '189–256', '10.1007/s11214-014-0057-3', 'Russell, C. T. and others'],
     burchMission: ['Burch et al.', 2016, 'Magnetospheric Multiscale Overview and Science Objectives', 'Space Sci. Rev.', '199', '5–21', '10.1007/s11214-015-0164-9', 'Burch, J. L. and Moore, T. E. and Torbert, R. B. and Giles, B. L.'],
     hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', 'L09101', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
+    welch: ['Welch', 1967, 'The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms', 'IEEE Trans. Audio Electroacoust.', '15', '70–73', '10.1109/tau.1967.1161901', 'Welch, P.'],
+    taylor: ['Taylor', 1938, 'The Spectrum of Turbulence', 'Proc. R. Soc. Lond. A', '164', '476–490', '10.1098/rspa.1938.0032', 'Taylor, G. I.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -7023,7 +7251,7 @@ root.AlfvenicaResearch = Object.freeze({
   function create(app) {
     const { $, escapeXml, toDisplay, unitLabel, formatNumber, symbolHtml, plotSymbol, plotColors, plotFont, copyText, downloadTextFile, showToast, useInCalculators, theme, meta, hellinger, inline } = app;
     const svgEscape = escapeXml;
-    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], controller: null, timer: null, first: false };
+    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], spectrum: { rows: [], shown: [], ranges: [null, null], controller: null }, controller: null, timer: null, first: false };
     const usual = panels.filter(panel => !panel.hidden).map(panel => panel.id);
     const visible = new Set(usual);
     const showPanels = list => { visible.clear(); (list.length ? list : usual).forEach(id => visible.add(id)); };
@@ -7178,6 +7406,8 @@ root.AlfvenicaResearch = Object.freeze({
       page.controller?.abort();
       const controller = new AbortController();
       page.controller = controller;
+      stopSpectrum();
+      page.spectrum.shown = [];
       let kept = [page.loaded, stored()].find(item => covers(item, sourceId, start, end)) || null;
       const keptOther = page.other && page.other.id === wanted.id && page.other.shift === wanted.shift && page.other.start <= start && page.other.end >= end ? page.other : null;
       markEvent(exampleOf({ sourceId, start, end })?.id || '');
@@ -7320,8 +7550,9 @@ root.AlfvenicaResearch = Object.freeze({
     }
     const durationText = time => time < 120e3 ? `${Number((time / 1e3).toPrecision(3))} seconds` : time < 7200e3 ? `${Number((time / 60e3).toPrecision(3))} minutes` : time < 172800e3 ? `${Number((time / 3600e3).toPrecision(3))} hours` : `${Number((time / 86400e3).toPrecision(3))} days`;
     const intervalText = (start, end) => `${Data.timeText(start)} to ${Data.timeText(end)} UTC`;
-    // “at 04:02”, with the date when the interval covers more than one day.
-    const momentText = time => `${Data.timeText(time).slice(11, 16)}${page.request.end - page.request.start > 86400e3 || dateText(page.request.start) !== dateText(page.request.end - 1) ? ` on ${dateText(time)}` : ''}`;
+    // “at 04:02”, with seconds in an interval of up to 15 minutes, and with the date when the interval covers more than one day.
+    const isBrief = () => page.request.end - page.request.start <= 900e3;
+    const momentText = time => `${new Date(isBrief() ? Math.round(time / 1e3) * 1e3 : time).toISOString().slice(11, isBrief() ? 19 : 16)}${page.request.end - page.request.start > 86400e3 || dateText(page.request.start) !== dateText(page.request.end - 1) ? ` on ${dateText(time)}` : ''}`;
     function placeText(result) {
       if (result.place) return `at (${result.place.map(value => plain(value)).join(', ')}) Earth radii in GSE`;
       const distances = result.rows.map(row => row.distance).filter(value => value > 0);
@@ -7363,6 +7594,7 @@ root.AlfvenicaResearch = Object.freeze({
       renderFindings();
       field('Parameters').hidden = !counts.used;
       if (counts.used) renderTable();
+      renderSpectrum();
       renderAnisotropy();
       renderReferences();
     }
@@ -7389,8 +7621,8 @@ root.AlfvenicaResearch = Object.freeze({
       if (page.other) {
         const second = Data.largestChange(page.other.result.field.filter(row => row.B > 0)), moved = page.other.shift * 60e3;
         if (page.step && large(second)) {
-          const delay = Math.round((second.time - moved - step.time) / 60e3);
-          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is about ${delay ? `${Math.abs(delay)} minute${Math.abs(delay) === 1 ? '' : 's'} ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same time as at ${nameOf(sourceId)}`}.`);
+          const unit = isBrief() ? 'second' : 'minute', delay = Math.round((second.time - moved - step.time) / (isBrief() ? 1e3 : 60e3));
+          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is about ${delay ? `${Math.abs(delay)} ${unit}${Math.abs(delay) === 1 ? '' : 's'} ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same time as at ${nameOf(sourceId)}`}.`);
         }
       }
       if (item.frame === 'GSM') {
@@ -7442,6 +7674,7 @@ root.AlfvenicaResearch = Object.freeze({
       const example = exampleOf(page.request);
       if (example?.ref) keys.unshift(example.ref);
       if (page.result.rows.some(row => row.anisotropy > 0)) keys.push('hellinger');
+      if (page.spectrum.shown.length) keys.push('welch', ...(page.spectrum.shown.some(item => item.marks.di) ? ['taylor'] : []));
       if (page.result.waves.length) keys.push('bruno');
       return [...new Set(keys)];
     }
@@ -7451,8 +7684,9 @@ root.AlfvenicaResearch = Object.freeze({
         ...(page.result.waves.length ? ['Cross helicity and residual energy compare the fluctuations of flow and field in windows of 30 minutes. Fluctuations are differences from the mean of the window. The field is taken in Alfvén units with the mean proton density.'] : [])]
         .map(note => `<li>${escapeXml(note)}</li>`).join('');
       const sets = [item, ...(page.other ? [Data.sources[page.other.id]] : [])].flatMap(entry => entry.requests);
+      if (page.spectrum.shown.length) sets.push(item.fast);
       field('Datasets').innerHTML = sets.map(request => `<li>${escapeXml(request.dataset)}, ${escapeXml(request.instrument)}, ${escapeXml(request.investigator)}${request.doi ? `, ${link(`https://doi.org/${request.doi}`, `doi:${request.doi}`)}` : ''}</li>`).join('');
-      const uses = { hellinger: 'instability contours', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
+      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
       field('References').innerHTML = referenceKeys().map(key => { const paper = citation(key), use = key === example?.ref ? 'this interval' : uses[key] || ''; return `<li>${escapeXml(paper.text)}. ${link(paper.url, paper.title)}. ${escapeXml(paper.where)}.${use ? ` For ${use}.` : ''}</li>`; }).join('');
     }
 
@@ -7516,6 +7750,8 @@ root.AlfvenicaResearch = Object.freeze({
       page.windows = windows;
       renderFigure(); renderWindows();
       if (page.result.counts.used) renderTable();
+      renderSpectrum();
+      renderReferences();
       app.updateUrl();
     }
 
@@ -7776,6 +8012,194 @@ root.AlfvenicaResearch = Object.freeze({
       if (has) field('Anisotropy').innerHTML = anisotropySvg(app.plotWidth('craftAnisotropy', 270, 760), plotColors[theme()]);
     }
 
+    /* Magnetic power spectrum of the whole interval or of the marked windows. The fast field data are loaded only when asked for. */
+    const fast = () => page.request && Data.sources[page.request.sourceId].fast;
+    const spectrumRanges = () => { const marked = page.windows.filter(Boolean); return marked.length ? marked : [[page.request.start, page.request.end]]; };
+    const spectrumName = index => page.windows.some(Boolean) ? `Window ${page.windows[0] ? index + 1 : 2}` : nameOf(page.request.sourceId);
+    const spectrumColor = index => page.windows.some(Boolean) && !page.windows[0] ? 1 : index;
+    function stopSpectrum() { page.spectrum.controller?.abort('cancelled'); page.spectrum.controller = null; field('SpectrumBusy').hidden = true; }
+    function spectrumStatus(message, kind = '') { field('SpectrumStatus').textContent = message; field('SpectrumStatus').className = kind; field('SpectrumStatus').hidden = !message; }
+    const keptFast = ([start, end]) => page.spectrum.rows.find(item => covers(item, page.request.sourceId, start, end));
+    // The spectrum of one range, with the proton scales from the medians of the same range.
+    function spectrumOf([start, end]) {
+      const spectrum = Spectrum.traceSpectrum(keptFast([start, end]).rows.filter(row => row.time >= start && row.time < end));
+      return { start, end, spectrum, points: Spectrum.smooth(spectrum) };
+    }
+    function spectrumMarks([start, end]) {
+      const rows = windowRows([start, end]), median = key => Data.summarise(rows, key)?.median, V = median('V'), mach = median('machA');
+      const passing = length => V > 0 && length > 0 && mach > 1 ? V / (2 * Math.PI * length) : null;
+      // The gyrofrequency needs only the magnetic field, so it is marked also without usable plasma values.
+      return { fci: median('fci') || Data.fieldGyrofrequency(keptFast([start, end]).rows.filter(row => row.time >= start && row.time < end)), di: passing(median('di')), rhoI: passing(median('rhoI')), mach };
+    }
+    function renderSpectrum() {
+      const box = page.spectrum, item = fast();
+      field('SpectrumCard').hidden = !item;
+      if (!item) return;
+      stopSpectrum();
+      const ranges = spectrumRanges(), long = ranges.some(([start, end]) => end - start > item.maximumHours * hour), limit = Data.limitText(item);
+      let problem = long ? `The spectrum can use at most ${limit} of these data. ${page.windows.some(Boolean) ? 'Choose shorter windows.' : 'Mark a window in the figure above, or start with the middle of the interval.'}` : '';
+      const before = box.shown.map(({ start, end }) => `${start} ${end}`).join();
+      box.shown = [];
+      if (!problem && ranges.every(keptFast)) {
+        try { box.shown = ranges.map(range => ({ ...spectrumOf(range), marks: spectrumMarks(range) })); } catch (error) { problem = error.message; }
+      }
+      if (before !== box.shown.map(({ start, end }) => `${start} ${end}`).join()) box.ranges = usualRanges();
+      field('SpectrumDraw').hidden = Boolean(problem) || box.shown.length > 0;
+      field('SpectrumMiddle').hidden = !(long && !page.windows.some(Boolean));
+      field('SpectrumMiddle').textContent = `Use the middle ${limit}`;
+      field('SpectrumResult').hidden = !box.shown.length;
+      spectrumStatus(problem);
+      if (box.shown.length) drawSpectrum();
+    }
+    async function loadSpectrum() {
+      const box = page.spectrum, { sourceId } = page.request, ranges = spectrumRanges(), controller = new AbortController(), began = Date.now();
+      stopSpectrum();
+      box.controller = controller;
+      field('SpectrumDraw').hidden = true;
+      field('SpectrumBusy').hidden = false;
+      let current = '';
+      const tell = () => spectrumStatus(`${current}${Date.now() - began > 4000 ? ` ${Math.round((Date.now() - began) / 1000)} s` : ''}`);
+      const timer = setInterval(tell, 1000), limit = setTimeout(() => controller.abort('timeout'), 180e3);
+      let problem = '';
+      try {
+        for (const [index, [start, end]] of ranges.entries()) {
+          if (keptFast([start, end])) continue;
+          const rows = await Data.fetchFast(sourceId, start, end, { signal: controller.signal, onProgress: ({ step, share }) => { current = `${step === 'asking' ? 'Asking NASA CDAWeb for' : 'Loading'} the fast magnetic field${ranges.length > 1 ? ` (${index + 1} of ${ranges.length})` : ''}${share ? `, ${Math.round(share * 100)}%` : ''} …`; tell(); } });
+          if (box.controller !== controller) return;
+          // Only the last few pieces are kept: they are large.
+          box.rows = [{ sourceId, start, end, rows, retrieved: new Date() }, ...box.rows].slice(0, 3);
+        }
+      } catch (error) {
+        if (box.controller !== controller) return;
+        problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message;
+      } finally { clearInterval(timer); clearTimeout(limit); }
+      renderSpectrum();
+      renderReferences();
+      if (problem) spectrumStatus(problem, problem === 'Stopped.' ? '' : 'error');
+    }
+    // First range: a part of the curve clearly below the proton scales. The second one is left to the user.
+    function usualRanges() {
+      const { shown } = page.spectrum, scales = shown.flatMap(({ marks }) => marks.di ? [marks.di, marks.rhoI] : [marks.fci]).filter(Boolean);
+      if (!shown.length || !scales.length) return [null, null];
+      const round = value => Number(value.toPrecision(2)), highest = Math.min(Math.min(...scales) / 2, ...shown.map(({ spectrum }) => spectrum.rate / 5));
+      const lowest = Math.max(highest / 30, ...shown.map(({ points }) => points[0].frequency));
+      return [highest / lowest > 3 ? [round(lowest), round(highest)] : null, null];
+    }
+    const slopeText = fit => fit ? `${fit.slope.toFixed(2).replace('-', '−')}\u00a0±\u00a0${Math.max(.01, fit.error).toFixed(2)}` : '';
+    const rangeText = ([from, to]) => `${plain(from, 3)} to ${plain(to, 3)} Hz`;
+    const spectrumFits = () => page.spectrum.shown.map(({ spectrum }) => page.spectrum.ranges.map(range => range && Spectrum.fitSlope(spectrum, ...range)));
+    function drawSpectrum() {
+      const box = page.spectrum, fits = spectrumFits();
+      box.ranges.forEach((range, index) => { ['From', 'To'].forEach((name, side) => { field(`Slope${index + 1}${name}`).value = range ? Number(range[side].toPrecision(3)) : ''; }); field(`Slope${index + 1}Value`).textContent = range ? fits.map((all, position) => `${fits.length > 1 ? `${spectrumName(position)}: ` : ''}${slopeText(all[index]) || 'too few points'}`).join(', ') : ''; });
+      const host = field('Spectrum');
+      host.innerHTML = spectrumSvg(app.plotWidth('craftSpectrum', 270, 760), plotColors[theme()]);
+      host.querySelector('title')?.remove();
+      bindSpectrum(host.querySelector('svg'));
+      field('SpectrumNotes').innerHTML = spectrumNotes().map(note => `<li>${note}</li>`).join('');
+    }
+    function spectrumNotes() {
+      const { shown } = page.spectrum, several = shown.length > 1, notes = [];
+      const symbol = id => symbolHtml(id), all = shown.map(({ marks }, index) => ({ ...marks, name: several ? `${spectrumName(index)}: ` : '' }));
+      if (all.some(marks => marks.fci)) notes.push(`${symbol('ion-cyclotron-frequency')} marks the proton gyrofrequency${all.some(marks => marks.di) ? `. ${symbol('ion-inertial-length')} and ${symbol('ion-gyroradius')} mark the frequencies at which these lengths pass the spacecraft, <i>V</i>/(2π × length). This assumes that the flow carries the structures past faster than they change (Taylor’s hypothesis)` : ''}.`);
+      if (all.some(marks => !marks.mach)) notes.push('Without usable plasma values the proton inertial length and gyroradius are not marked.');
+      const flows = all.filter(marks => marks.mach > 1), slow = all.filter(marks => marks.mach <= 1);
+      if (flows.length) notes.push(`The flow is faster than the Alfvén speed by a factor of ${flows.map(marks => `${plain(marks.mach, 2)}${several ? ` (${marks.name.replace(': ', '').replace('W', 'w')})` : ''}`).join(' and ')}. The closer this factor is to 1, the less certain the marks of the two lengths are.`);
+      if (slow.length) notes.push(`${several && slow.length < all.length ? `In ${slow[0].name.replace(': ', '').replace('W', 'w')} the` : 'The'} flow is slower than the Alfvén speed, so Taylor’s hypothesis fails and the two lengths are not marked.`);
+      notes.push('At the highest frequencies the curve can become flat because of the noise of the instrument. Do not measure a slope there.', 'The ± value describes only how well the straight line fits. The real uncertainty of a slope is larger.');
+      if (fast().note) notes.push(escapeXml(fast().note));
+      const lost = shown.map(({ spectrum }) => 1 - spectrum.usedShare), filled = Math.max(...shown.map(({ spectrum }) => spectrum.filledShare));
+      if (Math.max(...lost) > .005) notes.push(`${several ? 'Up to ' : ''}${percentText(Math.max(...lost))} of ${several ? 'a window' : 'the interval'} is left out because of gaps in the data.`);
+      if (filled > .0005) notes.push(`Short gaps are filled with straight lines: at most ${percentText(filled)} of the values.`);
+      return notes;
+    }
+    const percentText = share => `${plain(share * 100, 2)}%`;
+    function spectrumSvg(width, colors) {
+      const { shown, ranges } = page.spectrum, fits = spectrumFits(), narrow = width < 640, left = narrow ? 52 : 66, right = narrow ? 12 : 20;
+      const rowsOf = [['fci', byKey.fci], ['di', byKey.di], ['rhoI', byKey.rhoI]].filter(([key]) => shown.some(({ marks }) => marks[key]));
+      const top = 30 + rowsOf.length * 21 + (rowsOf.length ? 6 : 0), base = top + (narrow ? 270 : 360);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const points = shown.map(item => item.points.map(point => [point.frequency, point.power]));
+      const marks = rowsOf.flatMap(([key]) => shown.map(item => item.marks[key]).filter(Boolean)), every = points.flat();
+      const range = [Math.min(...every.map(point => point[0]), ...marks) / 1.12, Math.max(...every.map(point => point[0]), ...marks) * 1.12];
+      // The line of a fit stands a little above its curve.
+      const above = 1.9, ends = fits.flatMap(all => all.flatMap((fit, position) => fit ? ranges[position].map(frequency => fit.at(frequency) * above) : []));
+      const values = [...every.map(point => point[1]), ...ends].filter(value => value > 0), extent = [Math.min(...values) / 1.6, Math.max(...values) * 1.6];
+      const x = app.axisTransform(...range, left, width - right, true), y = app.axisTransform(...extent, base, top, true);
+      const grid = axisTicks({ minimum: range[0], maximum: range[1] }, true, narrow ? 4 : 7).map(tick => `<line x1="${x(tick).toFixed(1)}" y1="${top}" x2="${x(tick).toFixed(1)}" y2="${base}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${Math.min(width - 16, x(tick)).toFixed(1)}" y="${base + 20}" text-anchor="middle"`)}`).join('')
+        + axisTicks({ minimum: extent[0], maximum: extent[1] }, true, narrow ? 5 : 7).map(tick => `<line x1="${left}" y1="${y(tick).toFixed(1)}" x2="${width - right}" y2="${y(tick).toFixed(1)}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(y(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('');
+      const decades = (low, high, steps) => { const all = []; for (let exponent = Math.floor(Math.log10(low)); exponent <= Math.log10(high); exponent += 1) steps.forEach(step => { const value = step * 10 ** exponent; if (value > low && value < high) all.push(value); }); return all; };
+      const small = [...decades(...range, [1, 2, 3, 4, 5, 6, 7, 8, 9]).map(tick => `M${x(tick).toFixed(1)},${base}v-5M${x(tick).toFixed(1)},${top}v5`), ...decades(...extent, [1]).map(tick => `M${left},${y(tick).toFixed(1)}h5M${width - right},${y(tick).toFixed(1)}h-5`)].join('');
+      // One row for every scale above the plot, so that marks close to each other can still be read.
+      const strips = rowsOf.map(([key, item], row) => text(traceSymbol(item), `x="${left - 10}" y="${34 + row * 21}" text-anchor="end"`) + shown.map(({ marks: own }, index) => {
+        if (!own[key]) return '';
+        const place = x(own[key]).toFixed(1), color = colors.series[spectrumColor(index)];
+        return `<line x1="${place}" y1="${29 + row * 21}" x2="${place}" y2="${base}" stroke="${color}" stroke-width="1.3" stroke-dasharray="1.5 4" stroke-linecap="round"/><circle cx="${place}" cy="${29 + row * 21}" r="4.2" fill="${color}"/>`;
+      }).join('')).join('');
+      const curves = points.map((curve, index) => `<path d="M${curve.filter(point => point[1] > 0).map(point => `${x(point[0]).toFixed(1)},${y(point[1]).toFixed(1)}`).join('L')}" fill="none" stroke="${colors.series[spectrumColor(index)]}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+      const lines = fits.flatMap((all, index) => all.map((fit, position) => fit ? `<path d="M${ranges[position].map(frequency => `${x(frequency).toFixed(1)},${y(fit.at(frequency) * above).toFixed(1)}`).join('L')}" stroke="${colors.text}" stroke-width="1.8" fill="none"/>` : '')).join('');
+      const legend = [];
+      shown.forEach((item, index) => {
+        const time = narrow ? `${momentText(item.start)} to ${momentText(item.end)}` : intervalText(item.start, item.end), ly = () => base + 72 + legend.length * 22;
+        legend.push(`<line x1="${left}" y1="${ly() - 5}" x2="${left + 26}" y2="${ly() - 5}" stroke="${colors.series[spectrumColor(index)]}" stroke-width="2.4"/>${text(svgEscape(`${spectrumName(index)}, ${time}`), `x="${left + 34}" y="${ly()}"`)}`);
+        fits[index].forEach((fit, position) => { if (fit) legend.push(text(svgEscape(`slope ${slopeText(fit)}, ${rangeText(ranges[position])}`), `x="${left + 34}" y="${ly()}"`)); });
+      });
+      const height = base + 60 + legend.length * 22, title = `Magnetic power spectrum, ${Data.sources[page.request.sourceId].name}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}" data-left="${left}" data-right="${width - right}" data-top="${top}" data-base="${base}" data-low="${range[0]}" data-high="${range[1]}"><title>${svgEscape(title)}</title><desc>${svgEscape(spectrumMethods())}</desc><rect width="${width}" height="${height}" fill="${colors.surface}"/>${grid}${strips}${curves}${lines}<path d="M${left},${top}V${base}H${width - right}V${top}Z${small}" fill="none" stroke="${colors.frame}"/>${text(`Power of the magnetic field (nT² Hz⁻¹)<tspan data-readout="" dx="12"></tspan>`, `x="4" y="14"`)}${text('Frequency measured at the spacecraft (Hz)', `x="${((left + width - right) / 2).toFixed(1)}" y="${base + 44}" text-anchor="middle"`)}${legend.join('')}</svg>`;
+    }
+    // Moving over the plot shows the value; dragging across it measures a slope there.
+    function bindSpectrum(svg) {
+      const make = (name, attributes) => { const element = document.createElementNS('http://www.w3.org/2000/svg', name); Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value)); svg.append(element); return element; };
+      const edge = name => Number(svg.dataset[name]), readout = svg.querySelector('[data-readout]');
+      const line = make('line', { y1: edge('top'), y2: edge('base'), class: 'plot-crosshair', visibility: 'hidden' }), band = make('rect', { y: edge('top'), height: edge('base') - edge('top'), class: 'craft-band', visibility: 'hidden' });
+      const at = event => { const frame = svg.getBoundingClientRect(); return Math.min(edge('right'), Math.max(edge('left'), (event.clientX - frame.left) * svg.viewBox.baseVal.width / frame.width)); };
+      const toFrequency = position => edge('low') * (edge('high') / edge('low')) ** ((position - edge('left')) / (edge('right') - edge('left')));
+      let from = null;
+      const hide = () => { line.setAttribute('visibility', 'hidden'); readout.textContent = ''; };
+      const show = event => {
+        const position = at(event), frequency = toFrequency(position);
+        line.setAttribute('x1', position); line.setAttribute('x2', position); line.setAttribute('visibility', 'visible');
+        if (svg.viewBox.baseVal.width > 600) readout.textContent = `${plain(frequency, 3)} Hz: ${page.spectrum.shown.map(({ points }) => { const last = points[points.length - 1]; if (frequency < points[0].frequency / 1.1 || frequency > last.frequency * 1.1) return '–'; return plain(points.reduce((best, point) => Math.abs(Math.log(point.frequency / frequency)) < Math.abs(Math.log(best.frequency / frequency)) ? point : best).power, 3); }).join(', ')}`;
+        if (from !== null) { band.setAttribute('x', Math.min(from, position)); band.setAttribute('width', Math.abs(position - from)); band.setAttribute('visibility', 'visible'); }
+      };
+      svg.addEventListener('pointerdown', event => { if (event.button) return; from = at(event); svg.setPointerCapture?.(event.pointerId); show(event); });
+      svg.addEventListener('mousedown', event => { if (event.button) return; event.preventDefault(); document.activeElement?.blur?.(); getSelection()?.removeAllRanges(); });
+      svg.addEventListener('pointermove', show);
+      svg.addEventListener('pointerleave', () => { if (from === null) hide(); });
+      svg.addEventListener('pointercancel', () => { from = null; band.setAttribute('visibility', 'hidden'); hide(); });
+      svg.addEventListener('pointerup', event => {
+        const begin = from, finish = at(event);
+        from = null;
+        band.setAttribute('visibility', 'hidden');
+        if (begin === null || Math.abs(finish - begin) < 8) return;
+        const range = [begin, finish].sort((a, b) => a - b).map(position => Number(toFrequency(position).toPrecision(3))), [first, second] = page.spectrum.ranges;
+        page.spectrum.ranges = first ? [first, range] : [range, second];
+        slopeProblem('');
+        drawSpectrum();
+      });
+    }
+    function slopeProblem(text) { field('SlopeError').textContent = text; field('SlopeError').hidden = !text; }
+    function readSlopes() {
+      const next = [1, 2].map(index => {
+        const [from, to] = ['From', 'To'].map(name => field(`Slope${index}${name}`).value.trim().replace(',', '.'));
+        if (!from && !to) return null;
+        return Number(from) > 0 && Number(to) > Number(from) && Number.isFinite(Number(to)) ? [Number(from), Number(to)] : undefined;
+      });
+      const wrong = next.indexOf(undefined);
+      slopeProblem(wrong < 0 ? '' : `Range ${wrong + 1} needs two frequencies above zero, the lower one first.`);
+      if (wrong < 0) { page.spectrum.ranges = next; drawSpectrum(); }
+    }
+    function spectrumMethods() {
+      const { shown, ranges } = page.spectrum, item = fast(), fits = spectrumFits();
+      const each = shown.map(({ start, end, spectrum }, index) => `${shown.length > 1 ? `${spectrumName(index)}, ` : ''}${intervalText(start, end)}: ${spectrum.segments} segments of ${durationText(spectrum.length / spectrum.rate * 1e3)}${fits[index].map((fit, position) => fit ? `, slope ${slopeText(fit)} between ${plain(ranges[position][0], 3)} and ${plain(ranges[position][1], 3)} Hz` : '').join('')}`).join('; ');
+      const marks = shown.some(item => item.marks.di) ? ` The proton inertial length and gyroradius are placed at the frequency V/(2π × length), following Taylor (1938).` : '';
+      return `The magnetic power spectrum is the sum of the spectra of the three field components (trace) of ${item.dataset}${item.doi ? ` (https://doi.org/${item.doi})` : ''}, ${plain(shown[0].spectrum.rate, 3)} values per second. It was calculated with the method of Welch (1967): segments that overlap by at least half, the mean and the straight trend of each removed, a Hann window, and the average over all segments. ${each}. ${fits.some(all => all.some(Boolean)) ? 'The slopes come from straight lines on logarithmic axes, fitted to the spectrum averaged in 20 steps per decade; the ± value describes only the scatter around the line.' : ''}${marks}`;
+    }
+    function spectrumCsv() {
+      const { shown } = page.spectrum;
+      return [...[spectrumMethods(), 'number_of_values: how many frequencies of the full spectrum are averaged in this row.', `Link: ${shareUrl()}`].map(line => `# ${line}`), `${shown.length > 1 ? 'window,' : ''}frequency_Hz,power_nT2_per_Hz,number_of_values`,
+        ...shown.flatMap(({ points }, index) => points.map(point => `${shown.length > 1 ? `${spectrumName(index).slice(-1)},` : ''}${Number(point.frequency.toPrecision(6))},${Number(point.power.toPrecision(6))},${point.count}`))].join('\n') + '\n';
+    }
+
     /* Taking results away */
     function summaryPhrase(rows, waves) {
       const wave = (key, label) => { const value = Data.summarise(waves, key); return value ? `${label} = ${plain(value.median, 2)} (${plain(value.low, 2)} to ${plain(value.high, 2)})` : ''; };
@@ -7797,13 +8221,13 @@ root.AlfvenicaResearch = Object.freeze({
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
     function csvText() {
       const marked = page.windows.map((range, index) => range && { name: `window_${index + 1}`, range }).filter(Boolean);
       const used = new Map(page.result.rows.map(row => [row.time, row])), all = page.result.field.map(row => ({ ...row, ...used.get(row.time) }));
-      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
+      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['TePerp', 'T_e_perpendicular_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
         .filter(([key]) => all.some(row => Number.isFinite(row[key])));
       const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), `${marked.length ? 'used = 1: the plasma values of this measurement passed the checks. window_1 and window_2: 1 when the measurement lies in this window. The medians of a window use its measurements with used = 1.' : 'used = 1: this measurement is used in the medians.'} used = 0: only ${fieldText('is', 'are')} given.`, `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
       const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0, ...marked.map(({ range }) => row.time >= range[0] && row.time < range[1] ? 1 : 0)].join(','));
@@ -7908,6 +8332,16 @@ root.AlfvenicaResearch = Object.freeze({
       field('Svg').addEventListener('click', () => downloadTextFile(`${fileStem()}.svg`, forPrint(figureSvg(1040, plotColors.light, true)), 'image/svg+xml;charset=utf-8'));
       field('Methods').addEventListener('click', () => copyText(methodsText(), 'Methods text copied'));
       field('Bibtex').addEventListener('click', () => downloadTextFile(`${fileStem()}-references.bib`, bibtex(referenceKeys()), 'text/plain;charset=utf-8'));
+      field('SpectrumDraw').addEventListener('click', loadSpectrum);
+      field('SpectrumStop').addEventListener('click', () => page.spectrum.controller?.abort('cancelled'));
+      field('SpectrumMiddle').addEventListener('click', () => {
+        const { start, end } = page.request, half = fast().maximumHours * hour / 2, middle = Math.round((start + end) / 2 / minute) * minute;
+        setWindows([[middle - half, middle + half], null]);
+        loadSpectrum();
+      });
+      ['Slope1From', 'Slope1To', 'Slope2From', 'Slope2To'].forEach(name => field(name).addEventListener('change', readSlopes));
+      field('SpectrumSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-spectrum.svg`, forPrint(spectrumSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
+      field('SpectrumCsv').addEventListener('click', () => downloadTextFile(`${fileStem()}-spectrum.csv`, spectrumCsv(), 'text/csv;charset=utf-8'));
       field('AnisotropySvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-anisotropy.svg`, forPrint(anisotropySvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
     }
 
@@ -8389,15 +8823,9 @@ root.AlfvenicaResearch = Object.freeze({
       : formatQuantity(result.quantity, result.value);
     return {
       label: PageText.resultLabels[stripHtml(result.label)] || stripHtml(result.label),
-      value: result.quantity === 'text' ? outsideFit(formula) || (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
+      value: result.quantity === 'text' ? Guardrails.fitText(formula.id, currentValues(formula)) || (PageText.statusTexts[formula.id] || {})[result.value] || formatted.value : formatted.value,
       unit: formatted.unit,
     };
-  }
-  // The contours of Hellinger et al. (2006) were calculated for these values only, so nothing is said about points outside them.
-  function outsideFit(formula) {
-    if (!formula.id.startsWith('hellinger-')) return '';
-    const { beta, A } = currentValues(formula);
-    return beta < .01 || beta > 30 || A < .1 || A > 10 ? 'Outside the range of the fit' : '';
   }
   function resultRows(formula, results) {
     const main = mainResultIndex(formula, results);
@@ -9122,7 +9550,8 @@ root.AlfvenicaResearch = Object.freeze({
   // The page with all scales starts from the values that the calculators already have.
   function openScales(origin = 'These are your values from the calculators.') {
     const known = Object.entries(PlotRegistry.stateSemanticIds).filter(([, semanticId]) => state.plasma.has(semanticId));
-    known.forEach(([key, semanticId]) => { const value = state.plasma.get(semanticId); state.plotValues[key] = value; });
+    // Whatever is not known goes back to its example value, so nothing stays from an earlier interval.
+    state.plotValues = { ...PlotRegistry.defaultState, ...Object.fromEntries(known.map(([key, semanticId]) => [key, state.plasma.get(semanticId)])) };
     $('plotPresetSelect').value = 'none';
     setView('plots');
     const names = { ni:'ion density', B:'magnetic field', Te:'electron temperature', Ti:'ion temperature', V:'flow speed' };
@@ -9578,6 +10007,24 @@ root.AlfvenicaResearch = Object.freeze({
             <div id="craftTable" class="craft-table-wrap"></div>
             <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button><button id="craftScales" class="button" type="button">Show all plasma scales</button></div>
           </section>
+          <section id="craftSpectrumCard" class="card" aria-label="Magnetic power spectrum" hidden>
+            <h2>Magnetic power spectrum</h2>
+            <p class="card-line">Shows how strongly the magnetic field fluctuates at each frequency. With one or two windows marked in the figure above, each window has its own curve, for example before and after a shock. The fast field data are loaded from NASA only when you ask for the spectrum.</p>
+            <p id="craftSpectrumStatus" role="status" hidden></p>
+            <div class="plot-actions"><button id="craftSpectrumDraw" class="button button-main" type="button">Draw the spectrum</button><button id="craftSpectrumMiddle" class="button button-main" type="button" hidden></button><span id="craftSpectrumBusy" hidden><button id="craftSpectrumStop" class="button" type="button">Stop</button></span></div>
+            <div id="craftSpectrumResult" hidden>
+              <div id="craftSpectrum" class="plot-canvas craft-figure craft-anisotropy"></div>
+              <h3>Slope of the curve</h3>
+              <p class="card-line">Drag across the curve, or type two frequencies in Hz. A straight line in the figure, a little above the curve, shows each fit.</p>
+              <div class="craft-slopes">
+                <span>Range 1</span><label>from <input id="craftSlope1From" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><label>to <input id="craftSlope1To" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><output id="craftSlope1Value"></output>
+                <span>Range 2</span><label>from <input id="craftSlope2From" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><label>to <input id="craftSlope2To" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><output id="craftSlope2Value"></output>
+              </div>
+              <p id="craftSlopeError" class="calculation-error" hidden></p>
+              <ul id="craftSpectrumNotes" class="craft-notes"></ul>
+              <div class="plot-actions"><button id="craftSpectrumSvg" class="button" type="button">Download SVG</button><button id="craftSpectrumCsv" class="button" type="button">Download CSV</button></div>
+            </div>
+          </section>
           <section id="craftAnisotropyCard" class="card" aria-label="Temperature anisotropy" hidden>
             <h2>Temperature anisotropy</h2>
             <p class="card-line">Each point is one measurement. The curves are the instability contours of Hellinger et al. (2006) for a growth rate of 10⁻³ of the angular proton gyrofrequency (2π times the gyrofrequency in the table). The paper gives them for a parallel beta from 0.01 to 30 and a temperature ratio from 0.1 to 10. A point beyond a curve does not prove that the plasma is unstable.</p>
@@ -9712,6 +10159,7 @@ root.AlfvenicaResearch = Object.freeze({
             <li>For Wind and MMS, also choose the data quality. Then press “Get data”. NASA may need a minute or two.</li>
             <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
             <li>Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times. The table then compares both.</li>
+            <li>Press “Draw the spectrum” to see how strongly the magnetic field fluctuates at each frequency, for the whole interval or for each window. Drag across the curve to measure its slope.</li>
             <li>Save the results: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
           </ol>
           <p>For your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
@@ -9722,7 +10170,7 @@ root.AlfvenicaResearch = Object.freeze({
           <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
-          <p>The Spacecraft data page can compare two time windows and two spacecraft. It does not calculate power spectra, wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
+          <p>The Spacecraft data page can compare two time windows and two spacecraft, and it draws the power spectrum of the magnetic field. It does not calculate wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
           <h2>Sources and privacy</h2>
           <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>

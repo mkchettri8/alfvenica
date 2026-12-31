@@ -1,7 +1,7 @@
 /* The Spacecraft data page: choose an interval, look at the data, compare windows and take the results away. */
 (function initSpacecraftPage(root, factory) {
-  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample);
-}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example) {
+  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum) {
   'use strict';
 
   // [key, symbol, quantity, name]
@@ -64,6 +64,8 @@
     russell: ['Russell et al.', 2016, 'The Magnetospheric Multiscale Magnetometers', 'Space Sci. Rev.', '199', '189–256', '10.1007/s11214-014-0057-3', 'Russell, C. T. and others'],
     burchMission: ['Burch et al.', 2016, 'Magnetospheric Multiscale Overview and Science Objectives', 'Space Sci. Rev.', '199', '5–21', '10.1007/s11214-015-0164-9', 'Burch, J. L. and Moore, T. E. and Torbert, R. B. and Giles, B. L.'],
     hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', 'L09101', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
+    welch: ['Welch', 1967, 'The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms', 'IEEE Trans. Audio Electroacoust.', '15', '70–73', '10.1109/tau.1967.1161901', 'Welch, P.'],
+    taylor: ['Taylor', 1938, 'The Spectrum of Turbulence', 'Proc. R. Soc. Lond. A', '164', '476–490', '10.1098/rspa.1938.0032', 'Taylor, G. I.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -124,7 +126,7 @@
   function create(app) {
     const { $, escapeXml, toDisplay, unitLabel, formatNumber, symbolHtml, plotSymbol, plotColors, plotFont, copyText, downloadTextFile, showToast, useInCalculators, theme, meta, hellinger, inline } = app;
     const svgEscape = escapeXml;
-    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], controller: null, timer: null, first: false };
+    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], spectrum: { rows: [], shown: [], ranges: [null, null], controller: null }, controller: null, timer: null, first: false };
     const usual = panels.filter(panel => !panel.hidden).map(panel => panel.id);
     const visible = new Set(usual);
     const showPanels = list => { visible.clear(); (list.length ? list : usual).forEach(id => visible.add(id)); };
@@ -279,6 +281,8 @@
       page.controller?.abort();
       const controller = new AbortController();
       page.controller = controller;
+      stopSpectrum();
+      page.spectrum.shown = [];
       let kept = [page.loaded, stored()].find(item => covers(item, sourceId, start, end)) || null;
       const keptOther = page.other && page.other.id === wanted.id && page.other.shift === wanted.shift && page.other.start <= start && page.other.end >= end ? page.other : null;
       markEvent(exampleOf({ sourceId, start, end })?.id || '');
@@ -421,8 +425,9 @@
     }
     const durationText = time => time < 120e3 ? `${Number((time / 1e3).toPrecision(3))} seconds` : time < 7200e3 ? `${Number((time / 60e3).toPrecision(3))} minutes` : time < 172800e3 ? `${Number((time / 3600e3).toPrecision(3))} hours` : `${Number((time / 86400e3).toPrecision(3))} days`;
     const intervalText = (start, end) => `${Data.timeText(start)} to ${Data.timeText(end)} UTC`;
-    // “at 04:02”, with the date when the interval covers more than one day.
-    const momentText = time => `${Data.timeText(time).slice(11, 16)}${page.request.end - page.request.start > 86400e3 || dateText(page.request.start) !== dateText(page.request.end - 1) ? ` on ${dateText(time)}` : ''}`;
+    // “at 04:02”, with seconds in an interval of up to 15 minutes, and with the date when the interval covers more than one day.
+    const isBrief = () => page.request.end - page.request.start <= 900e3;
+    const momentText = time => `${new Date(isBrief() ? Math.round(time / 1e3) * 1e3 : time).toISOString().slice(11, isBrief() ? 19 : 16)}${page.request.end - page.request.start > 86400e3 || dateText(page.request.start) !== dateText(page.request.end - 1) ? ` on ${dateText(time)}` : ''}`;
     function placeText(result) {
       if (result.place) return `at (${result.place.map(value => plain(value)).join(', ')}) Earth radii in GSE`;
       const distances = result.rows.map(row => row.distance).filter(value => value > 0);
@@ -464,6 +469,7 @@
       renderFindings();
       field('Parameters').hidden = !counts.used;
       if (counts.used) renderTable();
+      renderSpectrum();
       renderAnisotropy();
       renderReferences();
     }
@@ -490,8 +496,8 @@
       if (page.other) {
         const second = Data.largestChange(page.other.result.field.filter(row => row.B > 0)), moved = page.other.shift * 60e3;
         if (page.step && large(second)) {
-          const delay = Math.round((second.time - moved - step.time) / 60e3);
-          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is about ${delay ? `${Math.abs(delay)} minute${Math.abs(delay) === 1 ? '' : 's'} ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same time as at ${nameOf(sourceId)}`}.`);
+          const unit = isBrief() ? 'second' : 'minute', delay = Math.round((second.time - moved - step.time) / (isBrief() ? 1e3 : 60e3));
+          list.push(`At ${nameOf(page.other.id)} it changes most ${when(second, moved)}, ${say(second)}. That is about ${delay ? `${Math.abs(delay)} ${unit}${Math.abs(delay) === 1 ? '' : 's'} ${delay > 0 ? 'later' : 'earlier'} than at ${nameOf(sourceId)}` : `the same time as at ${nameOf(sourceId)}`}.`);
         }
       }
       if (item.frame === 'GSM') {
@@ -543,6 +549,7 @@
       const example = exampleOf(page.request);
       if (example?.ref) keys.unshift(example.ref);
       if (page.result.rows.some(row => row.anisotropy > 0)) keys.push('hellinger');
+      if (page.spectrum.shown.length) keys.push('welch', ...(page.spectrum.shown.some(item => item.marks.di) ? ['taylor'] : []));
       if (page.result.waves.length) keys.push('bruno');
       return [...new Set(keys)];
     }
@@ -552,8 +559,9 @@
         ...(page.result.waves.length ? ['Cross helicity and residual energy compare the fluctuations of flow and field in windows of 30 minutes. Fluctuations are differences from the mean of the window. The field is taken in Alfvén units with the mean proton density.'] : [])]
         .map(note => `<li>${escapeXml(note)}</li>`).join('');
       const sets = [item, ...(page.other ? [Data.sources[page.other.id]] : [])].flatMap(entry => entry.requests);
+      if (page.spectrum.shown.length) sets.push(item.fast);
       field('Datasets').innerHTML = sets.map(request => `<li>${escapeXml(request.dataset)}, ${escapeXml(request.instrument)}, ${escapeXml(request.investigator)}${request.doi ? `, ${link(`https://doi.org/${request.doi}`, `doi:${request.doi}`)}` : ''}</li>`).join('');
-      const uses = { hellinger: 'instability contours', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
+      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
       field('References').innerHTML = referenceKeys().map(key => { const paper = citation(key), use = key === example?.ref ? 'this interval' : uses[key] || ''; return `<li>${escapeXml(paper.text)}. ${link(paper.url, paper.title)}. ${escapeXml(paper.where)}.${use ? ` For ${use}.` : ''}</li>`; }).join('');
     }
 
@@ -617,6 +625,8 @@
       page.windows = windows;
       renderFigure(); renderWindows();
       if (page.result.counts.used) renderTable();
+      renderSpectrum();
+      renderReferences();
       app.updateUrl();
     }
 
@@ -877,6 +887,194 @@
       if (has) field('Anisotropy').innerHTML = anisotropySvg(app.plotWidth('craftAnisotropy', 270, 760), plotColors[theme()]);
     }
 
+    /* Magnetic power spectrum of the whole interval or of the marked windows. The fast field data are loaded only when asked for. */
+    const fast = () => page.request && Data.sources[page.request.sourceId].fast;
+    const spectrumRanges = () => { const marked = page.windows.filter(Boolean); return marked.length ? marked : [[page.request.start, page.request.end]]; };
+    const spectrumName = index => page.windows.some(Boolean) ? `Window ${page.windows[0] ? index + 1 : 2}` : nameOf(page.request.sourceId);
+    const spectrumColor = index => page.windows.some(Boolean) && !page.windows[0] ? 1 : index;
+    function stopSpectrum() { page.spectrum.controller?.abort('cancelled'); page.spectrum.controller = null; field('SpectrumBusy').hidden = true; }
+    function spectrumStatus(message, kind = '') { field('SpectrumStatus').textContent = message; field('SpectrumStatus').className = kind; field('SpectrumStatus').hidden = !message; }
+    const keptFast = ([start, end]) => page.spectrum.rows.find(item => covers(item, page.request.sourceId, start, end));
+    // The spectrum of one range, with the proton scales from the medians of the same range.
+    function spectrumOf([start, end]) {
+      const spectrum = Spectrum.traceSpectrum(keptFast([start, end]).rows.filter(row => row.time >= start && row.time < end));
+      return { start, end, spectrum, points: Spectrum.smooth(spectrum) };
+    }
+    function spectrumMarks([start, end]) {
+      const rows = windowRows([start, end]), median = key => Data.summarise(rows, key)?.median, V = median('V'), mach = median('machA');
+      const passing = length => V > 0 && length > 0 && mach > 1 ? V / (2 * Math.PI * length) : null;
+      // The gyrofrequency needs only the magnetic field, so it is marked also without usable plasma values.
+      return { fci: median('fci') || Data.fieldGyrofrequency(keptFast([start, end]).rows.filter(row => row.time >= start && row.time < end)), di: passing(median('di')), rhoI: passing(median('rhoI')), mach };
+    }
+    function renderSpectrum() {
+      const box = page.spectrum, item = fast();
+      field('SpectrumCard').hidden = !item;
+      if (!item) return;
+      stopSpectrum();
+      const ranges = spectrumRanges(), long = ranges.some(([start, end]) => end - start > item.maximumHours * hour), limit = Data.limitText(item);
+      let problem = long ? `The spectrum can use at most ${limit} of these data. ${page.windows.some(Boolean) ? 'Choose shorter windows.' : 'Mark a window in the figure above, or start with the middle of the interval.'}` : '';
+      const before = box.shown.map(({ start, end }) => `${start} ${end}`).join();
+      box.shown = [];
+      if (!problem && ranges.every(keptFast)) {
+        try { box.shown = ranges.map(range => ({ ...spectrumOf(range), marks: spectrumMarks(range) })); } catch (error) { problem = error.message; }
+      }
+      if (before !== box.shown.map(({ start, end }) => `${start} ${end}`).join()) box.ranges = usualRanges();
+      field('SpectrumDraw').hidden = Boolean(problem) || box.shown.length > 0;
+      field('SpectrumMiddle').hidden = !(long && !page.windows.some(Boolean));
+      field('SpectrumMiddle').textContent = `Use the middle ${limit}`;
+      field('SpectrumResult').hidden = !box.shown.length;
+      spectrumStatus(problem);
+      if (box.shown.length) drawSpectrum();
+    }
+    async function loadSpectrum() {
+      const box = page.spectrum, { sourceId } = page.request, ranges = spectrumRanges(), controller = new AbortController(), began = Date.now();
+      stopSpectrum();
+      box.controller = controller;
+      field('SpectrumDraw').hidden = true;
+      field('SpectrumBusy').hidden = false;
+      let current = '';
+      const tell = () => spectrumStatus(`${current}${Date.now() - began > 4000 ? ` ${Math.round((Date.now() - began) / 1000)} s` : ''}`);
+      const timer = setInterval(tell, 1000), limit = setTimeout(() => controller.abort('timeout'), 180e3);
+      let problem = '';
+      try {
+        for (const [index, [start, end]] of ranges.entries()) {
+          if (keptFast([start, end])) continue;
+          const rows = await Data.fetchFast(sourceId, start, end, { signal: controller.signal, onProgress: ({ step, share }) => { current = `${step === 'asking' ? 'Asking NASA CDAWeb for' : 'Loading'} the fast magnetic field${ranges.length > 1 ? ` (${index + 1} of ${ranges.length})` : ''}${share ? `, ${Math.round(share * 100)}%` : ''} …`; tell(); } });
+          if (box.controller !== controller) return;
+          // Only the last few pieces are kept: they are large.
+          box.rows = [{ sourceId, start, end, rows, retrieved: new Date() }, ...box.rows].slice(0, 3);
+        }
+      } catch (error) {
+        if (box.controller !== controller) return;
+        problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message;
+      } finally { clearInterval(timer); clearTimeout(limit); }
+      renderSpectrum();
+      renderReferences();
+      if (problem) spectrumStatus(problem, problem === 'Stopped.' ? '' : 'error');
+    }
+    // First range: a part of the curve clearly below the proton scales. The second one is left to the user.
+    function usualRanges() {
+      const { shown } = page.spectrum, scales = shown.flatMap(({ marks }) => marks.di ? [marks.di, marks.rhoI] : [marks.fci]).filter(Boolean);
+      if (!shown.length || !scales.length) return [null, null];
+      const round = value => Number(value.toPrecision(2)), highest = Math.min(Math.min(...scales) / 2, ...shown.map(({ spectrum }) => spectrum.rate / 5));
+      const lowest = Math.max(highest / 30, ...shown.map(({ points }) => points[0].frequency));
+      return [highest / lowest > 3 ? [round(lowest), round(highest)] : null, null];
+    }
+    const slopeText = fit => fit ? `${fit.slope.toFixed(2).replace('-', '−')}\u00a0±\u00a0${Math.max(.01, fit.error).toFixed(2)}` : '';
+    const rangeText = ([from, to]) => `${plain(from, 3)} to ${plain(to, 3)} Hz`;
+    const spectrumFits = () => page.spectrum.shown.map(({ spectrum }) => page.spectrum.ranges.map(range => range && Spectrum.fitSlope(spectrum, ...range)));
+    function drawSpectrum() {
+      const box = page.spectrum, fits = spectrumFits();
+      box.ranges.forEach((range, index) => { ['From', 'To'].forEach((name, side) => { field(`Slope${index + 1}${name}`).value = range ? Number(range[side].toPrecision(3)) : ''; }); field(`Slope${index + 1}Value`).textContent = range ? fits.map((all, position) => `${fits.length > 1 ? `${spectrumName(position)}: ` : ''}${slopeText(all[index]) || 'too few points'}`).join(', ') : ''; });
+      const host = field('Spectrum');
+      host.innerHTML = spectrumSvg(app.plotWidth('craftSpectrum', 270, 760), plotColors[theme()]);
+      host.querySelector('title')?.remove();
+      bindSpectrum(host.querySelector('svg'));
+      field('SpectrumNotes').innerHTML = spectrumNotes().map(note => `<li>${note}</li>`).join('');
+    }
+    function spectrumNotes() {
+      const { shown } = page.spectrum, several = shown.length > 1, notes = [];
+      const symbol = id => symbolHtml(id), all = shown.map(({ marks }, index) => ({ ...marks, name: several ? `${spectrumName(index)}: ` : '' }));
+      if (all.some(marks => marks.fci)) notes.push(`${symbol('ion-cyclotron-frequency')} marks the proton gyrofrequency${all.some(marks => marks.di) ? `. ${symbol('ion-inertial-length')} and ${symbol('ion-gyroradius')} mark the frequencies at which these lengths pass the spacecraft, <i>V</i>/(2π × length). This assumes that the flow carries the structures past faster than they change (Taylor’s hypothesis)` : ''}.`);
+      if (all.some(marks => !marks.mach)) notes.push('Without usable plasma values the proton inertial length and gyroradius are not marked.');
+      const flows = all.filter(marks => marks.mach > 1), slow = all.filter(marks => marks.mach <= 1);
+      if (flows.length) notes.push(`The flow is faster than the Alfvén speed by a factor of ${flows.map(marks => `${plain(marks.mach, 2)}${several ? ` (${marks.name.replace(': ', '').replace('W', 'w')})` : ''}`).join(' and ')}. The closer this factor is to 1, the less certain the marks of the two lengths are.`);
+      if (slow.length) notes.push(`${several && slow.length < all.length ? `In ${slow[0].name.replace(': ', '').replace('W', 'w')} the` : 'The'} flow is slower than the Alfvén speed, so Taylor’s hypothesis fails and the two lengths are not marked.`);
+      notes.push('At the highest frequencies the curve can become flat because of the noise of the instrument. Do not measure a slope there.', 'The ± value describes only how well the straight line fits. The real uncertainty of a slope is larger.');
+      if (fast().note) notes.push(escapeXml(fast().note));
+      const lost = shown.map(({ spectrum }) => 1 - spectrum.usedShare), filled = Math.max(...shown.map(({ spectrum }) => spectrum.filledShare));
+      if (Math.max(...lost) > .005) notes.push(`${several ? 'Up to ' : ''}${percentText(Math.max(...lost))} of ${several ? 'a window' : 'the interval'} is left out because of gaps in the data.`);
+      if (filled > .0005) notes.push(`Short gaps are filled with straight lines: at most ${percentText(filled)} of the values.`);
+      return notes;
+    }
+    const percentText = share => `${plain(share * 100, 2)}%`;
+    function spectrumSvg(width, colors) {
+      const { shown, ranges } = page.spectrum, fits = spectrumFits(), narrow = width < 640, left = narrow ? 52 : 66, right = narrow ? 12 : 20;
+      const rowsOf = [['fci', byKey.fci], ['di', byKey.di], ['rhoI', byKey.rhoI]].filter(([key]) => shown.some(({ marks }) => marks[key]));
+      const top = 30 + rowsOf.length * 21 + (rowsOf.length ? 6 : 0), base = top + (narrow ? 270 : 360);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const points = shown.map(item => item.points.map(point => [point.frequency, point.power]));
+      const marks = rowsOf.flatMap(([key]) => shown.map(item => item.marks[key]).filter(Boolean)), every = points.flat();
+      const range = [Math.min(...every.map(point => point[0]), ...marks) / 1.12, Math.max(...every.map(point => point[0]), ...marks) * 1.12];
+      // The line of a fit stands a little above its curve.
+      const above = 1.9, ends = fits.flatMap(all => all.flatMap((fit, position) => fit ? ranges[position].map(frequency => fit.at(frequency) * above) : []));
+      const values = [...every.map(point => point[1]), ...ends].filter(value => value > 0), extent = [Math.min(...values) / 1.6, Math.max(...values) * 1.6];
+      const x = app.axisTransform(...range, left, width - right, true), y = app.axisTransform(...extent, base, top, true);
+      const grid = axisTicks({ minimum: range[0], maximum: range[1] }, true, narrow ? 4 : 7).map(tick => `<line x1="${x(tick).toFixed(1)}" y1="${top}" x2="${x(tick).toFixed(1)}" y2="${base}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${Math.min(width - 16, x(tick)).toFixed(1)}" y="${base + 20}" text-anchor="middle"`)}`).join('')
+        + axisTicks({ minimum: extent[0], maximum: extent[1] }, true, narrow ? 5 : 7).map(tick => `<line x1="${left}" y1="${y(tick).toFixed(1)}" x2="${width - right}" y2="${y(tick).toFixed(1)}" stroke="${colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(y(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('');
+      const decades = (low, high, steps) => { const all = []; for (let exponent = Math.floor(Math.log10(low)); exponent <= Math.log10(high); exponent += 1) steps.forEach(step => { const value = step * 10 ** exponent; if (value > low && value < high) all.push(value); }); return all; };
+      const small = [...decades(...range, [1, 2, 3, 4, 5, 6, 7, 8, 9]).map(tick => `M${x(tick).toFixed(1)},${base}v-5M${x(tick).toFixed(1)},${top}v5`), ...decades(...extent, [1]).map(tick => `M${left},${y(tick).toFixed(1)}h5M${width - right},${y(tick).toFixed(1)}h-5`)].join('');
+      // One row for every scale above the plot, so that marks close to each other can still be read.
+      const strips = rowsOf.map(([key, item], row) => text(traceSymbol(item), `x="${left - 10}" y="${34 + row * 21}" text-anchor="end"`) + shown.map(({ marks: own }, index) => {
+        if (!own[key]) return '';
+        const place = x(own[key]).toFixed(1), color = colors.series[spectrumColor(index)];
+        return `<line x1="${place}" y1="${29 + row * 21}" x2="${place}" y2="${base}" stroke="${color}" stroke-width="1.3" stroke-dasharray="1.5 4" stroke-linecap="round"/><circle cx="${place}" cy="${29 + row * 21}" r="4.2" fill="${color}"/>`;
+      }).join('')).join('');
+      const curves = points.map((curve, index) => `<path d="M${curve.filter(point => point[1] > 0).map(point => `${x(point[0]).toFixed(1)},${y(point[1]).toFixed(1)}`).join('L')}" fill="none" stroke="${colors.series[spectrumColor(index)]}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+      const lines = fits.flatMap((all, index) => all.map((fit, position) => fit ? `<path d="M${ranges[position].map(frequency => `${x(frequency).toFixed(1)},${y(fit.at(frequency) * above).toFixed(1)}`).join('L')}" stroke="${colors.text}" stroke-width="1.8" fill="none"/>` : '')).join('');
+      const legend = [];
+      shown.forEach((item, index) => {
+        const time = narrow ? `${momentText(item.start)} to ${momentText(item.end)}` : intervalText(item.start, item.end), ly = () => base + 72 + legend.length * 22;
+        legend.push(`<line x1="${left}" y1="${ly() - 5}" x2="${left + 26}" y2="${ly() - 5}" stroke="${colors.series[spectrumColor(index)]}" stroke-width="2.4"/>${text(svgEscape(`${spectrumName(index)}, ${time}`), `x="${left + 34}" y="${ly()}"`)}`);
+        fits[index].forEach((fit, position) => { if (fit) legend.push(text(svgEscape(`slope ${slopeText(fit)}, ${rangeText(ranges[position])}`), `x="${left + 34}" y="${ly()}"`)); });
+      });
+      const height = base + 60 + legend.length * 22, title = `Magnetic power spectrum, ${Data.sources[page.request.sourceId].name}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}" data-left="${left}" data-right="${width - right}" data-top="${top}" data-base="${base}" data-low="${range[0]}" data-high="${range[1]}"><title>${svgEscape(title)}</title><desc>${svgEscape(spectrumMethods())}</desc><rect width="${width}" height="${height}" fill="${colors.surface}"/>${grid}${strips}${curves}${lines}<path d="M${left},${top}V${base}H${width - right}V${top}Z${small}" fill="none" stroke="${colors.frame}"/>${text(`Power of the magnetic field (nT² Hz⁻¹)<tspan data-readout="" dx="12"></tspan>`, `x="4" y="14"`)}${text('Frequency measured at the spacecraft (Hz)', `x="${((left + width - right) / 2).toFixed(1)}" y="${base + 44}" text-anchor="middle"`)}${legend.join('')}</svg>`;
+    }
+    // Moving over the plot shows the value; dragging across it measures a slope there.
+    function bindSpectrum(svg) {
+      const make = (name, attributes) => { const element = document.createElementNS('http://www.w3.org/2000/svg', name); Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value)); svg.append(element); return element; };
+      const edge = name => Number(svg.dataset[name]), readout = svg.querySelector('[data-readout]');
+      const line = make('line', { y1: edge('top'), y2: edge('base'), class: 'plot-crosshair', visibility: 'hidden' }), band = make('rect', { y: edge('top'), height: edge('base') - edge('top'), class: 'craft-band', visibility: 'hidden' });
+      const at = event => { const frame = svg.getBoundingClientRect(); return Math.min(edge('right'), Math.max(edge('left'), (event.clientX - frame.left) * svg.viewBox.baseVal.width / frame.width)); };
+      const toFrequency = position => edge('low') * (edge('high') / edge('low')) ** ((position - edge('left')) / (edge('right') - edge('left')));
+      let from = null;
+      const hide = () => { line.setAttribute('visibility', 'hidden'); readout.textContent = ''; };
+      const show = event => {
+        const position = at(event), frequency = toFrequency(position);
+        line.setAttribute('x1', position); line.setAttribute('x2', position); line.setAttribute('visibility', 'visible');
+        if (svg.viewBox.baseVal.width > 600) readout.textContent = `${plain(frequency, 3)} Hz: ${page.spectrum.shown.map(({ points }) => { const last = points[points.length - 1]; if (frequency < points[0].frequency / 1.1 || frequency > last.frequency * 1.1) return '–'; return plain(points.reduce((best, point) => Math.abs(Math.log(point.frequency / frequency)) < Math.abs(Math.log(best.frequency / frequency)) ? point : best).power, 3); }).join(', ')}`;
+        if (from !== null) { band.setAttribute('x', Math.min(from, position)); band.setAttribute('width', Math.abs(position - from)); band.setAttribute('visibility', 'visible'); }
+      };
+      svg.addEventListener('pointerdown', event => { if (event.button) return; from = at(event); svg.setPointerCapture?.(event.pointerId); show(event); });
+      svg.addEventListener('mousedown', event => { if (event.button) return; event.preventDefault(); document.activeElement?.blur?.(); getSelection()?.removeAllRanges(); });
+      svg.addEventListener('pointermove', show);
+      svg.addEventListener('pointerleave', () => { if (from === null) hide(); });
+      svg.addEventListener('pointercancel', () => { from = null; band.setAttribute('visibility', 'hidden'); hide(); });
+      svg.addEventListener('pointerup', event => {
+        const begin = from, finish = at(event);
+        from = null;
+        band.setAttribute('visibility', 'hidden');
+        if (begin === null || Math.abs(finish - begin) < 8) return;
+        const range = [begin, finish].sort((a, b) => a - b).map(position => Number(toFrequency(position).toPrecision(3))), [first, second] = page.spectrum.ranges;
+        page.spectrum.ranges = first ? [first, range] : [range, second];
+        slopeProblem('');
+        drawSpectrum();
+      });
+    }
+    function slopeProblem(text) { field('SlopeError').textContent = text; field('SlopeError').hidden = !text; }
+    function readSlopes() {
+      const next = [1, 2].map(index => {
+        const [from, to] = ['From', 'To'].map(name => field(`Slope${index}${name}`).value.trim().replace(',', '.'));
+        if (!from && !to) return null;
+        return Number(from) > 0 && Number(to) > Number(from) && Number.isFinite(Number(to)) ? [Number(from), Number(to)] : undefined;
+      });
+      const wrong = next.indexOf(undefined);
+      slopeProblem(wrong < 0 ? '' : `Range ${wrong + 1} needs two frequencies above zero, the lower one first.`);
+      if (wrong < 0) { page.spectrum.ranges = next; drawSpectrum(); }
+    }
+    function spectrumMethods() {
+      const { shown, ranges } = page.spectrum, item = fast(), fits = spectrumFits();
+      const each = shown.map(({ start, end, spectrum }, index) => `${shown.length > 1 ? `${spectrumName(index)}, ` : ''}${intervalText(start, end)}: ${spectrum.segments} segments of ${durationText(spectrum.length / spectrum.rate * 1e3)}${fits[index].map((fit, position) => fit ? `, slope ${slopeText(fit)} between ${plain(ranges[position][0], 3)} and ${plain(ranges[position][1], 3)} Hz` : '').join('')}`).join('; ');
+      const marks = shown.some(item => item.marks.di) ? ` The proton inertial length and gyroradius are placed at the frequency V/(2π × length), following Taylor (1938).` : '';
+      return `The magnetic power spectrum is the sum of the spectra of the three field components (trace) of ${item.dataset}${item.doi ? ` (https://doi.org/${item.doi})` : ''}, ${plain(shown[0].spectrum.rate, 3)} values per second. It was calculated with the method of Welch (1967): segments that overlap by at least half, the mean and the straight trend of each removed, a Hann window, and the average over all segments. ${each}. ${fits.some(all => all.some(Boolean)) ? 'The slopes come from straight lines on logarithmic axes, fitted to the spectrum averaged in 20 steps per decade; the ± value describes only the scatter around the line.' : ''}${marks}`;
+    }
+    function spectrumCsv() {
+      const { shown } = page.spectrum;
+      return [...[spectrumMethods(), 'number_of_values: how many frequencies of the full spectrum are averaged in this row.', `Link: ${shareUrl()}`].map(line => `# ${line}`), `${shown.length > 1 ? 'window,' : ''}frequency_Hz,power_nT2_per_Hz,number_of_values`,
+        ...shown.flatMap(({ points }, index) => points.map(point => `${shown.length > 1 ? `${spectrumName(index).slice(-1)},` : ''}${Number(point.frequency.toPrecision(6))},${Number(point.power.toPrecision(6))},${point.count}`))].join('\n') + '\n';
+    }
+
     /* Taking results away */
     function summaryPhrase(rows, waves) {
       const wave = (key, label) => { const value = Data.summarise(waves, key); return value ? `${label} = ${plain(value.median, 2)} (${plain(value.low, 2)} to ${plain(value.high, 2)})` : ''; };
@@ -898,13 +1096,13 @@
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
     function csvText() {
       const marked = page.windows.map((range, index) => range && { name: `window_${index + 1}`, range }).filter(Boolean);
       const used = new Map(page.result.rows.map(row => [row.time, row])), all = page.result.field.map(row => ({ ...row, ...used.get(row.time) }));
-      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
+      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['TePerp', 'T_e_perpendicular_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
         .filter(([key]) => all.some(row => Number.isFinite(row[key])));
       const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), `${marked.length ? 'used = 1: the plasma values of this measurement passed the checks. window_1 and window_2: 1 when the measurement lies in this window. The medians of a window use its measurements with used = 1.' : 'used = 1: this measurement is used in the medians.'} used = 0: only ${fieldText('is', 'are')} given.`, `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
       const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0, ...marked.map(({ range }) => row.time >= range[0] && row.time < range[1] ? 1 : 0)].join(','));
@@ -1009,6 +1207,16 @@
       field('Svg').addEventListener('click', () => downloadTextFile(`${fileStem()}.svg`, forPrint(figureSvg(1040, plotColors.light, true)), 'image/svg+xml;charset=utf-8'));
       field('Methods').addEventListener('click', () => copyText(methodsText(), 'Methods text copied'));
       field('Bibtex').addEventListener('click', () => downloadTextFile(`${fileStem()}-references.bib`, bibtex(referenceKeys()), 'text/plain;charset=utf-8'));
+      field('SpectrumDraw').addEventListener('click', loadSpectrum);
+      field('SpectrumStop').addEventListener('click', () => page.spectrum.controller?.abort('cancelled'));
+      field('SpectrumMiddle').addEventListener('click', () => {
+        const { start, end } = page.request, half = fast().maximumHours * hour / 2, middle = Math.round((start + end) / 2 / minute) * minute;
+        setWindows([[middle - half, middle + half], null]);
+        loadSpectrum();
+      });
+      ['Slope1From', 'Slope1To', 'Slope2From', 'Slope2To'].forEach(name => field(name).addEventListener('change', readSlopes));
+      field('SpectrumSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-spectrum.svg`, forPrint(spectrumSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
+      field('SpectrumCsv').addEventListener('click', () => downloadTextFile(`${fileStem()}-spectrum.csv`, spectrumCsv(), 'text/csv;charset=utf-8'));
       field('AnisotropySvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-anisotropy.svg`, forPrint(anisotropySvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
     }
 

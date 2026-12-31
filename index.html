@@ -66,6 +66,7 @@
   <script src="wind-workbench.js" defer></script>
   <script src="spacecraft-data.js" defer></script>
   <script src="spacecraft-example.js" defer></script>
+  <script src="spectrum.js" defer></script>
   <script src="spacecraft-page.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -345,6 +346,24 @@
             <div id="craftTable" class="craft-table-wrap"></div>
             <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button><button id="craftScales" class="button" type="button">Show all plasma scales</button></div>
           </section>
+          <section id="craftSpectrumCard" class="card" aria-label="Magnetic power spectrum" hidden>
+            <h2>Magnetic power spectrum</h2>
+            <p class="card-line">Shows how strongly the magnetic field fluctuates at each frequency. With one or two windows marked in the figure above, each window has its own curve, for example before and after a shock. The fast field data are loaded from NASA only when you ask for the spectrum.</p>
+            <p id="craftSpectrumStatus" role="status" hidden></p>
+            <div class="plot-actions"><button id="craftSpectrumDraw" class="button button-main" type="button">Draw the spectrum</button><button id="craftSpectrumMiddle" class="button button-main" type="button" hidden></button><span id="craftSpectrumBusy" hidden><button id="craftSpectrumStop" class="button" type="button">Stop</button></span></div>
+            <div id="craftSpectrumResult" hidden>
+              <div id="craftSpectrum" class="plot-canvas craft-figure craft-anisotropy"></div>
+              <h3>Slope of the curve</h3>
+              <p class="card-line">Drag across the curve, or type two frequencies in Hz. A straight line in the figure, a little above the curve, shows each fit.</p>
+              <div class="craft-slopes">
+                <span>Range 1</span><label>from <input id="craftSlope1From" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><label>to <input id="craftSlope1To" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><output id="craftSlope1Value"></output>
+                <span>Range 2</span><label>from <input id="craftSlope2From" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><label>to <input id="craftSlope2To" class="search-input" type="text" inputmode="decimal" autocomplete="off"></label><output id="craftSlope2Value"></output>
+              </div>
+              <p id="craftSlopeError" class="calculation-error" hidden></p>
+              <ul id="craftSpectrumNotes" class="craft-notes"></ul>
+              <div class="plot-actions"><button id="craftSpectrumSvg" class="button" type="button">Download SVG</button><button id="craftSpectrumCsv" class="button" type="button">Download CSV</button></div>
+            </div>
+          </section>
           <section id="craftAnisotropyCard" class="card" aria-label="Temperature anisotropy" hidden>
             <h2>Temperature anisotropy</h2>
             <p class="card-line">Each point is one measurement. The curves are the instability contours of Hellinger et al. (2006) for a growth rate of 10⁻³ of the angular proton gyrofrequency (2π times the gyrofrequency in the table). The paper gives them for a parallel beta from 0.01 to 30 and a temperature ratio from 0.1 to 10. A point beyond a curve does not prove that the plasma is unstable.</p>
@@ -479,6 +498,7 @@
             <li>For Wind and MMS, also choose the data quality. Then press “Get data”. NASA may need a minute or two.</li>
             <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
             <li>Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times. The table then compares both.</li>
+            <li>Press “Draw the spectrum” to see how strongly the magnetic field fluctuates at each frequency, for the whole interval or for each window. Drag across the curve to measure its slope.</li>
             <li>Save the results: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
           </ol>
           <p>For your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
@@ -489,7 +509,7 @@
           <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
           <h2>What it does not do</h2>
           <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
-          <p>The Spacecraft data page can compare two time windows and two spacecraft. It does not calculate power spectra, wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
+          <p>The Spacecraft data page can compare two time windows and two spacecraft, and it draws the power spectrum of the magnetic field. It does not calculate wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
           <h2>Sources and privacy</h2>
           <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>
