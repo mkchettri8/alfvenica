@@ -4,6 +4,9 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum, Boundary, Statistics, DataFile) {
   'use strict';
 
+  // The browser does not tell whether the archive or the connection of the reader is the reason.
+  const unreachable = 'CDAWeb could not be reached. The archive of NASA may be busy, or your internet connection may be down. Wait a few minutes and try again.';
+
   // [key, symbol, quantity, name]
   const quantities = [
     ['B', 'magnetic-field-magnitude', 'magneticField', 'Magnetic field strength'],
@@ -350,7 +353,7 @@
         Object.assign(page, { tables: null, request: null, result: null, other: null });
         field('Results').hidden = true;
         if (controller.signal.aborted) status(controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter interval.' : 'Stopped.', controller.signal.reason === 'timeout' ? 'error' : '');
-        else status(error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message, 'error');
+        else status(error instanceof TypeError ? unreachable : error.message, 'error');
       } finally { clearTimeout(limit); }
     }
 
@@ -980,7 +983,7 @@
         }
       } catch (error) {
         if (box.controller !== controller) return;
-        problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message;
+        problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? unreachable : error.message;
       } finally { clearInterval(timer); clearTimeout(limit); }
       ({ Spectrum: renderSpectrum, Variance: renderVariance, Data: renderData })[card]();
       renderReferences();

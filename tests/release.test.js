@@ -224,11 +224,13 @@ const nextStandaloneHash = '2d316067ee563970fe6e1b2adb2dbaf0e6705c93f75706f2f596
 const spectrumStandaloneHash = 'c60c9e65f2e5ca0333e6ef3e53c29996e41df4fba1250327512211e40444bb5e';
 // Shock analysis, minimum variance analysis and the documentation; on the website without a release of its own.
 const boundaryStandaloneHash = '53f796c5fa883bf3e272a59ad60bfa8d24ded1d86e4ea849b6b031fdc3e47a93';
-// The version in preparation: data files, uncertainty of the medians and the scatter plot.
-const preparedStandaloneHash = '11748474550b3fea3265cd3bfa6eab322ff92974edd7d24276845feef10a02dc';
+// The website with data files, the uncertainty of the medians and the scatter plot.
+const dataFilesStandaloneHash = '11748474550b3fea3265cd3bfa6eab322ff92974edd7d24276845feef10a02dc';
+// The version in preparation: a shorter About page and two clearer texts.
+const preparedStandaloneHash = '943d19d547a930773408a254ab4b3a807ebe7a49741de723fc8cca3925568825';
 const committedStandalone = childProcess.execFileSync('git', ['show', 'HEAD:alfvenica_standalone.html'], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
 const committedHash = crypto.createHash('sha256').update(committedStandalone).digest('hex');
-assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, spectrumStandaloneHash, boundaryStandaloneHash, preparedStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
+assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, spectrumStandaloneHash, boundaryStandaloneHash, dataFilesStandaloneHash, preparedStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
 const developmentStandalone = fs.readFileSync(path.join(root, 'alfvenica_standalone.html'), 'utf8');
 assert.equal(developmentStandalone, require(path.join(root, 'build-standalone.js')).render(), 'Development standalone differs from current source generation');
 assert.equal(sha256('alfvenica_standalone.html'), preparedStandaloneHash, 'Standalone SHA differs from the generated release artifact');

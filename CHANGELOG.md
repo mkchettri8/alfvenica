@@ -42,11 +42,15 @@ All notable changes to Alfvenica are recorded here.
 - The note on the lower-hybrid frequency no longer says that the ions are magnetized.
 - For Solar Orbiter, minutes without plasma values of good quality are counted as such.
 - Times in short intervals are given with seconds.
+- The message when CDAWeb cannot be reached no longer blames only the internet connection
+  of the reader.
+- The documentation gives the right reason why the speed of the shock at Solar Orbiter
+  differs from the published one: the windows, not the averages of one minute.
 
 ### Changed
 
 - The About page is shorter. How to use Alfvenica and what it does not do are now
-  explained in the documentation.
+  explained in the documentation, and the section on why it was built is gone.
 - The known events stand in four groups, and one group is open at a time. Every event
   is a button with its name and its date, and the chosen event is dark.
 

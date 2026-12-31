@@ -726,7 +726,8 @@
             <tr><td>The same files, read with other programs</td><td>pandas, NumPy, Fortran, Octave and GDL; MATLAB, IDL and Excel themselves were not tested</td><td>the same values, times and gaps</td></tr>
             <tr><td>95% interval of a median, artificial data with a known median</td><td>95%</td><td>91 to 98% when the record is long compared with the memory of the data</td></tr>
           </tbody></table></div>
-          <p>The shock at Solar Orbiter was analysed with averages of one minute, the published one with faster data. The published direction of the magnetopause is from MMS 2, the one of Alfvenica from MMS 1.</p>
+          <p>Behind the shock at Solar Orbiter the density keeps rising for several minutes, so the speed depends on the windows. Alfvenica used one window on each side, from 1 to 6 minutes from the shock. The published speed is the mean of many windows between about 30 seconds and 5 minutes. With such windows and faster plasma data, the same formulas give 667 to 707 km/s, depending on how much is left out next to the shock.</p>
+          <p>The published direction of the magnetopause is from MMS 2, the one of Alfvenica from MMS 1.</p>
           <p>The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how the calculators are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change.</p>
         </section>
         <section id="docs-problems" class="card about-text">
@@ -762,8 +763,6 @@
           <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, made for researchers, teachers and students. It plots public spacecraft data from NASA and calculates the plasma parameters. It also has calculators in which you can type your own values. Each result comes with its units, assumptions and sources. The <a href="?view=docs">Documentation</a> explains how to use it and how it calculates.</p>
         </header>
         <div class="card about-text">
-          <h2>Why I built it</h2>
-          <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
           <h2>Sources and privacy</h2>
           <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>

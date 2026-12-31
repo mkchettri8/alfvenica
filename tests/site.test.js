@@ -265,7 +265,7 @@ assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from 
   assert.equal((html.match(/class="view active"/g) || []).length, 1, 'More than one page is open at the start');
   // The About page says that the figures are drawn without a library, so every script must be a file of the site.
   const about = html.slice(html.indexOf('id="aboutView"'), html.indexOf('</main>'));
-  assert.deepEqual([...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ['Why I built it', 'Sources and privacy', 'AI-assisted development', 'Corrections and contributions', 'How to cite'], 'Unexpected sections on the About page');
+  assert.deepEqual([...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ['Sources and privacy', 'AI-assisted development', 'Corrections and contributions', 'How to cite'], 'Unexpected sections on the About page');
   // The documentation: its sections, and a link in the contents for each of them in the same order.
   const docs = html.slice(html.indexOf('id="docsView"'), html.indexOf('id="aboutView"'));
   const contents = [...docs.matchAll(/<li><a href="#(docs-[a-z]+)">([^<]+)<\/a><\/li>/g)].map(match => [match[1], match[2]]);
