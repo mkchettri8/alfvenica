@@ -260,14 +260,22 @@ assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from 
   for (const id of wanted) assert.ok(ids.includes(id), `spacecraft-page.js references missing HTML ID: ${id}`);
   assert.ok(html.includes('data-view="data"') && html.includes('href="?view=wind"'), 'The Spacecraft data page or the link to prepared files is missing');
   // The first page is the Spacecraft data page, also before the scripts run; the menu starts with it.
-  assert.deepEqual([...html.matchAll(/class="nav-button[^"]*" type="button" data-view="([a-z]+)"/g)].map(match => match[1]), ['data', 'calculator', 'notation', 'about'], 'Unexpected order of the menu');
+  assert.deepEqual([...html.matchAll(/class="nav-button[^"]*" type="button" data-view="([a-z]+)"/g)].map(match => match[1]), ['data', 'calculator', 'notation', 'docs', 'about'], 'Unexpected order of the menu');
   assert.match(html, /<section class="view active" data-view-section="data"/, 'The first page is not the Spacecraft data page');
   assert.equal((html.match(/class="view active"/g) || []).length, 1, 'More than one page is open at the start');
   // The About page says that the figures are drawn without a library, so every script must be a file of the site.
   const about = html.slice(html.indexOf('id="aboutView"'), html.indexOf('</main>'));
-  assert.deepEqual([...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ['How to use it', 'How it works', 'Why I built it', 'What it does not do', 'Sources and privacy', 'AI-assisted development', 'Corrections and contributions', 'How to cite'], 'Unexpected sections on the About page');
-  assert.match(about, /own code, written in JavaScript, without a plotting library\./);
-  assert.match(about, /draws the power spectrum of the magnetic field\. It does not calculate wavelets, minimum variance directions or shock normals/);
+  assert.deepEqual([...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]), ['Why I built it', 'Sources and privacy', 'AI-assisted development', 'Corrections and contributions', 'How to cite'], 'Unexpected sections on the About page');
+  // The documentation: its sections, and a link in the contents for each of them in the same order.
+  const docs = html.slice(html.indexOf('id="docsView"'), html.indexOf('id="aboutView"'));
+  const contents = [...docs.matchAll(/<li><a href="#(docs-[a-z]+)">([^<]+)<\/a><\/li>/g)].map(match => [match[1], match[2]]);
+  assert.deepEqual([...docs.matchAll(/<section id="(docs-[a-z]+)"[^>]*>\s*<h2>([^<]+)<\/h2>/g)].map(match => [match[1], match[2]]), contents, 'The contents of the documentation do not agree with its sections');
+  assert.equal(contents.length, 10);
+  assert.match(docs, /own code, written in JavaScript, without a plotting library\./);
+  assert.match(docs, /It does not calculate wavelets and does not show particle distributions\./);
+  // Every button and heading that the documentation quotes exists on the page.
+  const named = [...docs.matchAll(/“([^”]+)”/g)].map(match => match[1]), everywhere = html.replace(docs, '') + pageSource;
+  for (const name of named) assert.ok(everywhere.includes(name.replace(/ 1$/, '')), `The documentation names “${name}”, which is not on the page`);
   assert.ok([...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].every(match => /^[a-z-]+\.js$/.test(match[1]) && fs.existsSync(path.join(root, match[1]))), 'A script comes from outside the site');
   // Two equal ways to begin; the spacecraft comes before the times; the choices about the figure stand above it.
   const order = ['craftOwn', 'craftKnown', 'craftSource', 'craftFrom', 'craftTo', 'craftQuality', 'craftLoad', 'craftExample', 'craftQuantities', 'craftSecond', 'craftFigure', 'craftCounts', 'craftCompare'].map(id => html.indexOf(`id="${id}"`));

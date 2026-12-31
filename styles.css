@@ -217,6 +217,36 @@ input::placeholder{color:var(--hint);opacity:1}
 .about-steps li+li{margin-top:6px}
 .about-text+.card h2{margin-bottom:6px}
 .about-identity{margin-top:22px}
+/* Documentation: the contents stand beside the text on a wide screen and stay in view. */
+.docs-shell,.docs-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.docs-main>.card{margin-top:0;scroll-margin-top:16px}
+.docs-equations th:first-child{width:220px}
+.docs-contents h2{margin-bottom:8px}
+.docs-contents ol{margin:0;padding-left:24px}
+.docs-contents li+li{margin-top:7px}
+.docs-main .craft-notes{max-width:80ch}
+.docs-main h3{margin-top:20px}
+.docs-main .craft-table-wrap{margin:12px 0}
+.docs-sources td:first-child{min-width:190px}
+.docs-sources td:nth-child(3){min-width:105px}
+/* On a phone each row of these tables is a short list instead of a wide row. */
+@media(max-width:700px){
+  .craft-table.stacked thead{display:none}
+  .craft-table.stacked tr{display:block;padding:10px 0;border-top:1px solid var(--border)}
+  .craft-table.stacked td{display:block;padding:2px 0;border:0}
+  .craft-table.stacked td:first-child{font-weight:600}
+  .craft-table.stacked td[data-label]::before{content:attr(data-label) ": ";font-weight:600}
+  .craft-table.stacked td .craft-range{display:inline;margin-left:6px;font-weight:400}
+  .craft-table.stacked td:first-child .craft-range{display:block;margin:0}
+  #craftShockTable .stacked td[data-label]::before,#craftVarianceTable .stacked td[data-label]::before{font-weight:400}
+}
+.docs-equation{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+@media(min-width:801px){.docs-main>.card{scroll-margin-top:90px}}
+@media(min-width:1180px){
+  .docs-page{max-width:1240px}
+  .docs-shell{grid-template-columns:270px minmax(0,1fr);gap:20px}
+  .docs-contents{position:sticky;top:84px}
+}
 
 /* Wind data */
 .wind-workbench h2{margin-bottom:12px}
@@ -322,6 +352,10 @@ input::placeholder{color:var(--hint);opacity:1}
 .craft-slopes{display:grid;justify-content:start;grid-template-columns:auto minmax(0,150px) minmax(0,150px) auto;gap:10px 18px;align-items:center;margin-bottom:14px}
 .craft-slopes span,.craft-slopes output{font-weight:600}
 .craft-slopes label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.craft-pick:not([hidden]){display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:600}
+.craft-pick .select{width:auto;font-weight:400}
+#craftShockTable,#craftVarianceTable{margin:10px 0 14px}
+#craftShockTable td:not(:first-child),#craftVarianceTable td{white-space:nowrap}
 .craft-notes{margin:8px 0 0;padding-left:20px}
 .craft-notes li+li{margin-top:5px}
 #craftResults h3{margin-top:20px}
@@ -342,6 +376,7 @@ input::placeholder{color:var(--hint);opacity:1}
   .header-inner{padding:10px 14px}
   .top-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .nav-button{padding:8px 4px;border-color:var(--border)}
+  .nav-button:first-child{grid-column:1/-1}
   .calculator-shell{grid-template-columns:minmax(0,1fr);padding:14px 14px 40px;gap:14px}
   .formula-browser{position:static;max-height:none;padding:14px 16px}
   .browse-toggle{display:block}

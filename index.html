@@ -67,6 +67,7 @@
   <script src="spacecraft-data.js" defer></script>
   <script src="spacecraft-example.js" defer></script>
   <script src="spectrum.js" defer></script>
+  <script src="boundary.js" defer></script>
   <script src="spacecraft-page.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -85,6 +86,7 @@
         <button class="nav-button active" type="button" data-view="data">Spacecraft data</button>
         <button class="nav-button" type="button" data-view="calculator">Calculator</button>
         <button class="nav-button" type="button" data-view="notation">Symbols</button>
+        <button class="nav-button" type="button" data-view="docs">Documentation</button>
         <button class="nav-button" type="button" data-view="about">About</button>
       </nav>
       <div class="header-controls">
@@ -276,7 +278,7 @@
       <div class="page-column craft-page">
         <header class="page-header">
           <h1 id="craftHeading">Spacecraft data</h1>
-          <p>Alfvenica is a free toolkit for space plasma physics that works in any modern web browser. Choose a known event, or a spacecraft and your own time interval. Alfvenica plots the public data from NASA and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=about">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
+          <p>Alfvenica is a free toolkit for space plasma physics that works in any modern web browser. Choose a known event, or a spacecraft and your own time interval. Alfvenica plots the public data from NASA and calculates plasma parameters such as the Alfvén speed, the proton beta and the gyroradius. <a href="?view=docs">See how to use it</a><span id="craftJump" class="craft-jump" hidden>, or <a id="craftJumpLink" href="#craftResults">go to the example</a></span>.</p>
         </header>
         <div class="craft-shell">
         <section id="craftChoice" class="card craft-choice" aria-label="Choose data">
@@ -346,6 +348,20 @@
             <div id="craftTable" class="craft-table-wrap"></div>
             <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button><button id="craftScales" class="button" type="button">Show all plasma scales</button></div>
           </section>
+          <section id="craftShockCard" class="card" aria-label="Shock analysis" hidden>
+            <h2>Shock analysis</h2>
+            <p class="card-line">Estimates the direction of a shock, its angle to the magnetic field, its speed and its Mach numbers with five published methods. In the figure above, mark a short window in front of the shock and one behind it, and leave the shock itself out.</p>
+            <p id="craftShockStatus" role="status" hidden></p>
+            <div class="plot-actions"><button id="craftShockDraw" class="button button-main" type="button">Calculate the shock</button><button id="craftShockSides" class="button" type="button">Use short windows at the largest change</button></div>
+            <div id="craftShockResult" hidden>
+              <p id="craftShockSummary" class="card-line"></p>
+              <p id="craftShockWarning" class="plot-warning" hidden></p>
+              <div id="craftShockTable" class="craft-table-wrap" role="region" aria-label="Results of the five methods" tabindex="0"></div>
+              <div id="craftShockFigure" class="plot-canvas craft-anisotropy"></div>
+              <ul id="craftShockNotes" class="craft-notes"></ul>
+              <div class="plot-actions"><button id="craftShockSvg" class="button" type="button">Download SVG</button><button id="craftShockCsv" class="button" type="button">Download CSV</button></div>
+            </div>
+          </section>
           <section id="craftSpectrumCard" class="card" aria-label="Magnetic power spectrum" hidden>
             <h2>Magnetic power spectrum</h2>
             <p class="card-line">Shows how strongly the magnetic field fluctuates at each frequency. With one or two windows marked in the figure above, each window has its own curve, for example before and after a shock. The fast field data are loaded from NASA only when you ask for the spectrum.</p>
@@ -362,6 +378,20 @@
               <p id="craftSlopeError" class="calculation-error" hidden></p>
               <ul id="craftSpectrumNotes" class="craft-notes"></ul>
               <div class="plot-actions"><button id="craftSpectrumSvg" class="button" type="button">Download SVG</button><button id="craftSpectrumCsv" class="button" type="button">Download CSV</button></div>
+            </div>
+          </section>
+          <section id="craftVarianceCard" class="card" aria-label="Minimum variance analysis" hidden>
+            <h2>Minimum variance analysis</h2>
+            <p class="card-line">Finds the direction across a thin boundary, such as a current sheet or the magnetopause, from the way the magnetic field changes. In the figure above, mark a window that holds the whole crossing. The fast field data are loaded from NASA only when you ask for them.</p>
+            <label id="craftVarianceWindowWrap" class="craft-pick" hidden>Window <select id="craftVarianceWindow" class="select"><option value="0">Window 1</option><option value="1">Window 2</option></select></label>
+            <p id="craftVarianceStatus" role="status" hidden></p>
+            <div class="plot-actions"><button id="craftVarianceDraw" class="button button-main" type="button">Find the directions</button><span id="craftVarianceBusy" hidden><button id="craftVarianceStop" class="button" type="button">Stop</button></span></div>
+            <div id="craftVarianceResult" hidden>
+              <p id="craftVarianceWarning" class="plot-warning" hidden></p>
+              <div id="craftVarianceTable" class="craft-table-wrap" role="region" aria-label="The three directions" tabindex="0"></div>
+              <div id="craftVariance" class="plot-canvas craft-anisotropy"></div>
+              <ul id="craftVarianceNotes" class="craft-notes"></ul>
+              <div class="plot-actions"><button id="craftVarianceSvg" class="button" type="button">Download SVG</button><button id="craftVarianceCsv" class="button" type="button">Download CSV</button></div>
             </div>
           </section>
           <section id="craftAnisotropyCard" class="card" aria-label="Temperature anisotropy" hidden>
@@ -484,32 +514,182 @@
       </div>
     </section>
 
+    <section id="docsView" class="view" aria-labelledby="docsHeading">
+      <div class="page-column docs-page">
+        <header class="page-header">
+          <h1 id="docsHeading">Documentation</h1>
+          <p>How to use Alfvenica, how it calculates its results, how it was checked, and what to cite in a paper.</p>
+        </header>
+        <div class="docs-shell">
+        <nav class="card docs-contents" aria-label="Contents of the documentation">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#docs-first">First analysis</a></li>
+            <li><a href="#docs-data">Data sources</a></li>
+            <li><a href="#docs-windows">Intervals and windows</a></li>
+            <li><a href="#docs-quality">Data quality</a></li>
+            <li><a href="#docs-methods">Methods and equations</a></li>
+            <li><a href="#docs-reading">How to read the results</a></li>
+            <li><a href="#docs-saving">Save and repeat an analysis</a></li>
+            <li><a href="#docs-checks">How it was checked</a></li>
+            <li><a href="#docs-problems">Problems and solutions</a></li>
+            <li><a href="#docs-citing">What to cite</a></li>
+          </ol>
+        </nav>
+        <div class="docs-main">
+        <section id="docs-first" class="card about-text">
+          <h2>First analysis</h2>
+          <p>Alfvenica works in any modern web browser. There is nothing to install, and no programming is needed. This example uses a shock that passed the Wind spacecraft on 21 January 2012.</p>
+          <ol class="about-steps">
+            <li>Open <a href="?view=data">Spacecraft data</a>. Under “Known events”, open “Shocks and storms” and click “Shock at Wind”.</li>
+            <li>Look at the figure. At about 04:02 the field strength, the density and the speed rise together.</li>
+            <li>The two shaded windows show the plasma before and after the shock. The table “Plasma parameters” gives the medians in both windows and their ratio.</li>
+            <li>Go to “Shock analysis” and press “Use short windows at the largest change”.</li>
+            <li>Compare the last line of the table. The third mixed method should give an angle of 74 ± 4° between the normal of the shock and the magnetic field, and a speed of 329 ± 7 km/s. The <a href="https://lweb.cfa.harvard.edu/shocks/wi_data/00510/wi_00510.html">shock database of the Center for Astrophysics</a> (Harvard and Smithsonian), which uses even shorter windows, gives 82 ± 1° and 326 ± 2 km/s for the same method.</li>
+            <li>Under “Save and share” you can save the figure, the values, the references and a methods text.</li>
+          </ol>
+          <h3>Your own interval</h3>
+          <ol class="about-steps">
+            <li>Press “Your interval” and choose a spacecraft or data set.</li>
+            <li>Write a start and an end, or a duration such as 6 hours. All times are in UTC.</li>
+            <li>For Wind and MMS, also choose the data quality. Then press “Get data”. NASA may need a minute or two.</li>
+            <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
+          </ol>
+          <p>If you have your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
+        </section>
+        <section id="docs-data" class="card about-text">
+          <h2>Data sources</h2>
+          <p>The data come from CDAWeb, NASA’s public archive of space physics data. The known events open quickly because their data are already stored with the site.</p>
+          <div id="docsSources" class="craft-table-wrap" role="region" aria-label="Data sources" tabindex="0"></div>
+          <p>The fast magnetic field is used for the power spectrum and the minimum variance analysis.</p>
+          <h3>Coordinates</h3>
+          <ul class="craft-notes">
+            <li>GSE: x points from the Earth to the Sun, and z points north, at a right angle to the plane of the Earth’s orbit.</li>
+            <li>GSM: x points from the Earth to the Sun, and the magnetic dipole axis of the Earth lies in the plane of x and z.</li>
+            <li>RTN: R points away from the Sun, T in the direction in which the Sun turns, and N completes the set, roughly to the north.</li>
+          </ul>
+          <p>Every data source has its own limits. They are listed under “Data, methods and references” below each analysis. Please read them before you use the numbers in a paper.</p>
+        </section>
+        <section id="docs-windows" class="card about-text">
+          <h2>Intervals and windows</h2>
+          <ul class="craft-notes">
+            <li>Write times like 2012-01-21 01:00 or 21 Jan 2012. The end can also be a duration, such as 6 hours.</li>
+            <li>An interval or a window includes its start but not its end.</li>
+            <li>Drag across the figure to mark a window, and again to mark a second one. You can also type the times under “Compare two windows”. The table then compares both windows.</li>
+            <li>“Earlier” and “Later” move by the length of the interval. “Zoom to window 1” makes the window the new interval, and “Back” returns to the one before.</li>
+            <li>A second spacecraft can be added to the figure. You move its times yourself, so that the same event falls together. Alfvenica does not calculate the travel time.</li>
+          </ul>
+        </section>
+        <section id="docs-quality" class="card about-text">
+          <h2>Data quality</h2>
+          <p>A measurement is used only when density, speed, temperature and magnetic field are all present and it passes the check of its source. The line below the figure says how many measurements are used, and why the others are not.</p>
+          <ul class="craft-notes">
+            <li>Wind: you choose between the best fits only (fit flag 10) and all fits with usable proton values (fit flags 2 to 10). Measurements with a temperature anisotropy <i>T</i><sub>⊥</sub>/<i>T</i><sub>∥</sub> below 0.1 or above 10 are always left out.</li>
+            <li>MMS: you choose between measurements without any warning and those that also carry warnings usual in thin plasma.</li>
+            <li>Parker Solar Probe: measurements with an instrument test or fault flag are left out. No flag tells when the instrument sees only a part of the protons.</li>
+            <li>Solar Orbiter: only plasma values with a quality factor below 0.2 are used, and at least 8 of them in each minute.</li>
+            <li>ACE and OMNI: missing values are left out. No quality flag is used.</li>
+          </ul>
+          <p>When the plasma and the magnetic field are measured at different rates, the faster measurements are averaged over the time of the slower ones. The table also gives the longest time between two used measurements, so that you can see gaps.</p>
+        </section>
+        <section id="docs-methods" class="card about-text">
+          <h2>Methods and equations</h2>
+          <p>Each parameter is calculated for every measurement first. The median and the 10th and 90th percentiles are taken afterwards. For this reason, the median Alfvén speed can differ a little from the Alfvén speed of the median field and density.</p>
+          <div id="docsEquations" class="craft-table-wrap" role="region" aria-label="Equations" tabindex="0"></div>
+          <p>Here <i>ω</i><sub>pi</sub> is the proton plasma frequency, <i>Ω</i><sub>ci</sub> = 2π<i>f</i><sub>ci</sub> the angular gyrofrequency, <i>v</i><sub>Ti</sub> = (<i>k</i><sub>B</sub><i>T</i>/<i>m</i><sub>p</sub>)<sup>1/2</sup> the thermal speed, <i>ρ</i> = <i>n</i><i>m</i><sub>p</sub> the mass density, <i>c</i><sub>s</sub> the sound speed and <i>v</i><sub>f</sub> the speed of the fast wave. The index s stands for a species, here the protons or the electrons.</p>
+          <p>Protons stand for all ions. The gyroradius uses the perpendicular temperature where it is measured. The calculations and the figures are made by Alfvenica’s own code, written in JavaScript, without a plotting library.</p>
+          <h3>Cross helicity and residual energy</h3>
+          <p>Both are calculated in windows of 30 minutes. The fluctuations are the differences from the mean of the window, and the magnetic field is taken in Alfvén units with the mean proton density: <b>b</b> = <b>B</b>/(<i>μ</i><sub>0</sub><i>ρ</i>)<sup>1/2</sup>. With ⟨ ⟩ for the mean over the window,</p>
+          <ul class="craft-notes">
+            <li>cross helicity <i>σ</i><sub>c</sub> = 2⟨δ<b>v</b>·δ<b>b</b>⟩ / (⟨δ<b>v</b><sup>2</sup>⟩ + ⟨δ<b>b</b><sup>2</sup>⟩)</li>
+            <li>residual energy <i>σ</i><sub>r</sub> = (⟨δ<b>v</b><sup>2</sup>⟩ − ⟨δ<b>b</b><sup>2</sup>⟩) / (⟨δ<b>v</b><sup>2</sup>⟩ + ⟨δ<b>b</b><sup>2</sup>⟩)</li>
+          </ul>
+          <h3>Temperature anisotropy</h3>
+          <p>The measurements are drawn against the parallel proton beta, with the instability contours of <a href="https://doi.org/10.1029/2006gl025925">Hellinger et al. (2006)</a>.</p>
+          <h3>Magnetic power spectrum</h3>
+          <p>The spectrum is the sum of the spectra of the three field components. It uses the method of <a href="https://doi.org/10.1109/tau.1967.1161901">Welch (1967)</a>: the data are divided into segments that overlap by at least half, the mean and the straight trend of each segment are removed, a Hann window is applied, and the spectra of all segments are averaged. The proton inertial length and gyroradius are placed at the frequency <i>V</i>/(2π × length), following <a href="https://doi.org/10.1098/rspa.1938.0032">Taylor (1938)</a>. They are marked only when the flow is faster than the Alfvén speed.</p>
+          <h3>Shock analysis</h3>
+          <p>The mean values in front of the shock (index 1) and behind it (index 2) give five estimates of its normal <b>N</b>. Here Δ is the value behind the shock minus the value in front of it.</p>
+          <ul class="craft-notes">
+            <li>Magnetic coplanarity: <b>N</b> is parallel to (<b>B</b><sub>2</sub> × <b>B</b><sub>1</sub>) × Δ<b>B</b> (<a href="https://doi.org/10.1007/bf00240575">Colburn and Sonett 1966</a>).</li>
+            <li>Velocity coplanarity: <b>N</b> is parallel to Δ<b>V</b> (<a href="https://doi.org/10.1029/ja081i013p02097">Abraham-Shrauner and Yun 1976</a>).</li>
+            <li>Mixed methods 1, 2 and 3: <b>N</b> is parallel to (<b>B</b><sub>1</sub> × Δ<b>V</b>) × Δ<b>B</b>, (<b>B</b><sub>2</sub> × Δ<b>V</b>) × Δ<b>B</b> and (Δ<b>B</b> × Δ<b>V</b>) × Δ<b>B</b> (<a href="https://doi.org/10.1029/ja077i004p00736">Abraham-Shrauner 1972</a>).</li>
+          </ul>
+          <p>The speed of the shock along <b>N</b> follows from the conservation of mass: it is Δ(<i>n</i> <b>V</b>·<b>N</b>)/Δ<i>n</i>. The ± values show how much a result typically changes when only one half of each window is used.</p>
+          <h3>Minimum variance analysis</h3>
+          <p>The directions <i>L</i>, <i>M</i> and <i>N</i> are those in which the magnetic field varies most, in between and least. They are the eigenvectors of the covariance matrix of its three components (<a href="https://doi.org/10.1029/jz072i001p00171">Sonnerup and Cahill 1967</a>). The analysis is repeated with up to a fifth of the window cut off at either end, and the page says how far the directions turn.</p>
+        </section>
+        <section id="docs-reading" class="card about-text">
+          <h2>How to read the results</h2>
+          <ul class="craft-notes">
+            <li>The 10th and 90th percentiles show how much the plasma varies. They are not the uncertainty of the median.</li>
+            <li>A point beyond an instability contour does not prove that the plasma is unstable.</li>
+            <li>The ± value of a spectral slope describes only how well the straight line fits. Do not measure a slope at the highest frequencies, where the noise of the instrument can make the curve flat.</li>
+            <li>A shock result depends on the windows. Start with about eight measurements on each side, close to the shock, and then try others. Trust the result more when the methods agree.</li>
+            <li>The direction <i>N</i> of the minimum variance analysis is well determined only when the middle variance is much larger than the smallest one and <i>N</i> hardly turns with a shorter window.</li>
+            <li>Characteristic scales are guides, not sharp limits.</li>
+          </ul>
+          <h3>What Alfvenica does not do</h3>
+          <p>It does not identify waves, and it does not decide whether a change is a shock or whether a region is unstable. It does not calculate wavelets and does not show particle distributions. It does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis. Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models.</p>
+        </section>
+        <section id="docs-saving" class="card about-text">
+          <h2>Save and repeat an analysis</h2>
+          <ul class="craft-notes">
+            <li>“Copy link” gives an address that opens the same data, quality choice and windows again. A colleague can use it to repeat your analysis. The spectrum, the shock analysis and the minimum variance analysis then need one more click.</li>
+            <li>The CSV files hold the values. Keep them for a paper, because the archive may revise its data later.</li>
+            <li>The figures are SVG files, which can be enlarged without loss. The time series is 183 mm wide and its text is about 7 points high, for two columns of a journal.</li>
+            <li>“Copy methods text” describes the data, the methods and the results in full sentences. Please check it and adapt it to your paper.</li>
+            <li>“Download references (BibTeX)” holds the papers about the instruments and the methods that you used.</li>
+          </ul>
+        </section>
+        <section id="docs-checks" class="card about-text">
+          <h2>How it was checked</h2>
+          <p>These results of Alfvenica are compared with values that others published, or with other software.</p>
+          <div class="craft-table-wrap" role="region" aria-label="Comparison with published values" tabindex="0"><table class="craft-table"><thead><tr><th>Case</th><th>Published or other software</th><th>Alfvenica</th></tr></thead><tbody>
+            <tr><td>Shock at Wind, 21 January 2012, three measurements on each side, third mixed method</td><td><a href="https://lweb.cfa.harvard.edu/shocks/wi_data/00510/wi_00510.html">82 ± 1°, 326 ± 2 km/s</a></td><td>82°, 327 km/s</td></tr>
+            <tr><td>Shock at Solar Orbiter, 3 November 2021, third mixed method</td><td><a href="https://doi.org/10.1093/mnras/stad104">45°, 692 km/s, field ratio 2.62</a></td><td>42 ± 7°, 645 ± 42 km/s, field ratio 2.63</td></tr>
+            <tr><td>Magnetopause, 16 October 2015, 13:05:40 to 13:06:09, minimum variance analysis</td><td><a href="https://doi.org/10.1126/science.aaf2939"><i>N</i> = (0.736, 0.644, −0.208)</a></td><td><i>N</i> = (0.726, 0.659, −0.199), 1.1° away</td></tr>
+            <tr><td>Slope of the magnetic spectrum, 31 May 2017, 0.37 to 2 Hz</td><td><a href="https://doi.org/10.1016/j.jastp.2026.106920">−3.48 ± 0.13</a></td><td>−3.39 ± 0.16</td></tr>
+            <tr><td>Power spectrum of the same segments</td><td>SciPy</td><td>equal to about 8 digits</td></tr>
+          </tbody></table></div>
+          <p>The shock at Solar Orbiter was analysed with averages of one minute, the published one with faster data. The published direction of the magnetopause is from MMS 2, the one of Alfvenica from MMS 1.</p>
+          <p>The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how the calculators are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change.</p>
+        </section>
+        <section id="docs-problems" class="card about-text">
+          <h2>Problems and solutions</h2>
+          <ul class="craft-notes">
+            <li>CDAWeb does not answer, or could not be reached: the archive is sometimes busy. Wait a few minutes and try again, or choose a shorter interval.</li>
+            <li>CDAWeb has no data for the interval: the instrument may have been off. Try another time or another spacecraft. MMS burst data exist only for selected short times.</li>
+            <li>Only a few measurements are used: read the reason below the figure. For Wind and MMS you can choose the wider data quality.</li>
+            <li>The spectrum or the minimum variance analysis cannot use such a long interval: mark a shorter window in the figure.</li>
+            <li>The shock analysis is missing: it needs the three components of the velocity, which are not loaded for OMNI. Choose Wind or ACE for the same time.</li>
+          </ul>
+          <p>If something looks wrong, please <a href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">report it</a> and add the link of your analysis.</p>
+        </section>
+        <section id="docs-citing" class="card about-text">
+          <h2>What to cite</h2>
+          <ul class="craft-notes">
+            <li>Alfvenica. The citation is on the page <a href="?view=about">About</a>.</li>
+            <li>The data sets, with their DOIs where they exist. They are listed below each analysis.</li>
+            <li>The papers about the instruments and the methods. “Download references (BibTeX)” gives all of them.</li>
+            <li>The archive: NASA Space Physics Data Facility (SPDF), <a href="https://doi.org/10.17616/R3P301">doi:10.17616/R3P301</a>.</li>
+          </ul>
+          <p>Please also thank the teams who measured the data. The methods text names them.</p>
+        </section>
+        </div>
+        </div>
+      </div>
+    </section>
+
     <section id="aboutView" class="view" aria-labelledby="aboutHeading">
       <div class="page-column">
         <header class="page-header">
           <h1 id="aboutHeading">About Alfvenica</h1>
-          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, made for researchers, teachers and students. It plots public spacecraft data from NASA and calculates the plasma parameters. It also has calculators in which you can type your own values. Each result comes with its units, assumptions and sources.</p>
+          <p>Alfvenica is an open-source toolkit for space and astrophysical plasma physics, made for researchers, teachers and students. It plots public spacecraft data from NASA and calculates the plasma parameters. It also has calculators in which you can type your own values. Each result comes with its units, assumptions and sources. The <a href="?view=docs">Documentation</a> explains how to use it and how it calculates.</p>
         </header>
         <div class="card about-text">
-          <h2>How to use it</h2>
-          <ol class="about-steps">
-            <li>Open <a href="?view=data">Spacecraft data</a>. Open a group of known events and click an event to load it.</li>
-            <li>For your own data, press “Your interval”. Choose a spacecraft or data set, and write a start and an end, or a duration such as 6 hours. All times are in UTC.</li>
-            <li>For Wind and MMS, also choose the data quality. Then press “Get data”. NASA may need a minute or two.</li>
-            <li>Above the figure you can choose the quantities that it shows, and add a second spacecraft.</li>
-            <li>Drag across the figure to mark a window, and again to mark a second one, for example before and after a shock. You can also type the times. The table then compares both.</li>
-            <li>Press “Draw the spectrum” to see how strongly the magnetic field fluctuates at each frequency, for the whole interval or for each window. Drag across the curve to measure its slope.</li>
-            <li>Save the results: the figure, the values as a CSV file, the references and a methods text. One button puts the medians into the calculators.</li>
-          </ol>
-          <p>For your own values, open <a href="?view=calculator">Calculator</a>, find a formula and type your numbers in the units shown.</p>
-          <h2>How it works</h2>
-          <p>Alfvenica works in any modern web browser. There is nothing to install, and no programming is needed. The spacecraft data come from CDAWeb, NASA’s public archive of space physics data. The known events open quickly because their data are already stored with the site.</p>
-          <p>Alfvenica first checks the quality of the plasma measurements. Those that are missing or do not pass are left out, and the page says how many and why. It then calculates the plasma parameters for each measurement that remains. The calculations and the figures are made by Alfvenica’s own code, written in JavaScript, without a plotting library.</p>
           <h2>Why I built it</h2>
           <p>I began developing Alfvenica while working with spacecraft observations and kinetic-Alfvén-wave problems. Repeatedly checking units, conventions, assumptions, and limiting cases was often as important as obtaining the numerical result. The toolkit grew from that practical need.</p>
-          <h2>What it does not do</h2>
-          <p>Most calculators assume one ion species and scalar temperatures, and some use fluid, reduced two-fluid, bi-Maxwellian or frozen-flow models. Characteristic scales are guides, not sharp limits. Alfvenica does not replace kinetic dispersion solvers, instrument software or an uncertainty analysis, and it does not identify waves.</p>
-          <p>The Spacecraft data page can compare two time windows and two spacecraft, and it draws the power spectrum of the magnetic field. It does not calculate wavelets, minimum variance directions or shock normals, and it does not show particle distributions.</p>
           <h2>Sources and privacy</h2>
           <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>

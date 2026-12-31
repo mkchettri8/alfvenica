@@ -20,7 +20,7 @@ is independently developed; no institutional endorsement is claimed.
 
 ## Scientific scope
 
-- Plasma parameters from public Wind, ACE, OMNI, Parker Solar Probe, Solar Orbiter and MMS data (MMS also in burst mode), with published events, two time windows, a second spacecraft, the magnetic power spectrum, and the papers to cite
+- Plasma parameters from public Wind, ACE, OMNI, Parker Solar Probe, Solar Orbiter and MMS data (MMS also in burst mode), with published events, two time windows, a second spacecraft, the magnetic power spectrum, shock analysis, minimum variance analysis, and the papers to cite
 - Characteristic frequencies and kinetic scales
 - Thermal, acoustic, Alfvénic, and magnetosonic speeds
 - Pressure, energy, and dimensionless plasma regimes
@@ -41,7 +41,8 @@ Reduced models and empirical contours are labelled explicitly. Alfvenica is a tr
 - `spacecraft-example.js` — the example of the first page: one interval of Wind data, as NASA CDAWeb gave it
 - `events/` — the data of the other known events, one file each, as NASA CDAWeb gave them; a file is opened when its event is chosen
 - `spectrum.js` — power spectrum of the magnetic field with Welch's method, and the slope of the spectrum
-- `spacecraft-page.js` — the Spacecraft data page: known events, figure, windows, second spacecraft, table, spectrum, references and downloads
+- `boundary.js` — direction, speed and Mach numbers of a shock with five methods, and minimum variance analysis
+- `spacecraft-page.js` — the Spacecraft data page: known events, figure, windows, second spacecraft, table, shock, spectrum, minimum variance, references and downloads
 - `unit-registry.js` — canonical display-unit families, conversion factors, selector descriptions, and adaptive output units
 - `symbol-registry.js` — canonical semantic symbol IDs, names, representations, definitions, units, species/index meanings, aliases, and convention-review status
 - `formula-registry.js` — formulas, semantic symbol uses and local roles, inputs, outputs, assumptions, keywords, and references

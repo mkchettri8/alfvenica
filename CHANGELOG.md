@@ -6,6 +6,16 @@ All notable changes to Alfvenica are recorded here.
 
 ### Added
 
+- Shock analysis from two windows: the normal of the shock with magnetic coplanarity,
+  velocity coplanarity and three mixed methods, its angle to the magnetic field, its
+  speed and its Mach numbers, with a drawing of the field and the flow. The results are
+  tested against artificial shocks, the shock database of the Center for Astrophysics
+  and Trotta et al. (2023).
+- Minimum variance analysis of the fast magnetic field, with the field along the three
+  directions, two hodograms, and the change of the directions with the window. It is
+  tested against the directions published by Burch et al. (2016).
+- A Documentation page with a first analysis, the data sources, the methods and
+  equations, comparisons with published results, and what to cite.
 - The power spectrum of the magnetic field, from the fast field data of Wind, ACE, Parker
   Solar Probe, Solar Orbiter and MMS. It is drawn for the interval or for each window,
   with the proton gyrofrequency, inertial length and gyroradius marked, and dragging
@@ -25,6 +35,8 @@ All notable changes to Alfvenica are recorded here.
 
 ### Changed
 
+- The About page is shorter. How to use Alfvenica and what it does not do are now
+  explained in the documentation.
 - The known events stand in four groups, and one group is open at a time. Every event
   is a button with its name and its date, and the chosen event is dark.
 

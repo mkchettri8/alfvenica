@@ -25,7 +25,7 @@
     physicsCoreSha256: 'e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756',
     formulaSmokeCount: 70,
     plotMetricCount: 28,
-    htmlIdCount: 185,
+    htmlIdCount: 225,
     repositoryUrl: 'https://github.com/mkchettri8/alfvenica',
     versionDoi: null,
     versionDoiStatus: 'PENDING',

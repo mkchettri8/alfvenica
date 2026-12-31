@@ -1,7 +1,7 @@
 /* The Spacecraft data page: choose an interval, look at the data, compare windows and take the results away. */
 (function initSpacecraftPage(root, factory) {
-  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum);
-}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum) {
+  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum, root.AlfvenicaBoundary);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum, Boundary) {
   'use strict';
 
   // [key, symbol, quantity, name]
@@ -66,6 +66,10 @@
     hellinger: ['Hellinger et al.', 2006, 'Solar wind proton temperature anisotropy: Linear theory and WIND/SWE observations', 'Geophys. Res. Lett.', '33', 'L09101', '10.1029/2006gl025925', 'Hellinger, Petr and Trávníček, Pavel and Kasper, Justin C. and Lazarus, Alan J.'],
     welch: ['Welch', 1967, 'The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms', 'IEEE Trans. Audio Electroacoust.', '15', '70–73', '10.1109/tau.1967.1161901', 'Welch, P.'],
     taylor: ['Taylor', 1938, 'The Spectrum of Turbulence', 'Proc. R. Soc. Lond. A', '164', '476–490', '10.1098/rspa.1938.0032', 'Taylor, G. I.'],
+    colburn: ['Colburn and Sonett', 1966, 'Discontinuities in the solar wind', 'Space Sci. Rev.', '5', '', '10.1007/bf00240575', 'Colburn, D.S. and Sonett, C.P.'],
+    abraham: ['Abraham-Shrauner', 1972, 'Determination of magnetohydrodynamic shock normals', 'J. Geophys. Res.', '77', '736–739', '10.1029/ja077i004p00736', 'Abraham-Shrauner, Barbara'],
+    abrahamYun: ['Abraham-Shrauner and Yun', 1976, 'Interplanetary shocks seen by Ames Plasma Probe on Pioneer 6 and 7', 'J. Geophys. Res.', '81', '2097–2102', '10.1029/ja081i013p02097', 'Abraham-Shrauner, B. and Yun, S. H.'],
+    sonnerup: ['Sonnerup and Cahill', 1967, 'Magnetopause structure and attitude from Explorer 12 observations', 'J. Geophys. Res.', '72', '171', '10.1029/jz072i001p00171', 'Sonnerup, B. U. Ö and Cahill, L. J.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -126,7 +130,7 @@
   function create(app) {
     const { $, escapeXml, toDisplay, unitLabel, formatNumber, symbolHtml, plotSymbol, plotColors, plotFont, copyText, downloadTextFile, showToast, useInCalculators, theme, meta, hellinger, inline } = app;
     const svgEscape = escapeXml;
-    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], spectrum: { rows: [], shown: [], ranges: [null, null], controller: null }, controller: null, timer: null, first: false };
+    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], fast: [], spectrum: { shown: [], ranges: [null, null], controller: null }, shock: { asked: null, shown: null }, variance: { asked: null, shown: null, controller: null }, controller: null, timer: null, first: false };
     const usual = panels.filter(panel => !panel.hidden).map(panel => panel.id);
     const visible = new Set(usual);
     const showPanels = list => { visible.clear(); (list.length ? list : usual).forEach(id => visible.add(id)); };
@@ -281,7 +285,7 @@
       page.controller?.abort();
       const controller = new AbortController();
       page.controller = controller;
-      stopSpectrum();
+      ['Spectrum', 'Variance'].forEach(stopFast);
       page.spectrum.shown = [];
       let kept = [page.loaded, stored()].find(item => covers(item, sourceId, start, end)) || null;
       const keptOther = page.other && page.other.id === wanted.id && page.other.shift === wanted.shift && page.other.start <= start && page.other.end >= end ? page.other : null;
@@ -469,7 +473,9 @@
       renderFindings();
       field('Parameters').hidden = !counts.used;
       if (counts.used) renderTable();
+      renderShock();
       renderSpectrum();
+      renderVariance();
       renderAnisotropy();
       renderReferences();
     }
@@ -534,12 +540,12 @@
       field('FindingList').innerHTML = list.map(item => `<li>${escapeXml(item)}</li>`).join('');
       field('Sides').hidden = !page.step || page.request.end - page.request.start < 20 * 1e3 * Data.sources[page.request.sourceId].cadence;
     }
-    // Windows on both sides of the largest change, each an eighth of the interval long, with one measurement left free next to it.
-    function markSides() {
-      const { start, end, sourceId } = page.request, { last, time } = page.step, free = Data.sources[sourceId].cadence * 1e3, long = (end - start) / 8;
+    // Windows on both sides of the largest change, usually each an eighth of the interval long, with one measurement left free next to it.
+    function sideWindows(long = (page.request.end - page.request.start) / 8) {
+      const { start, end, sourceId } = page.request, { last, time } = page.step, free = Data.sources[sourceId].cadence * 1e3;
       const round = value => Math.round(value / 1000) * 1000;
       const before = [round(Math.max(start, last - free - long)), round(last - free / 2)], after = [round(time + free), round(Math.min(end, time + free + long))];
-      setWindows([before, after].map(range => range[1] - range[0] >= 1000 ? range : null));
+      return [before, after].map(range => range[1] - range[0] >= 1000 ? range : null);
     }
 
     /* Sources of the data and methods used on this page */
@@ -550,6 +556,8 @@
       if (example?.ref) keys.unshift(example.ref);
       if (page.result.rows.some(row => row.anisotropy > 0)) keys.push('hellinger');
       if (page.spectrum.shown.length) keys.push('welch', ...(page.spectrum.shown.some(item => item.marks.di) ? ['taylor'] : []));
+      if (page.shock.shown) keys.push('colburn', 'abraham', 'abrahamYun');
+      if (page.variance.shown) keys.push('sonnerup');
       if (page.result.waves.length) keys.push('bruno');
       return [...new Set(keys)];
     }
@@ -559,9 +567,9 @@
         ...(page.result.waves.length ? ['Cross helicity and residual energy compare the fluctuations of flow and field in windows of 30 minutes. Fluctuations are differences from the mean of the window. The field is taken in Alfvén units with the mean proton density.'] : [])]
         .map(note => `<li>${escapeXml(note)}</li>`).join('');
       const sets = [item, ...(page.other ? [Data.sources[page.other.id]] : [])].flatMap(entry => entry.requests);
-      if (page.spectrum.shown.length) sets.push(item.fast);
+      if (page.spectrum.shown.length || page.variance.shown) sets.push(item.fast);
       field('Datasets').innerHTML = sets.map(request => `<li>${escapeXml(request.dataset)}, ${escapeXml(request.instrument)}, ${escapeXml(request.investigator)}${request.doi ? `, ${link(`https://doi.org/${request.doi}`, `doi:${request.doi}`)}` : ''}</li>`).join('');
-      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
+      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', colburn: 'the shock direction from the magnetic field', abraham: 'the mixed methods for the shock direction', abrahamYun: 'the shock direction from the flow', sonnerup: 'the minimum variance analysis', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
       field('References').innerHTML = referenceKeys().map(key => { const paper = citation(key), use = key === example?.ref ? 'this interval' : uses[key] || ''; return `<li>${escapeXml(paper.text)}. ${link(paper.url, paper.title)}. ${escapeXml(paper.where)}.${use ? ` For ${use}.` : ''}</li>`; }).join('');
     }
 
@@ -625,7 +633,9 @@
       page.windows = windows;
       renderFigure(); renderWindows();
       if (page.result.counts.used) renderTable();
+      renderShock();
       renderSpectrum();
+      renderVariance();
       renderReferences();
       app.updateUrl();
     }
@@ -650,7 +660,7 @@
 
     /* Figure */
     const minute = 60e3, hour = 60 * minute, day = 24 * hour;
-    const timeSteps = [10e3, 30e3, minute, 2 * minute, 5 * minute, 10 * minute, 15 * minute, 30 * minute, hour, 2 * hour, 3 * hour, 6 * hour, 12 * hour, day, 2 * day];
+    const timeSteps = [1e3, 2e3, 5e3, 10e3, 30e3, minute, 2 * minute, 5 * minute, 10 * minute, 15 * minute, 30 * minute, hour, 2 * hour, 3 * hour, 6 * hour, 12 * hour, day, 2 * day];
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     function timeTicks(start, end, maximum) {
       const step = timeSteps.find(value => (end - start) / value <= maximum) || timeSteps[timeSteps.length - 1];
@@ -722,8 +732,9 @@
     function traceSymbol(item) {
       if (item.id) return plotSymbol(item.id, 16);
       if (!item.letter) return '';
-      return `<tspan font-family="${app.plotSymbolFont}"><tspan font-style="italic">${item.letter}</tspan><tspan dy="3.8" font-size="12.4">${axisNames()[item.index]}</tspan><tspan dy="-3.8">\u200b</tspan></tspan>`;
+      return indexed(item.letter, axisNames()[item.index]);
     }
+    const indexed = (letter, index) => `<tspan font-family="${app.plotSymbolFont}"><tspan font-style="italic">${letter}</tspan><tspan dy="3.8" font-size="12.4">${index}</tspan><tspan dy="-3.8">\u200b</tspan></tspan>`;
 
     // `print`: the downloaded file. At 183 mm, two columns of a journal, its text is 7 points high and its panels carry letters.
     const printScale = 183 / 1040;
@@ -892,9 +903,11 @@
     const spectrumRanges = () => { const marked = page.windows.filter(Boolean); return marked.length ? marked : [[page.request.start, page.request.end]]; };
     const spectrumName = index => page.windows.some(Boolean) ? `Window ${page.windows[0] ? index + 1 : 2}` : nameOf(page.request.sourceId);
     const spectrumColor = index => page.windows.some(Boolean) && !page.windows[0] ? 1 : index;
-    function stopSpectrum() { page.spectrum.controller?.abort('cancelled'); page.spectrum.controller = null; field('SpectrumBusy').hidden = true; }
-    function spectrumStatus(message, kind = '') { field('SpectrumStatus').textContent = message; field('SpectrumStatus').className = kind; field('SpectrumStatus').hidden = !message; }
-    const keptFast = ([start, end]) => page.spectrum.rows.find(item => covers(item, page.request.sourceId, start, end));
+    // The spectrum and the minimum variance analysis use the same fast data; each has its own card with a button and a status line.
+    const boxes = { Spectrum: page.spectrum, Variance: page.variance };
+    function stopFast(card) { boxes[card].controller?.abort('cancelled'); boxes[card].controller = null; field(`${card}Busy`).hidden = true; }
+    function fastStatus(card, message, kind = '') { const line = field(`${card}Status`); line.textContent = message; line.className = kind; line.hidden = !message; }
+    const keptFast = ([start, end]) => page.fast.find(item => covers(item, page.request.sourceId, start, end));
     // The spectrum of one range, with the proton scales from the medians of the same range.
     function spectrumOf([start, end]) {
       const spectrum = Spectrum.traceSpectrum(keptFast([start, end]).rows.filter(row => row.time >= start && row.time < end));
@@ -910,7 +923,7 @@
       const box = page.spectrum, item = fast();
       field('SpectrumCard').hidden = !item;
       if (!item) return;
-      stopSpectrum();
+      stopFast('Spectrum');
       const ranges = spectrumRanges(), long = ranges.some(([start, end]) => end - start > item.maximumHours * hour), limit = Data.limitText(item);
       let problem = long ? `The spectrum can use at most ${limit} of these data. ${page.windows.some(Boolean) ? 'Choose shorter windows.' : 'Mark a window in the figure above, or start with the middle of the interval.'}` : '';
       const before = box.shown.map(({ start, end }) => `${start} ${end}`).join();
@@ -923,17 +936,17 @@
       field('SpectrumMiddle').hidden = !(long && !page.windows.some(Boolean));
       field('SpectrumMiddle').textContent = `Use the middle ${limit}`;
       field('SpectrumResult').hidden = !box.shown.length;
-      spectrumStatus(problem);
+      fastStatus('Spectrum', problem);
       if (box.shown.length) drawSpectrum();
     }
-    async function loadSpectrum() {
-      const box = page.spectrum, { sourceId } = page.request, ranges = spectrumRanges(), controller = new AbortController(), began = Date.now();
-      stopSpectrum();
+    async function loadFast(card, ranges) {
+      const box = boxes[card], { sourceId } = page.request, controller = new AbortController(), began = Date.now();
+      stopFast(card);
       box.controller = controller;
-      field('SpectrumDraw').hidden = true;
-      field('SpectrumBusy').hidden = false;
+      field(`${card}Draw`).hidden = true;
+      field(`${card}Busy`).hidden = false;
       let current = '';
-      const tell = () => spectrumStatus(`${current}${Date.now() - began > 4000 ? ` ${Math.round((Date.now() - began) / 1000)} s` : ''}`);
+      const tell = () => fastStatus(card, `${current}${Date.now() - began > 4000 ? ` ${Math.round((Date.now() - began) / 1000)} s` : ''}`);
       const timer = setInterval(tell, 1000), limit = setTimeout(() => controller.abort('timeout'), 180e3);
       let problem = '';
       try {
@@ -942,16 +955,17 @@
           const rows = await Data.fetchFast(sourceId, start, end, { signal: controller.signal, onProgress: ({ step, share }) => { current = `${step === 'asking' ? 'Asking NASA CDAWeb for' : 'Loading'} the fast magnetic field${ranges.length > 1 ? ` (${index + 1} of ${ranges.length})` : ''}${share ? `, ${Math.round(share * 100)}%` : ''} …`; tell(); } });
           if (box.controller !== controller) return;
           // Only the last few pieces are kept: they are large.
-          box.rows = [{ sourceId, start, end, rows, retrieved: new Date() }, ...box.rows].slice(0, 3);
+          page.fast = [{ sourceId, start, end, rows, retrieved: new Date() }, ...page.fast].slice(0, 3);
         }
       } catch (error) {
         if (box.controller !== controller) return;
         problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message;
       } finally { clearInterval(timer); clearTimeout(limit); }
-      renderSpectrum();
+      if (card === 'Spectrum') renderSpectrum(); else renderVariance();
       renderReferences();
-      if (problem) spectrumStatus(problem, problem === 'Stopped.' ? '' : 'error');
+      if (problem) fastStatus(card, problem, problem === 'Stopped.' ? '' : 'error');
     }
+    const loadSpectrum = () => loadFast('Spectrum', spectrumRanges());
     // First range: a part of the curve clearly below the proton scales. The second one is left to the user.
     function usualRanges() {
       const { shown } = page.spectrum, scales = shown.flatMap(({ marks }) => marks.di ? [marks.di, marks.rhoI] : [marks.fci]).filter(Boolean);
@@ -1075,6 +1089,199 @@
         ...shown.flatMap(({ points }, index) => points.map(point => `${shown.length > 1 ? `${spectrumName(index).slice(-1)},` : ''}${Number(point.frequency.toPrecision(6))},${Number(point.power.toPrecision(6))},${point.count}`))].join('\n') + '\n';
     }
 
+    /* Shock analysis from the two marked windows. It is calculated only when asked for: two windows can also be compared for other reasons. */
+    const shockMethodNames = { magnetic: 'Magnetic coplanarity', velocity: 'Velocity coplanarity', before: 'Mixed\u00a0method\u00a01', after: 'Mixed\u00a0method\u00a02', change: 'Mixed\u00a0method\u00a03' };
+    const vectorText = vector => `(${vector.map(value => (Math.abs(value) < .0005 ? 0 : value).toFixed(3).replace('-', '−')).join(', ')})`;
+    const giveOrTake = (value, change, digits) => `${value.toFixed(digits).replace('-', '−')}${change === undefined ? '' : `\u00a0±\u00a0${change.toFixed(digits)}`}`;
+    // Farther from the shock the plasma can be different, so these windows are short: about eight measurements, at least one minute.
+    const shockWindows = () => sideWindows(Math.min((page.request.end - page.request.start) / 8, Math.max(minute, 8 * Data.spacing(page.result.rows))));
+    const frameText = () => Data.sources[page.request.sourceId].frame;
+    function renderShock() {
+      const box = page.shock, two = page.windows.every(Boolean), needs = ['n', 'T', 'Vx', 'Vy', 'Vz', 'Bx', 'By', 'Bz'];
+      box.shown = null;
+      const possible = page.result.rows.some(row => needs.every(key => Number.isFinite(row[key])));
+      field('ShockCard').hidden = !possible;
+      if (!possible) return;
+      let problem = '';
+      if (two && box.asked === page.request) {
+        const [[from1, to1], [from2, to2]] = page.windows;
+        if (from1 < to2 && from2 < to1) problem = 'The two windows overlap. Mark one in front of the shock and one behind it.';
+        else try { box.shown = Boundary.shock(...page.windows.map(windowRows)); if (!shockResults().length) { box.shown = null; problem = 'The field and the flow do not change enough between these windows.'; } } catch (error) { problem = error.message; }
+      }
+      field('ShockDraw').hidden = !two || Boolean(box.shown) || Boolean(problem);
+      field('ShockSides').hidden = field('Sides').hidden || String(shockWindows()) === String(page.windows);
+      field('ShockResult').hidden = !box.shown;
+      field('ShockStatus').textContent = problem;
+      field('ShockStatus').className = problem ? 'error' : '';
+      field('ShockStatus').hidden = !problem;
+      if (box.shown) drawShock();
+    }
+    const shockResults = () => Object.entries(page.shock.shown.results).filter(([, result]) => result);
+    // The drawing uses the third mixed method: with it the field along the normal is the same on both sides.
+    const drawnShock = () => { const result = page.shock.shown.results.change; return result && Boundary.shockPlane(page.shock.shown, result) ? result : null; };
+    function drawShock() {
+      const { front, ratios, up, down, measuredElectrons } = page.shock.shown, results = shockResults(), names = [`Window ${front + 1}`, `window ${2 - front}`];
+      const factor = value => plain(value, 3);
+      field('ShockSummary').textContent = `${names[0]} is in front of the shock and ${names[1]} behind it, because its density is higher. From front to back the density changes by a factor of ${factor(ratios.n)}, the strength of the mean field by ${factor(ratios.B)} and the proton temperature by ${factor(ratios.T)}.`;
+      const mixed = ['before', 'after', 'change'].map(key => page.shock.shown.results[key]).filter(Boolean), warnings = [];
+      if (ratios.n < 1.2) warnings.push('The density changes by less than 20%, so the speed is very uncertain.');
+      if (ratios.n > 4.05) warnings.push('One shock cannot compress the plasma more than four times.');
+      if (ratios.B < 1) warnings.push('The mean field is weaker behind the boundary, so this is not a fast shock.');
+      else if (mixed.length && mixed.every(result => result.machFast < 1)) warnings.push('The flow into the boundary is slower than the fast wave, so this is not a fast shock.');
+      field('ShockWarning').textContent = warnings.join(' ');
+      field('ShockWarning').hidden = !warnings.length;
+      field('ShockTable').innerHTML = `<table class="craft-table stacked"><thead><tr><th>Method</th><th>Normal (${axisNames().join(', ')})</th><th>Angle to the field, <i>θ</i><sub>Bn</sub> (°)</th><th>Speed (km/s)</th><th>Alfvén Mach number</th><th>Fast Mach number</th></tr></thead><tbody>${results.map(([key, result]) => `<tr><td>${shockMethodNames[key]}</td><td data-label="Normal">${vectorText(result.normal)}${result.change ? `<span class="craft-range">turns by ${result.change.angle.toFixed(0)}°</span>` : ''}</td><td data-label="Angle to the field (°)">${giveOrTake(result.theta, result.change?.theta, 0)}</td><td data-label="Speed (km/s)">${giveOrTake(result.speed / 1e3, result.change && result.change.speed / 1e3, 0)}</td><td data-label="Alfvén Mach number">${giveOrTake(result.machA, result.change?.machA, 2)}</td><td data-label="Fast Mach number">${giveOrTake(result.machFast, result.change?.machFast, 2)}</td></tr>`).join('')}</tbody></table>`;
+      const plane = drawnShock(), missing = Object.keys(shockMethodNames).filter(key => !page.shock.shown.results[key]);
+      field('ShockFigure').hidden = !plane;
+      field('ShockSvg').hidden = !plane;
+      if (plane) { field('ShockFigure').innerHTML = shockSvg(app.plotWidth('craftShockFigure', 270, 760), plotColors[theme()]); field('ShockFigure').querySelector('title')?.remove(); }
+      const notes = [`The normal is the direction across the shock, in ${frameText()} coordinates. It points to the plasma in front of the shock.`,
+        `The speed is measured along the normal, ${page.request.sourceId === 'psp' ? 'in the frame of the Sun, like the flow speed' : 'as seen from the spacecraft'}. It follows from the conservation of mass.${results.some(([, result]) => result.speed < 0) ? ' A negative speed means that the wind carries the shock away against its own direction.' : ''}`,
+        results.some(([, result]) => result.change) ? 'The ± values and the turning of the normal show how much a result typically changes when only one half of each window is used. They do not contain every error.' : 'Each window has too few measurements to see how much the results change with the window.',
+        'Windows of another length can change the results much more. About eight measurements on each side, close to the shock, are a good start: farther away the plasma can be different.',
+        'The three mixed methods use the field and the flow together. Magnetic coplanarity becomes unreliable when the field is almost along the normal or almost at a right angle to it.',
+        `The fast Mach number uses an adiabatic index of 5/3 and ${measuredElectrons ? 'the measured electron temperature' : 'electrons that are as hot as the protons'}. Alpha particles are not included.`,
+        ...(plane ? ['The drawing shows the plane of the normal from the third mixed method and the field in front of the shock. The numbers above it belong to the whole field and flow.'] : []),
+        ...(missing.length ? [`Not possible with these windows: ${missing.map(key => shockMethodNames[key].toLowerCase()).join(', ')}. The field and the flow do not define a normal there.`] : []),
+        `Alfvenica does not check that the boundary is a shock. The windows hold ${number(up.count)} and ${number(down.count)} measurements in front and behind.`];
+      field('ShockNotes').innerHTML = notes.map(note => `<li>${escapeXml(note)}</li>`).join('');
+    }
+    // The shock seen in the plane of its normal and the field: field lines and flow, with angles, distances and lengths to scale.
+    function shockSvg(width, colors) {
+      const result = drawnShock(), { up, down } = page.shock.shown, plane = Boundary.shockPlane(page.shock.shown, result), narrow = width < 640;
+      const left = 1, top = narrow ? 92 : 70, right = width - 1, base = top + (narrow ? 230 : 300), middle = width / 2, center = (top + base) / 2, half = (base - top) / 2;
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const fields = [plane.fieldBefore, plane.fieldAfter], sizes = [up, down].map(state => Math.hypot(...state.B) * 1e9);
+      // Lines of the field: their distance on each side follows from its strength, because the field along the normal is the same.
+      const steep = fields.map(([along, across]) => across / (Math.abs(along) || 1e-30) * (Math.sign(along) || 1)), apart = 30 * Math.hypot(1, steep[0]);
+      const lines = steep.map((slope, side) => {
+        const edge = side ? right : left, reach = Math.ceil((half + Math.abs(slope) * width / 2) / apart);
+        let path = '';
+        for (let index = -reach; index <= reach; index += 1) {
+          const at = center + (index + .5) * apart;
+          // Only the part inside the drawing.
+          let from = middle, to = edge;
+          if (slope !== 0) {
+            const inside = [top, base].map(y => middle - (y - at) / slope), low = Math.min(...inside), high = Math.max(...inside);
+            from = Math.min(Math.max(middle, low), high); to = Math.min(Math.max(edge, low), high);
+          } else if (at < top || at > base) continue;
+          if (Math.abs(to - from) > .5 && (side ? to > from && from >= middle : to < from && from <= middle)) path += `M${from.toFixed(1)},${(at - slope * (from - middle)).toFixed(1)}L${to.toFixed(1)},${(at - slope * (to - middle)).toFixed(1)}`;
+        }
+        return path;
+      }).join('');
+      const longest = Math.max(...[plane.flowBefore, plane.flowAfter].map(flow => Math.hypot(...flow))), scale = (width / 2 - 60) * .8 / longest;
+      const arrows = [plane.flowBefore, plane.flowAfter].map(([along, across], side) => {
+        const x0 = side ? middle + 26 : middle - 26 - along * scale, y0 = center, x1 = x0 + along * scale, y1 = y0 - across * scale, angle = Math.atan2(y1 - y0, x1 - x0);
+        const head = [2.65, -2.65].map(turn => `${(x1 + 13 * Math.cos(angle + turn)).toFixed(1)},${(y1 + 13 * Math.sin(angle + turn)).toFixed(1)}`), path = `M${x0.toFixed(1)},${y0.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}M${head[0]}L${x1.toFixed(1)},${y1.toFixed(1)}L${head[1]}`;
+        return `<path d="${path}" fill="none" stroke="${colors.surface}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${colors.series[1]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }).join('');
+      const { angles } = plane, flows = plane.speeds.map(speed => speed / 1e3);
+      const heads = ['In front of the shock', 'Behind the shock'].map((name, side) => {
+        const x0 = side ? middle + 14 : 4, rows = narrow ? [`field ${plain(sizes[side], 3)} nT, ${angles[side].toFixed(0)}°`, `flow ${plain(flows[side], 3)} km/s`] : [`field ${plain(sizes[side], 3)} nT at ${angles[side].toFixed(0)}° to the normal, flow ${plain(flows[side], 3)} km/s`];
+        return text(name, `x="${x0}" y="20" font-weight="600"`) + rows.map((row, index) => text(row, `x="${x0}" y="${43 + index * 21}"`)).join('');
+      }).join('');
+      const legend = [['Magnetic field lines', `<line x1="4" y1="0" x2="30" y2="0" stroke="${colors.series[0]}" stroke-width="1.8"/>`], ['Flow, as seen from the shock', `<path d="M4,0H29M21,-6L29,0L21,6" fill="none" stroke="${colors.series[1]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`]]
+        .map(([name, sample], index) => `<g transform="translate(${narrow ? 0 : index * 210},${base + 26 + (narrow ? index * 24 : 0)})">${sample}${text(name, 'x="38" y="5"')}</g>`).join('');
+      const height = base + (narrow ? 64 : 42), title = `Shock seen in the plane of its normal and the magnetic field, ${Data.sources[page.request.sourceId].name}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}"><title>${svgEscape(title)}</title><desc>${svgEscape(shockMethods())}</desc><rect width="${width}" height="${height}" fill="${colors.surface}"/>${heads}<path d="${lines}" fill="none" stroke="${colors.series[0]}" stroke-width="1.5"/><line x1="${middle}" y1="${top}" x2="${middle}" y2="${base}" stroke="${colors.text}" stroke-width="4"/>${arrows}<rect x="${left}" y="${top}" width="${right - left}" height="${base - top}" fill="none" stroke="${colors.frame}"/>${legend}</svg>`;
+    }
+    function shockMethods() {
+      const { front, ratios, up, down, measuredElectrons } = page.shock.shown;
+      const say = shockResults().map(([key, result]) => `${shockMethodNames[key].toLowerCase()}: normal ${vectorText(result.normal)}, θ_Bn = ${giveOrTake(result.theta, result.change?.theta, 0)}°, speed ${giveOrTake(result.speed / 1e3, result.change && result.change.speed / 1e3, 0)} km s⁻¹, M_A = ${giveOrTake(result.machA, result.change?.machA, 2)}, fast Mach number ${giveOrTake(result.machFast, result.change?.machFast, 2)}`).join('; ');
+      return `The shock was analysed with mean values in front of it (window ${front + 1}, ${up.count} measurements) and behind it (window ${2 - front}, ${down.count} measurements). The density ratio is ${plain(ratios.n, 3)} and the ratio of the mean fields ${plain(ratios.B, 3)}. Its normal in ${frameText()} coordinates was calculated from magnetic coplanarity (Colburn and Sonett 1966), velocity coplanarity (Abraham-Shrauner and Yun 1976) and three mixed methods (Abraham-Shrauner 1972), and its speed along the normal from the conservation of mass. The results are ${say}. ${shockResults().some(([, result]) => result.change) ? 'The ± values are the root mean square changes when only one half of each window is used. ' : ''}The fast Mach number uses an adiabatic index of 5/3 and ${measuredElectrons ? 'the measured electron temperature' : 'an electron temperature equal to the proton temperature'}.`;
+    }
+    function shockCsv() {
+      const names = axisNames(), keys = ['theta', 'speed', 'machA', 'machFast'], value = (number, scale = 1) => Number.isFinite(number) ? Number((number * scale).toPrecision(5)) : '';
+      return [`# ${shockMethods()}`, '# change: root mean square change when only one half of each window is used.', `# Link: ${shareUrl()}`,
+        ['method', ...names.map(name => `normal_${name}_${frameText()}`), 'normal_change_deg', 'theta_Bn_deg', 'theta_Bn_change_deg', 'speed_km_s-1', 'speed_change_km_s-1', 'M_A', 'M_A_change', 'M_fast', 'M_fast_change'].join(','),
+        ...shockResults().map(([key, result]) => [key === 'magnetic' ? 'magnetic_coplanarity' : key === 'velocity' ? 'velocity_coplanarity' : `mixed_${['before', 'after', 'change'].indexOf(key) + 1}`, ...result.normal.map(item => value(item)), value(result.change?.angle), ...keys.flatMap(name => [value(result[name], name === 'speed' ? 1e-3 : 1), value(result.change?.[name], name === 'speed' ? 1e-3 : 1)])].join(','))].join('\n') + '\n';
+    }
+
+    /* Minimum variance analysis of the fast magnetic field in one window, or in the whole interval when none is marked. */
+    const varianceIndex = () => page.windows.every(Boolean) ? Number(field('VarianceWindow').value) : page.windows[1] ? 1 : 0;
+    const varianceRange = () => page.windows[varianceIndex()] || [page.request.start, page.request.end];
+    function renderVariance() {
+      const box = page.variance, item = fast();
+      box.shown = null;
+      field('VarianceCard').hidden = !item;
+      if (!item) return;
+      stopFast('Variance');
+      field('VarianceWindowWrap').hidden = !page.windows.every(Boolean);
+      const [start, end] = varianceRange();
+      let problem = end - start > item.maximumHours * hour ? `This analysis can use at most ${Data.limitText(item)} of these data. Mark a window across the boundary in the figure above.` : '';
+      if (!problem && box.asked === page.request && keptFast([start, end])) {
+        try { box.shown = { start, end, ...Boundary.minimumVariance(keptFast([start, end]).rows.filter(row => row.time >= start && row.time < end)) }; } catch (error) { problem = error.message; }
+      }
+      field('VarianceDraw').hidden = Boolean(problem) || Boolean(box.shown);
+      field('VarianceResult').hidden = !box.shown;
+      fastStatus('Variance', problem);
+      if (box.shown) drawVariance();
+    }
+    const varianceName = () => page.windows.some(Boolean) ? `Window ${varianceIndex() + 1}` : 'The interval';
+    const directionNames = { L: 'largest variance', M: 'middle variance', N: 'smallest variance' };
+    function drawVariance() {
+      const { values, mean, ratio, change, rows, spread } = page.variance.shown, unclear = ratio < 2 || change.N > 15;
+      field('VarianceWarning').textContent = unclear ? `N is not well determined here: ${ratio < 3 ? `the middle variance is only ${plain(ratio, 2)} times the smallest one` : ''}${ratio < 3 && change.N > 15 ? ', and ' : ''}${change.N > 15 ? `N turns by up to ${change.N.toFixed(0)}° with a slightly shorter window` : ''}. Compare it with other windows, or with another method.` : '';
+      field('VarianceWarning').hidden = !unclear;
+      field('VarianceTable').innerHTML = `<table class="craft-table stacked"><thead><tr><th>Direction</th><th>${axisNames().join(', ')} in ${frameText()}</th><th>Variance (nT²)</th><th>Mean field along it (nT)</th></tr></thead><tbody>${['L', 'M', 'N'].map((key, index) => `<tr><td><i>${key}</i>, ${directionNames[key]}</td><td data-label="${axisNames().join(', ')}">${vectorText(page.variance.shown[key])}</td><td data-label="Variance (nT²)">${plain(values[index], 3)}</td><td data-label="Mean field along it (nT)">${plain(mean[index], 3)}</td></tr>`).join('')}</tbody></table>`;
+      field('Variance').innerHTML = varianceSvg(app.plotWidth('craftVariance', 270, 760), plotColors[theme()]);
+      field('Variance').querySelector('title')?.remove();
+      const { size } = thinned(rows), notes = [
+        `<i>N</i> is the direction in which the field changes least. For a flat, thin boundary it is the direction across the boundary. ${varianceName()}, ${escapeXml(intervalText(page.variance.shown.start, page.variance.shown.end))}, holds ${number(rows.length)} measurements.`,
+        `The middle variance is ${plain(ratio, 2)} times the smallest one. The larger this factor, the better <i>N</i> is determined. When it is close to 1, <i>M</i> and <i>N</i> cannot be told apart.`,
+        `When up to a fifth of the window is cut off at either end, <i>N</i> turns by up to ${change.N.toFixed(0)}° and <i>L</i> by up to ${change.L.toFixed(0)}°.`,
+        `The field along <i>N</i> has a mean of ${plain(mean[2], 3)} nT and a standard deviation of ${plain(spread, 3)} nT.`,
+        `The signs are a choice, and the opposite directions would be equally right. Here <i>L</i> has a part towards the north, <i>N</i> has a part ${frameText() === 'RTN' ? 'away from' : 'towards'} the Sun, and <i>M</i> = <i>N</i> × <i>L</i>.`,
+        ...(size > 1 ? [`Each point of the curves is the mean of ${size} measurements. The calculation and the CSV file use all of them.`] : [])];
+      field('VarianceNotes').innerHTML = notes.map(note => `<li>${note}</li>`).join('');
+    }
+    // At most about 1500 points for a drawing: means of neighbouring measurements.
+    function thinned(rows) {
+      const size = Math.ceil(rows.length / 1500), points = [];
+      for (let from = 0; from < rows.length; from += size) {
+        const part = rows.slice(from, from + size);
+        points.push(Object.fromEntries(['time', 'L', 'M', 'N'].map(key => [key, part.reduce((sum, row) => sum + row[key], 0) / part.length])));
+      }
+      return { points, size };
+    }
+    function varianceSvg(width, colors, print = false) {
+      const { rows, start, end } = page.variance.shown, { points } = thinned(rows), keys = ['L', 'M', 'N'], narrow = width < 640, left = narrow ? 52 : 66, right = narrow ? 12 : 20, top = 36, base = top + (narrow ? 130 : 170);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const letter = (name, y) => print ? `<text fill="${colors.text}" font-size="16" font-weight="700" ${name}>${y}</text>` : '';
+      const limits = Object.fromEntries(keys.map(key => [key, points.reduce(([low, high], point) => [Math.min(low, point[key]), Math.max(high, point[key])], [Infinity, -Infinity])]));
+      const usual = Data.spacing(points) * 3.4, x = time => left + (time - start) / (end - start) * (width - left - right);
+      // A gap in the data also interrupts the curve.
+      const path = (across, up) => points.map((point, index) => `${!index || point.time - points[index - 1].time > usual ? 'M' : 'L'}${across(point).toFixed(1)},${up(point).toFixed(1)}`).join('');
+      const low = Math.min(...keys.map(key => limits[key][0])), high = Math.max(...keys.map(key => limits[key][1])), room = (high - low) * .07;
+      const y = app.axisTransform(low - room, high + room, base, top, false), { ticks, step } = timeTicks(start, end, narrow ? 3 : 7), levels = axisTicks({ minimum: low - room, maximum: high + room }, false);
+      const series = ticks.map(tick => `<line x1="${x(tick).toFixed(1)}" y1="${top}" x2="${x(tick).toFixed(1)}" y2="${base}" stroke="${colors.grid}"/>${text(tickText(tick, step), `x="${Math.min(width - 32, Math.max(32, x(tick))).toFixed(1)}" y="${base + 20}" text-anchor="middle"`)}`).join('')
+        + levels.map(tick => `<line x1="${left}" y1="${y(tick).toFixed(1)}" x2="${width - right}" y2="${y(tick).toFixed(1)}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(y(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('')
+        + keys.map((key, index) => `<path d="${path(point => x(point.time), point => y(point[key]))}" fill="none" stroke="${colors.series[index]}" stroke-width="1.5" stroke-linejoin="round"/><line x1="${left + index * 62}" y1="${top - 14}" x2="${left + index * 62 + 20}" y2="${top - 14}" stroke="${colors.series[index]}" stroke-width="2.4"/>${text(indexed('B', key), `x="${left + index * 62 + 26}" y="${top - 9}"`)}`).join('')
+        + text(narrow ? '(nT)' : 'Magnetic field along the three directions (nT)', `x="${left + 194}" y="${top - 9}"`)
+        + `<rect x="${left}" y="${top}" width="${width - left - right}" height="${base - top}" fill="none" stroke="${colors.frame}"/>${text(`Time on ${dateText(start)} (UTC)`, `x="${(left + width - right) / 2}" y="${base + 43}" text-anchor="middle"`)}`;
+      // Both hodograms have the same scale on all axes.
+      const side = narrow ? width - left - right : (width - left - right - 74) / 2, half = Math.max(...keys.map(key => limits[key][1] - limits[key][0])) * .54, place = narrow ? [[left, base + 84], [left, base + 84 + side + 78]] : [[left, base + 84], [left + side + 74, base + 84]];
+      const hodograms = ['M', 'N'].map((key, index) => {
+        const [x0, y0] = place[index], middle = name => (limits[name][0] + limits[name][1]) / 2, px = app.axisTransform(middle(key) - half, middle(key) + half, x0, x0 + side, false), py = app.axisTransform(middle('L') - half, middle('L') + half, y0 + side, y0, false);
+        const across = axisTicks({ minimum: middle(key) - half, maximum: middle(key) + half }, false), up = axisTicks({ minimum: middle('L') - half, maximum: middle('L') + half }, false), first = points[0], last = points[points.length - 1];
+        return across.map(tick => `<line x1="${px(tick).toFixed(1)}" y1="${y0}" x2="${px(tick).toFixed(1)}" y2="${y0 + side}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${px(tick).toFixed(1)}" y="${y0 + side + 20}" text-anchor="middle"`)}`).join('')
+          + up.map(tick => `<line x1="${x0}" y1="${py(tick).toFixed(1)}" x2="${x0 + side}" y2="${py(tick).toFixed(1)}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${x0 - 7}" y="${(py(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('')
+          + `<path d="${path(point => px(point[key]), point => py(point.L))}" fill="none" stroke="${colors.series[0]}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${px(first[key]).toFixed(1)}" cy="${py(first.L).toFixed(1)}" r="5" fill="${colors.text}"/><circle cx="${px(last[key]).toFixed(1)}" cy="${py(last.L).toFixed(1)}" r="5" fill="${colors.surface}" stroke="${colors.text}" stroke-width="2"/><rect x="${x0}" y="${y0}" width="${side}" height="${side}" fill="none" stroke="${colors.frame}"/>`
+          + text(`${indexed('B', 'L')}<tspan dx="4">(nT)</tspan>`, `x="${x0}" y="${y0 - 10}"`) + text(`${indexed('B', key)}<tspan dx="4">(nT)</tspan>`, `x="${x0 + side / 2}" y="${y0 + side + 43}" text-anchor="middle"`) + letter(`x="${x0 - 44}" y="${y0 - 10}"`, 'bc'[index]);
+      }).join('');
+      const bottom = place[1][1] + side + 72, height = bottom + 14, title = `Minimum variance analysis, ${Data.sources[page.request.sourceId].name}, ${intervalText(start, end)}`;
+      const legend = `<circle cx="${left + 6}" cy="${bottom - 5}" r="5" fill="${colors.text}"/>${text('start', `x="${left + 17}" y="${bottom}"`)}<circle cx="${left + 76}" cy="${bottom - 5}" r="5" fill="${colors.surface}" stroke="${colors.text}" stroke-width="2"/>${text('end', `x="${left + 87}" y="${bottom}"`)}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}"><title>${svgEscape(title)}</title><desc>${svgEscape(varianceMethods())}</desc><rect width="${width}" height="${height}" fill="${colors.surface}"/>${letter(`x="4" y="${top - 9}"`, 'a')}${series}${hodograms}${legend}</svg>`;
+    }
+    function varianceMethods() {
+      const { start, end, L, M, N, values, ratio, change, mean, spread, rows } = page.variance.shown, item = fast();
+      return `The directions of maximum, intermediate and minimum variance (L, M, N) of the magnetic field were calculated for ${intervalText(start, end)} from ${number(rows.length)} measurements of ${item.dataset}${item.doi ? ` (https://doi.org/${item.doi})` : ''} with minimum variance analysis (Sonnerup and Cahill 1967). In ${frameText()} coordinates L = ${vectorText(L)}, M = ${vectorText(M)} and N = ${vectorText(N)}. The variances are ${values.map(value => plain(value, 3)).join(', ')} nT², so the ratio of the intermediate to the minimum variance is ${plain(ratio, 2)}. N turns by up to ${change.N.toFixed(0)}° when up to a fifth of the window is cut off at either end. The field along N is ${plain(mean[2], 3)} ± ${plain(spread, 3)} nT (mean and standard deviation).`;
+    }
+    function varianceCsv() {
+      const { rows } = page.variance.shown;
+      return [`# ${varianceMethods()}`, `# Link: ${shareUrl()}`, 'time_UTC,B_L_nT,B_M_nT,B_N_nT', ...rows.map(row => [new Date(row.time).toISOString(), ...['L', 'M', 'N'].map(key => Number(row[key].toPrecision(6)))].join(','))].join('\n') + '\n';
+    }
+
     /* Taking results away */
     function summaryPhrase(rows, waves) {
       const wave = (key, label) => { const value = Data.summarise(waves, key); return value ? `${label} = ${plain(value.median, 2)} (${plain(value.low, 2)} to ${plain(value.high, 2)})` : ''; };
@@ -1096,7 +1303,7 @@
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.shock.shown ? ` ${shockMethods()}` : ''}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''}${page.variance.shown ? ` ${varianceMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length || page.variance.shown ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
     function csvText() {
@@ -1197,7 +1404,7 @@
       field('OtherLoad').addEventListener('click', () => { const windows = page.windows.flatMap(range => range ? range.map(Data.timeText) : ['', '']); if (!field('Other').value) field('Shift').value = '0'; go(page.request.start, page.request.end, windows, false); });
       ['W1From', 'W1To', 'W2From', 'W2To'].forEach(name => field(name).addEventListener('change', readWindows));
       field('Clear').addEventListener('click', () => setWindows([null, null]));
-      field('Sides').addEventListener('click', markSides);
+      field('Sides').addEventListener('click', () => setWindows(sideWindows()));
       const first = () => page.windows[0] ? 0 : page.windows[1] ? 1 : 0;
       field('Use').addEventListener('click', () => useMedians(first()));
       field('Use2').addEventListener('click', () => useMedians(1));
@@ -1207,6 +1414,15 @@
       field('Svg').addEventListener('click', () => downloadTextFile(`${fileStem()}.svg`, forPrint(figureSvg(1040, plotColors.light, true)), 'image/svg+xml;charset=utf-8'));
       field('Methods').addEventListener('click', () => copyText(methodsText(), 'Methods text copied'));
       field('Bibtex').addEventListener('click', () => downloadTextFile(`${fileStem()}-references.bib`, bibtex(referenceKeys()), 'text/plain;charset=utf-8'));
+      field('ShockDraw').addEventListener('click', () => { page.shock.asked = page.request; renderShock(); renderReferences(); });
+      field('ShockSides').addEventListener('click', () => { page.shock.asked = page.request; setWindows(shockWindows()); });
+      field('ShockSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-shock.svg`, forPrint(shockSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
+      field('ShockCsv').addEventListener('click', () => downloadTextFile(`${fileStem()}-shock.csv`, shockCsv(), 'text/csv;charset=utf-8'));
+      field('VarianceDraw').addEventListener('click', () => { page.variance.asked = page.request; loadFast('Variance', [varianceRange()]); });
+      field('VarianceStop').addEventListener('click', () => page.variance.controller?.abort('cancelled'));
+      field('VarianceWindow').addEventListener('change', () => { renderVariance(); renderReferences(); });
+      field('VarianceSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-minimum-variance.svg`, forPrint(varianceSvg(760, plotColors.light, true)), 'image/svg+xml;charset=utf-8'));
+      field('VarianceCsv').addEventListener('click', () => downloadTextFile(`${fileStem()}-minimum-variance.csv`, varianceCsv(), 'text/csv;charset=utf-8'));
       field('SpectrumDraw').addEventListener('click', loadSpectrum);
       field('SpectrumStop').addEventListener('click', () => page.spectrum.controller?.abort('cancelled'));
       field('SpectrumMiddle').addEventListener('click', () => {
@@ -1224,7 +1440,16 @@
       if (page.result && !field('Results').hidden) renderResults();
       else if (!page.request && !page.controller && !field('Status').textContent && !Object.hasOwn(Data.sources, new URLSearchParams(location.search).get('sc') || '')) showFirst();
     }
-    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, csvText });
+    // For the documentation.
+    function sourceTable() {
+      const each = seconds => seconds < 1 ? `${plain(1 / seconds, 3)} per second` : seconds === 1 ? '1 per second' : `every ${plain(seconds, 3)} seconds`;
+      // Long names may break after an underscore.
+      const name = request => escapeXml(request.dataset).replaceAll('_', '_<wbr>');
+      const set = request => request.doi ? `<a href="https://doi.org/${request.doi}">${name(request)}</a>` : name(request);
+      return `<table class="craft-table stacked docs-sources"><thead><tr><th>Source</th><th>Data sets</th><th>Measurements used</th><th>Fast magnetic field</th><th>Coordinates</th></tr></thead><tbody>${Object.values(Data.sources).map(item => `<tr><td><strong>${escapeXml(item.name)}</strong><span class="craft-range">${escapeXml(dayText(item.first))}${item.last ? ` to ${escapeXml(dayText(item.last))}` : ' to now'}, at most ${Data.limitText(item)} at a time</span></td><td data-label="Data sets">${item.requests.map(set).join('<br>')}</td><td data-label="Measurements used">${each(item.cadence)}</td><td data-label="Fast magnetic field">${item.fast ? `${set(item.fast)}<span class="craft-range">${each(item.fast.cadence)}</span>` : 'not used'}</td><td data-label="Coordinates">${item.frame}</td></tr>`).join('')}</tbody></table>`;
+    }
+
+    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, csvText, sourceTable });
   }
 
   return Object.freeze({ create, quantities, examples, references, citation, bibtex });

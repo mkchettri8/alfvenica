@@ -19,7 +19,7 @@
     get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* local file or privacy mode */ } },
   };
-  const validViews = new Set(['calculator', 'plots', 'data', 'wind', 'examples', 'notation', 'about']);
+  const validViews = new Set(['calculator', 'plots', 'data', 'wind', 'examples', 'notation', 'docs', 'about']);
   const hellingerFormulaIds = new Set([
     'hellinger-proton-cyclotron',
     'hellinger-mirror',
@@ -1291,6 +1291,20 @@
     }));
   }
 
+  // The tables of the documentation come from the program itself, so they always agree with it.
+  function renderDocs() {
+    $('docsSources').innerHTML = spacecraft.sourceTable();
+    $('docsEquations').innerHTML = `<table class="craft-table docs-equations"><thead><tr><th>Quantity</th><th>Equation</th></tr></thead><tbody>${[
+      ['Proton beta', 'species-beta'], ['Alfvén speed', 'alfven-speed'], ['Mach numbers', 'mach-numbers'], ['Proton gyrofrequency', 'ion-gyrofrequency'], ['Proton inertial length', 'ion-inertial-length'], ['Proton gyroradius', 'ion-gyroradius'],
+    ].map(([name, id]) => `<tr><td><a href="?view=calculator#${id}" data-formula="${id}">${name}</a></td><td><div class="docs-equation">${MathDisplay.equation(formulaById(id))}</div></td></tr>`).join('')}</tbody></table>`;
+    $('docsEquations').querySelectorAll('[data-formula]').forEach(link => link.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectFormula(link.dataset.formula, false);
+      setView('calculator');
+    }));
+  }
+
   function applyTheme() {
     document.documentElement.dataset.theme = state.theme;
     $('themeToggle').textContent = state.theme === 'light' ? 'Dark' : 'Light';
@@ -1312,9 +1326,16 @@
     bindPlotEvents();
     window.AlfvenicaWindWorkbench.init();
     spacecraft.bind();
+    renderDocs();
     document.querySelector('[data-symbol-glossary-search]').addEventListener('input', renderSymbolGlossary);
     setView(state.view, { updateUrl: false, scroll: false });
     if (state.view === 'data') spacecraft.openFromUrl(location.search);
+    // The address of a section of the documentation.
+    if (state.view === 'docs' && /^#docs-[a-z]+$/.test(location.hash)) {
+      const toSection = () => $(location.hash.slice(1))?.scrollIntoView();
+      toSection();
+      document.fonts?.ready.then(toSection); // the text moves once more when its font has arrived
+    }
 
     $('formulaSearch').addEventListener('input', event => {
       state.search = event.target.value;
@@ -1343,7 +1364,7 @@
     document.querySelectorAll('.nav-button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', goBack));
     // Links between pages of the toolkit do not load it again, so data and values stay. A new tab works as usual.
-    document.querySelectorAll('a[href^="?view="]').forEach(link => link.addEventListener('click', event => {
+    document.querySelectorAll('a[href^="?view="]:not([data-formula])').forEach(link => link.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       setView(new URLSearchParams(link.getAttribute('href')).get('view'));
