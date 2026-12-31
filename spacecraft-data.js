@@ -39,13 +39,14 @@
   /*
    * Each request names one dataset. `columns` maps our names to the column labels of the CDAWeb text file, which
    * are checked when the file arrives. `cadence` is in seconds; `bin` asks CDAWeb to average before sending.
-   * `outward` is the sign that turns the first component into “away from the Sun”.
+   * `outward` is the sign that turns the first component into “away from the Sun”. `stamp` says which moment the time of a
+   * measurement is, and `strength` how its field strength was made, both from the descriptions stored with the data.
    */
   const mmsIonColumns = { n: 'N_cm^-3', Tpar: 'ET_PARA_eV', Tperp: 'ET_PERP_eV', Vx: 'VX_GSE_km/s', Vy: 'VY_GSE_km/s', Vz: 'VZ_GSE_km/s' };
   const mmsElectronColumns = { ne: 'N_cm^-3', TparE: 'ET_PARA_eV', TperpE: 'ET_PERP_eV' };
   const mmsFieldColumns = { B: 'BT_nT', Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' };
   const mmsCommon = {
-    first: '2015-09-01', electrons: true, frame: 'GSE', papers: ['burchMission', 'pollock', 'russell'],
+    first: '2015-09-01', electrons: true, frame: 'GSE', strength: 'averaged over the measurement; it can be larger than the length of the averaged vector', papers: ['burchMission', 'pollock', 'russell'],
     // Bits 2, 7 and 13: spacecraft potential above 20 V, density below 0.05 cm⁻³, penetrating radiation. All three are usual in thin, hot plasma.
     qualityChoices: [
       { id: 'strict', label: 'Only measurements without warnings', about: 'Every measurement with a quality warning from the instrument team is left out.', flags: 'ion and electron quality flags zero', test: flag => flag === 0, electrons: flag => flag === 0 },
@@ -64,9 +65,9 @@
   ];
   const sources = Object.freeze({
     wind: {
-      name: 'Wind', region: 'Solar wind, near L1 since 2004', frame: 'GSE', outward: -1, papers: ['ogilvie', 'lepping'], maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
+      name: 'Wind', region: 'Solar wind, near L1 since 2004', frame: 'GSE', outward: -1, stamp: 'start of each 92-second measurement', papers: ['ogilvie', 'lepping'], maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
       fast: {
-        packed: true, dataset: 'WI_H2_MFI', doi: '10.48322/0v0h-df27', investigator: 'A. Koval', instrument: 'fast MFI', cadence: .092, maximumHours: 4,
+        packed: true, dataset: 'WI_H2_MFI', doi: '10.48322/0v0h-df27', investigator: 'A. Koval', instrument: 'fast MFI', stamp: 'middle of each measurement', cadence: .092, maximumHours: 4,
         variables: ['BGSE'], columns: { Bx: 'BX_(GSE)_nT', By: 'BY_(GSE)_nT', Bz: 'BZ_(GSE)_nT' },
         note: 'Wind turns once in 3 seconds, so narrow peaks at 0.33 Hz and its multiples can come from the spacecraft.',
       },
@@ -94,9 +95,9 @@
       ],
     },
     ace: {
-      name: 'ACE', region: 'Solar wind near L1', frame: 'GSE', outward: -1, papers: ['mccomas', 'smith'], maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
+      name: 'ACE', region: 'Solar wind near L1', frame: 'GSE', outward: -1, stamp: 'start of each 64-second measurement', strength: 'averaged over the measurement; it can be larger than the length of the averaged vector', papers: ['mccomas', 'smith'], maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
       fast: {
-        packed: true, dataset: 'AC_H3_MFI', doi: '10.48322/7xyh-4z44', investigator: 'N. Ness', instrument: 'fast MAG', cadence: 1, maximumHours: 24,
+        packed: true, dataset: 'AC_H3_MFI', doi: '10.48322/7xyh-4z44', investigator: 'N. Ness', instrument: 'fast MAG', stamp: 'start of each second', cadence: 1, maximumHours: 24,
         variables: ['BGSEc'], columns: { Bx: 'BX_GSE_(@_x_component_)_nT', By: 'BY_GSE_(@_y_component_)_nT', Bz: 'BZ_GSE_(@_z_component_)_nT' },
         note: 'ACE turns five times a minute, so narrow peaks at 0.083 Hz and its multiples can come from the spacecraft. Each value is an average over one second. This lowers the curve by about 12% at 0.2 Hz and by about 60% at its end, so do not measure a slope above 0.2 Hz.',
       },
@@ -120,7 +121,7 @@
       ],
     },
     omni: {
-      name: 'OMNI, 1 minute', short: 'OMNI', region: 'Solar wind shifted to the nose of the Earth’s bow shock', frame: 'GSM', papers: ['king'], maximumHours: 240, cadence: 60, support: 60, first: '1981-01-01',
+      name: 'OMNI, 1 minute', short: 'OMNI', region: 'Solar wind shifted to the nose of the Earth’s bow shock', frame: 'GSM', stamp: 'start of each minute, shifted to the bow shock', strength: 'length of the averaged vector', papers: ['king'], maximumHours: 240, cadence: 60, support: 60, first: '1981-01-01',
       requests: [{
         dataset: 'OMNI_HRO_1MIN', doi: '10.48322/45bb-8792', investigator: 'J. H. King and N. E. Papitashvili', instrument: 'several spacecraft', cadence: 60,
         variables: ['F', 'BX_GSE', 'BY_GSM', 'BZ_GSM', 'flow_speed', 'proton_density', 'T', 'Beta', 'Mach_num', 'SYM_H'],
@@ -135,9 +136,9 @@
       ],
     },
     psp: {
-      name: 'Parker Solar Probe', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['kasper2016', 'livi', 'bale2016'], maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
+      name: 'Parker Solar Probe', region: 'Inner heliosphere', frame: 'RTN', outward: 1, stamp: 'middle of each measurement', papers: ['kasper2016', 'livi', 'bale2016'], maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
       fast: {
-        packed: true, dataset: 'PSP_FLD_L2_MAG_RTN_4_SA_PER_CYC', doi: '10.48322/wqcs-a534', investigator: 'S. D. Bale', instrument: 'fast FIELDS', cadence: .2185, maximumHours: 8,
+        packed: true, dataset: 'PSP_FLD_L2_MAG_RTN_4_SA_PER_CYC', doi: '10.48322/wqcs-a534', investigator: 'S. D. Bale', instrument: 'fast FIELDS', stamp: 'as given by the archive, which does not say whether it is the start or the middle of a measurement', cadence: .2185, maximumHours: 8,
         variables: ['psp_fld_l2_mag_RTN_4_Sa_per_Cyc'], columns: { Bx: 'B_R_(@_1_)_nT', By: 'B_T_(@_2_)_nT', Bz: 'B_N_(@_3_)_nT' },
         note: 'The flow speed is given in the frame of the Sun. Close to the Sun the spacecraft itself moves fast, so the proton scales usually pass it at somewhat higher frequencies than marked here.',
       },
@@ -149,10 +150,10 @@
       // Counter overflow, spoiler test, over-deflection, bad energy table and detector test (bits 0, 3, 8, 10, 11).
       quality: r => Number.isInteger(r.flag) && (r.flag & 0b110100001001) === 0,
       rejects: 'instrument test or fault flag',
-      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, distance: r.distance * 1e3, ...flowParts(r), ...sources.psp.field(r) }),
+      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, ...flowParts(r), ...sources.psp.field(r) }),
       field(r) {
         const [Bx, By, Bz] = rotate([r.q1, r.q2, r.q3, r.q4], [r.Bx, r.By, r.Bz]);
-        return { B: nanotesla(size(r.Bx, r.By, r.Bz)), ...fieldParts({ Bx, By, Bz }) };
+        return { B: nanotesla(size(r.Bx, r.By, r.Bz)), ...fieldParts({ Bx, By, Bz }), distance: r.distance * 1e3 };
       },
       notes: [
         'These are partial moments: the heat shield can hide part of the protons from the instrument, mostly far from the closest approach. The density is then too low and the temperature is wrong. No flag marks this.',
@@ -161,9 +162,9 @@
       ],
     },
     solo: {
-      name: 'Solar Orbiter', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['owen', 'horbury'], maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
+      name: 'Solar Orbiter', region: 'Inner heliosphere', frame: 'RTN', outward: 1, stamp: 'middle of each minute', papers: ['owen', 'horbury'], maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
       fast: {
-        packed: true, dataset: 'SOLO_L2_MAG-RTN-NORMAL', doi: null, investigator: 'T. Horbury', instrument: 'fast MAG', cadence: .125, maximumHours: 5,
+        packed: true, dataset: 'SOLO_L2_MAG-RTN-NORMAL', doi: null, investigator: 'T. Horbury', instrument: 'fast MAG', stamp: 'as given by the archive, which does not say whether it is the start or the middle of a measurement', cadence: .125, maximumHours: 5,
         variables: ['B_RTN'], columns: { Bx: 'B_R_nT', By: 'B_T_nT', Bz: 'B_N_nT' },
       },
       requests: [{
@@ -185,9 +186,9 @@
       ],
     },
     mms: {
-      name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, ...mmsCommon,
+      name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, stamp: 'start of each 4.5-second measurement', ...mmsCommon,
       fast: {
-        packed: true, dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 16, maximumHours: 2,
+        packed: true, dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', stamp: 'middle of each measurement', cadence: 1 / 16, maximumHours: 2,
         variables: ['mms1_fgm_b_gse_srvy_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
         note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
       },
@@ -210,9 +211,9 @@
       ],
     },
     mmsburst: {
-      name: 'MMS 1, burst mode', short: 'MMS 1', region: 'The same regions at full plasma resolution, but only for the short times that were chosen for burst mode', maximumHours: 1 / 6, cadence: .15, support: .15, ...mmsCommon,
+      name: 'MMS 1, burst mode', short: 'MMS 1', region: 'The same regions at full plasma resolution, but only for the short times that were chosen for burst mode', maximumHours: 1 / 6, cadence: .15, support: .15, stamp: 'start of each 0.15-second measurement', ...mmsCommon,
       fast: {
-        packed: true, dataset: 'MMS1_FGM_BRST_L2', doi: '10.48322/pj0n-m695', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 128, maximumHours: 1 / 6,
+        packed: true, dataset: 'MMS1_FGM_BRST_L2', doi: '10.48322/pj0n-m695', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', stamp: 'middle of each measurement', cadence: 1 / 128, maximumHours: 1 / 6,
         variables: ['mms1_fgm_b_gse_brst_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
         note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
       },

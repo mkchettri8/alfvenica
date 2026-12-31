@@ -222,11 +222,13 @@ const v231StandaloneHash = '30af9e5c73bc540c58c4e232c13f350358d63cb504fa6b8bcdad
 const nextStandaloneHash = '2d316067ee563970fe6e1b2adb2dbaf0e6705c93f75706f2f596ccd409db451e';
 // Corrections after the review of 30 December 2026 and the magnetic power spectrum; on the website without a release of its own.
 const spectrumStandaloneHash = 'c60c9e65f2e5ca0333e6ef3e53c29996e41df4fba1250327512211e40444bb5e';
-// The version in preparation: shock analysis, minimum variance analysis and the documentation.
-const preparedStandaloneHash = '53f796c5fa883bf3e272a59ad60bfa8d24ded1d86e4ea849b6b031fdc3e47a93';
-const committedStandalone = childProcess.execFileSync('git', ['show', 'HEAD:alfvenica_standalone.html'], { cwd: root });
+// Shock analysis, minimum variance analysis and the documentation; on the website without a release of its own.
+const boundaryStandaloneHash = '53f796c5fa883bf3e272a59ad60bfa8d24ded1d86e4ea849b6b031fdc3e47a93';
+// The version in preparation: data files, uncertainty of the medians and the scatter plot.
+const preparedStandaloneHash = '11748474550b3fea3265cd3bfa6eab322ff92974edd7d24276845feef10a02dc';
+const committedStandalone = childProcess.execFileSync('git', ['show', 'HEAD:alfvenica_standalone.html'], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
 const committedHash = crypto.createHash('sha256').update(committedStandalone).digest('hex');
-assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, spectrumStandaloneHash, preparedStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
+assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, spectrumStandaloneHash, boundaryStandaloneHash, preparedStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
 const developmentStandalone = fs.readFileSync(path.join(root, 'alfvenica_standalone.html'), 'utf8');
 assert.equal(developmentStandalone, require(path.join(root, 'build-standalone.js')).render(), 'Development standalone differs from current source generation');
 assert.equal(sha256('alfvenica_standalone.html'), preparedStandaloneHash, 'Standalone SHA differs from the generated release artifact');

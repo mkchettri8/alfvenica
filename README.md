@@ -42,7 +42,9 @@ Reduced models and empirical contours are labelled explicitly. Alfvenica is a tr
 - `events/` — the data of the other known events, one file each, as NASA CDAWeb gave them; a file is opened when its event is chosen
 - `spectrum.js` — power spectrum of the magnetic field with Welch's method, and the slope of the spectrum
 - `boundary.js` — direction, speed and Mach numbers of a shock with five methods, and minimum variance analysis
-- `spacecraft-page.js` — the Spacecraft data page: known events, figure, windows, second spacecraft, table, shock, spectrum, minimum variance, references and downloads
+- `statistics.js` — uncertainty of a median of correlated measurements, and correlation of two quantities
+- `data-file.js` — columns, formats and checks of the data files for other software
+- `spacecraft-page.js` — the Spacecraft data page: known events, figure, windows, second spacecraft, table, scatter plot, shock, spectrum, minimum variance, references and downloads
 - `unit-registry.js` — canonical display-unit families, conversion factors, selector descriptions, and adaptive output units
 - `symbol-registry.js` — canonical semantic symbol IDs, names, representations, definitions, units, species/index meanings, aliases, and convention-review status
 - `formula-registry.js` — formulas, semantic symbol uses and local roles, inputs, outputs, assumptions, keywords, and references

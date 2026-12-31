@@ -6,6 +6,15 @@ All notable changes to Alfvenica are recorded here.
 
 ### Added
 
+- “Download data”: a file with only the values that are needed for further work. The data
+  (plasma, fast magnetic field or fluctuations), the time, the quantities and the format
+  can be chosen. CSV and DAT files carry a description of every column, its unit, the
+  meaning of its time and its source. Every file is read again and compared with the page
+  before it is saved. It replaces the former CSV file of the measurements; the names of
+  the columns are new, and missing values are written as NaN.
+- The 95% interval of each median and of the ratio of two medians, which allows for the
+  correlation of neighbouring measurements.
+- A scatter plot of any two quantities, with the correlations of Pearson and Spearman.
 - Shock analysis from two windows: the normal of the shock with magnetic coplanarity,
   velocity coplanarity and three mixed methods, its angle to the magnetic field, its
   speed and its Mach numbers, with a drawing of the field and the flow. The results are
@@ -24,6 +33,7 @@ All notable changes to Alfvenica are recorded here.
 
 ### Fixed
 
+- The saved times keep the microseconds of the archive instead of only the milliseconds.
 - “Show all plasma scales” no longer keeps the electron temperature of an earlier
   interval when the new one has none.
 - The shock calculator does not accept a Mach number below 1.

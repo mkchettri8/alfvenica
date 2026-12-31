@@ -1,7 +1,7 @@
 /* The Spacecraft data page: choose an interval, look at the data, compare windows and take the results away. */
 (function initSpacecraftPage(root, factory) {
-  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum, root.AlfvenicaBoundary);
-}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum, Boundary) {
+  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum, root.AlfvenicaBoundary, root.AlfvenicaStatistics, root.AlfvenicaDataFile);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum, Boundary, Statistics, DataFile) {
   'use strict';
 
   // [key, symbol, quantity, name]
@@ -70,6 +70,8 @@
     abraham: ['Abraham-Shrauner', 1972, 'Determination of magnetohydrodynamic shock normals', 'J. Geophys. Res.', '77', '736–739', '10.1029/ja077i004p00736', 'Abraham-Shrauner, Barbara'],
     abrahamYun: ['Abraham-Shrauner and Yun', 1976, 'Interplanetary shocks seen by Ames Plasma Probe on Pioneer 6 and 7', 'J. Geophys. Res.', '81', '2097–2102', '10.1029/ja081i013p02097', 'Abraham-Shrauner, B. and Yun, S. H.'],
     sonnerup: ['Sonnerup and Cahill', 1967, 'Magnetopause structure and attitude from Explorer 12 observations', 'J. Geophys. Res.', '72', '171', '10.1029/jz072i001p00171', 'Sonnerup, B. U. Ö and Cahill, L. J.'],
+    gastwirth: ['Gastwirth and Rubin', 1975, 'The Behavior of Robust Estimators on Dependent Data', 'Ann. Stat.', '3', '1070–1100', '10.1214/aos/1176343241', 'Gastwirth, Joseph L. and Rubin, Herman'],
+    zou: ['Zou and Donner', 2008, 'Construction of confidence limits about effect measures: A general approach', 'Stat. Med.', '27', '1693–1702', '10.1002/sim.3095', 'Zou, G. Y. and Donner, A.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -130,7 +132,7 @@
   function create(app) {
     const { $, escapeXml, toDisplay, unitLabel, formatNumber, symbolHtml, plotSymbol, plotColors, plotFont, copyText, downloadTextFile, showToast, useInCalculators, theme, meta, hellinger, inline } = app;
     const svgEscape = escapeXml;
-    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], fast: [], spectrum: { shown: [], ranges: [null, null], controller: null }, shock: { asked: null, shown: null }, variance: { asked: null, shown: null, controller: null }, controller: null, timer: null, first: false };
+    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], fast: [], spectrum: { asked: false, shown: [], ranges: [null, null], controller: null }, shock: { asked: null, shown: null }, variance: { asked: null, shown: null, controller: null }, scatter: { asked: null, shown: null }, save: { chosen: new Set(DataFile.groups.filter(([name]) => name !== 'Calculated values').flatMap(([, keys]) => keys)), controller: null }, controller: null, timer: null, first: false };
     const usual = panels.filter(panel => !panel.hidden).map(panel => panel.id);
     const visible = new Set(usual);
     const showPanels = list => { visible.clear(); (list.length ? list : usual).forEach(id => visible.add(id)); };
@@ -452,7 +454,6 @@
       field('Jump').hidden = !page.first;
       markEvent(example ? example.id : '');
       field('Counts').textContent = [counts.used ? `${other ? `${nameOf(sourceId)}: ` : ''}${countText(counts, item)}` : '', other?.result.counts.used ? `${nameOf(other.id)}: ${countText(other.result.counts, Data.sources[other.id])}` : ''].filter(Boolean).join(' ');
-      field('Csv').textContent = other ? `Download CSV (${nameOf(sourceId)})` : 'Download CSV';
       const share = counts.used / counts.total, gap = Data.longestGap(rows, start, end);
       const reasons = [];
       if (page.onlyField) reasons.push(`${page.onlyField} Only ${fieldText('is', 'are')} shown.`);
@@ -472,11 +473,13 @@
       renderWindows();
       renderFindings();
       field('Parameters').hidden = !counts.used;
-      if (counts.used) renderTable();
+      if (counts.used) renderTable(); else page.intervals = null;
+      renderScatter();
       renderShock();
       renderSpectrum();
       renderVariance();
       renderAnisotropy();
+      renderData();
       renderReferences();
     }
     function renderPanelChoice() {
@@ -559,6 +562,7 @@
       if (page.shock.shown) keys.push('colburn', 'abraham', 'abrahamYun');
       if (page.variance.shown) keys.push('sonnerup');
       if (page.result.waves.length) keys.push('bruno');
+      if (page.intervals?.some(column => column.items.some(item => item.low !== null))) keys.push('gastwirth', ...(page.intervals.ratio ? ['zou'] : []));
       return [...new Set(keys)];
     }
     function renderReferences() {
@@ -569,7 +573,7 @@
       const sets = [item, ...(page.other ? [Data.sources[page.other.id]] : [])].flatMap(entry => entry.requests);
       if (page.spectrum.shown.length || page.variance.shown) sets.push(item.fast);
       field('Datasets').innerHTML = sets.map(request => `<li>${escapeXml(request.dataset)}, ${escapeXml(request.instrument)}, ${escapeXml(request.investigator)}${request.doi ? `, ${link(`https://doi.org/${request.doi}`, `doi:${request.doi}`)}` : ''}</li>`).join('');
-      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', colburn: 'the shock direction from the magnetic field', abraham: 'the mixed methods for the shock direction', abrahamYun: 'the shock direction from the flow', sonnerup: 'the minimum variance analysis', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
+      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', colburn: 'the shock direction from the magnetic field', abraham: 'the mixed methods for the shock direction', abrahamYun: 'the shock direction from the flow', sonnerup: 'the minimum variance analysis', bruno: 'cross helicity and residual energy', gastwirth: 'the uncertainty of the medians', zou: 'the uncertainty of the ratio', king: 'the OMNI data' };
       field('References').innerHTML = referenceKeys().map(key => { const paper = citation(key), use = key === example?.ref ? 'this interval' : uses[key] || ''; return `<li>${escapeXml(paper.text)}. ${link(paper.url, paper.title)}. ${escapeXml(paper.where)}.${use ? ` For ${use}.` : ''}</li>`; }).join('');
     }
 
@@ -581,14 +585,29 @@
         : [{ title: other ? nameOf(request.sourceId) : 'Median', rows: page.result.rows, range: [request.start, request.end], waves: page.result.waves }];
       const compared = !chosen.length && other?.result.rows.length;
       if (compared) columns.push({ title: nameOf(other.id), rows: other.result.rows, range: [request.start, request.end], waves: wavesOf(other.id, other.result.rows, other.result.field) });
-      const both = columns.length === 2;
-      field('TableNote').textContent = chosen.length ? `Medians in each window${other ? ` for ${nameOf(request.sourceId)}` : ''}, with the 10th and 90th percentiles below.` : 'Medians of the whole interval, with the 10th and 90th percentiles.';
+      const both = columns.length === 2, apart = both && !compared && (page.windows[0][1] <= page.windows[1][0] || page.windows[1][1] <= page.windows[0][0]), certain = field('Below').value === 'certain';
+      // The usual time between measurements is taken from the whole interval of the same spacecraft.
+      const usual = columns.map((column, index) => ({ rows: Data.spacing((compared && index ? other.result : page.result).field), waves: Data.spacing(column.waves) }));
+      const intervalOf = (column, index, key) => Statistics.medianInterval(waveKeys.has(key) ? column.waves : column.rows, key, usual[index][waveKeys.has(key) ? 'waves' : 'rows']);
+      page.intervals = certain ? Object.assign(columns.map((column, index) => ({ title: column.title, items: available().map(item => ({ ...item, ...(intervalOf(column, index, item.key) || { low: null }) })) })), { ratio: false }) : null;
+      field('TableNote').textContent = chosen.length ? `Medians in each window${other ? ` for ${nameOf(request.sourceId)}` : ''}, ${certain ? 'with their 95% intervals' : 'with the 10th and 90th percentiles'} below.` : `Medians of the whole interval, with ${certain ? 'their 95% intervals' : 'the 10th and 90th percentiles'}.`;
+      if (certain) field('TableNote').textContent += ' Neighbouring measurements resemble each other, so not every one counts. With fewer than 20 independent ones there is no such interval, and the medians of the first and the second half of the time are given instead (“halves”). An interval holds only while the plasma stays in the same state, and it does not include errors of the instruments.';
       const head = `<tr><th>Quantity</th>${columns.map(column => `<th>${column.title}</th>`).join('')}${both ? `<th>${compared ? 'Ratio' : 'Ratio 2 : 1'}</th>` : ''}</tr>`;
-      const body = available().map(item => {
+      const range = (item, low, high) => `${shown(item, low)}${low < 0 ? ' to ' : '–'}<wbr>${shown(item, high)}`;
+      const halves = (item, column) => {
+        const middle = (column.range[0] + column.range[1]) / 2, list = waveKeys.has(item.key) ? column.waves : column.rows;
+        const pair = [list.filter(row => row.time < middle), list.filter(row => row.time >= middle)].map(rows => Data.summarise(rows, item.key));
+        return pair.every(Boolean) ? `halves: ${pair.map(value => shown(item, value.median)).join(', ')}` : 'no interval';
+      };
+      const body = available().map((item, place) => {
         const stats = columns.map(column => Data.summarise(waveKeys.has(item.key) ? column.waves : column.rows, item.key));
         const unit = unitText(item.quantity);
-        const cells = stats.map(value => `<td>${value ? `<strong>${shown(item, value.median)}</strong><span class="craft-range">${shown(item, value.low)}${value.low < 0 ? ' to ' : '–'}<wbr>${shown(item, value.high)}</span>` : 'no data'}</td>`).join('');
-        return `<tr><td><span class="craft-name">${escapeXml(item.name)}</span> <span class="nowrap">${symbolHtml(item.id)}${unit ? ` (${unit})` : ''}</span></td>${cells}${both ? `<td>${stats[0] && stats[1] && !waveKeys.has(item.key) ? formatNumber(stats[1].median / stats[0].median, 3) : ''}</td>` : ''}</tr>`;
+        const sure = certain && page.intervals.map(column => column.items[place]);
+        const below = (value, index) => !certain ? range(item, value.low, value.high) : sure[index].low === null ? halves(item, columns[index]) : range(item, sure[index].low, sure[index].high);
+        const ratio = apart && certain && !waveKeys.has(item.key) && stats[0] && stats[1] ? Statistics.ratioInterval(...sure) : null;
+        if (ratio?.low > 0) page.intervals.ratio = true;
+        const cells = stats.map((value, index) => `<td>${value ? `<strong>${shown(item, value.median)}</strong><span class="craft-range">${below(value, index)}</span>` : 'no data'}</td>`).join('');
+        return `<tr><td><span class="craft-name">${escapeXml(item.name)}</span> <span class="nowrap">${symbolHtml(item.id)}${unit ? ` (${unit})` : ''}</span></td>${cells}${both ? `<td>${stats[0] && stats[1] && !waveKeys.has(item.key) ? `${formatNumber(stats[1].median / stats[0].median, 3)}${ratio?.low > 0 ? `<span class="craft-range">${formatNumber(ratio.low, 3)}–<wbr>${formatNumber(ratio.high, 3)}</span>` : ''}` : ''}</td>` : ''}</tr>`;
       }).join('');
       const used = `<tr><td>Measurements used</td>${columns.map(column => `<td>${number(column.rows.length)}</td>`).join('')}${both ? '<td></td>' : ''}</tr><tr><td>Longest time between measurements</td>${columns.map(column => `<td>${durationText(Data.longestGap(column.rows, ...column.range))}</td>`).join('')}${both ? '<td></td>' : ''}</tr>`;
       field('Table').innerHTML = `<table class="craft-table"><thead>${head}</thead><tbody>${body}${used}</tbody></table>`;
@@ -633,9 +652,11 @@
       page.windows = windows;
       renderFigure(); renderWindows();
       if (page.result.counts.used) renderTable();
+      renderScatter();
       renderShock();
       renderSpectrum();
       renderVariance();
+      renderData();
       renderReferences();
       app.updateUrl();
     }
@@ -903,8 +924,8 @@
     const spectrumRanges = () => { const marked = page.windows.filter(Boolean); return marked.length ? marked : [[page.request.start, page.request.end]]; };
     const spectrumName = index => page.windows.some(Boolean) ? `Window ${page.windows[0] ? index + 1 : 2}` : nameOf(page.request.sourceId);
     const spectrumColor = index => page.windows.some(Boolean) && !page.windows[0] ? 1 : index;
-    // The spectrum and the minimum variance analysis use the same fast data; each has its own card with a button and a status line.
-    const boxes = { Spectrum: page.spectrum, Variance: page.variance };
+    // The spectrum, the minimum variance analysis and the download use the same fast data; each has its own card with a button and a status line.
+    const boxes = { Spectrum: page.spectrum, Variance: page.variance, Data: page.save };
     function stopFast(card) { boxes[card].controller?.abort('cancelled'); boxes[card].controller = null; field(`${card}Busy`).hidden = true; }
     function fastStatus(card, message, kind = '') { const line = field(`${card}Status`); line.textContent = message; line.className = kind; line.hidden = !message; }
     const keptFast = ([start, end]) => page.fast.find(item => covers(item, page.request.sourceId, start, end));
@@ -928,7 +949,7 @@
       let problem = long ? `The spectrum can use at most ${limit} of these data. ${page.windows.some(Boolean) ? 'Choose shorter windows.' : 'Mark a window in the figure above, or start with the middle of the interval.'}` : '';
       const before = box.shown.map(({ start, end }) => `${start} ${end}`).join();
       box.shown = [];
-      if (!problem && ranges.every(keptFast)) {
+      if (box.asked && !problem && ranges.every(keptFast)) {
         try { box.shown = ranges.map(range => ({ ...spectrumOf(range), marks: spectrumMarks(range) })); } catch (error) { problem = error.message; }
       }
       if (before !== box.shown.map(({ start, end }) => `${start} ${end}`).join()) box.ranges = usualRanges();
@@ -961,11 +982,11 @@
         if (box.controller !== controller) return;
         problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message;
       } finally { clearInterval(timer); clearTimeout(limit); }
-      if (card === 'Spectrum') renderSpectrum(); else renderVariance();
+      ({ Spectrum: renderSpectrum, Variance: renderVariance, Data: renderData })[card]();
       renderReferences();
       if (problem) fastStatus(card, problem, problem === 'Stopped.' ? '' : 'error');
     }
-    const loadSpectrum = () => loadFast('Spectrum', spectrumRanges());
+    const loadSpectrum = () => { page.spectrum.asked = true; return loadFast('Spectrum', spectrumRanges()); };
     // First range: a part of the curve clearly below the proton scales. The second one is left to the user.
     function usualRanges() {
       const { shown } = page.spectrum, scales = shown.flatMap(({ marks }) => marks.di ? [marks.di, marks.rhoI] : [marks.fci]).filter(Boolean);
@@ -1279,7 +1300,203 @@
     }
     function varianceCsv() {
       const { rows } = page.variance.shown;
-      return [`# ${varianceMethods()}`, `# Link: ${shareUrl()}`, 'time_UTC,B_L_nT,B_M_nT,B_N_nT', ...rows.map(row => [new Date(row.time).toISOString(), ...['L', 'M', 'N'].map(key => Number(row[key].toPrecision(6)))].join(','))].join('\n') + '\n';
+      return [`# ${varianceMethods()}`, `# Link: ${shareUrl()}`, 'time_UTC,B_L_nT,B_M_nT,B_N_nT', ...rows.map(row => [DataFile.timeText(row.time, DataFile.decimalsOf(rows)), ...['L', 'M', 'N'].map(key => Number(row[key].toPrecision(6)))].join(','))].join('\n') + '\n';
+    }
+
+    /* Scatter plot of two quantities, with their correlation in the interval or in each window. */
+    // The three components are measured on their own; the field strength and the flow speed contain all of them.
+    const measuredFrom = { B: 'B', Bx: 'Bx', By: 'By', Bz: 'Bz', n: 'n', ne: 'ne', V: 'V', Vx: 'Vx', Vy: 'Vy', Vz: 'Vz', T: 'T', Te: 'Te', anisotropy: 'T', betaI: 'n T B', betaE: 'ne Te B', betaTotal: 'n T ne Te B', vA: 'n B', machA: 'V n B', di: 'n', rhoI: 'T B', de: 'ne', rhoE: 'Te B', fci: 'B' };
+    const measuredNames = { B: 'magnetic field', n: 'proton density', ne: 'electron density', V: 'flow velocity', T: 'proton temperature', Te: 'electron temperature' };
+    const partName = item => item.name || `${item.letter === 'B' ? 'Magnetic field' : 'Flow velocity'}, ${axisNames()[item.index]} component`;
+    // −1.00 would look like a perfect correlation, so values close to it have a third digit.
+    const correlationText = value => value.toFixed(Math.abs(value) >= .995 && Math.abs(value) < .9995 ? 3 : 2).replace('-', '−');
+    const lowerName = item => partName(item).replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase()).replace(/^alfvén/, 'Alfvén');
+    function scatterChoices() {
+      const has = key => page.result.rows.some(row => Number.isFinite(row[key]));
+      return [...quantities.filter(item => !waveKeys.has(item.key)), ...traces.filter(item => item.letter)].filter(item => has(item.key));
+    }
+    function renderScatter() {
+      const box = page.scatter, choices = scatterChoices();
+      field('ScatterCard').hidden = choices.length < 2;
+      box.shown = null;
+      if (choices.length < 2) return;
+      [['X', 'n'], ['Y', 'B']].forEach(([axis, first]) => {
+        const select = field(`Scatter${axis}`), before = select.value;
+        select.innerHTML = choices.map(item => `<option value="${item.key}">${escapeXml(partName(item))}</option>`).join('');
+        select.value = choices.some(item => item.key === before) ? before : first;
+      });
+      const [x, y] = ['X', 'Y'].map(axis => byKey[field(`Scatter${axis}`).value]), asked = box.asked === page.request;
+      const problem = asked && x === y ? 'Choose two different quantities.' : '';
+      field('ScatterStatus').textContent = problem;
+      field('ScatterStatus').hidden = !problem;
+      if (asked && !problem) {
+        const marked = page.windows.some(Boolean);
+        const sets = (marked ? page.windows.map((range, index) => range && { name: `Window ${index + 1}`, range, color: index }).filter(Boolean) : [{ name: nameOf(page.request.sourceId), range: null, color: 0 }]).map(set => {
+          const pairs = windowRows(set.range).filter(row => Number.isFinite(row[x.key]) && Number.isFinite(row[y.key])).map(row => [row[x.key], row[y.key]]);
+          return { ...set, pairs };
+        });
+        // A quantity that can be negative keeps its linear axis. Pearson belongs to the figure: with a logarithmic axis it uses the logarithm.
+        const logs = [0, 1].map(axis => field('ScatterLog').checked && sets.every(set => set.pairs.every(pair => pair[axis] > 0)));
+        for (const set of sets) Object.assign(set, { pearson: Statistics.pearson(set.pairs.map(pair => pair.map((value, axis) => logs[axis] ? Math.log(value) : value))), spearman: Statistics.spearman(set.pairs) });
+        if (sets.some(set => set.pairs.length)) box.shown = { x, y, sets, logs }; else { field('ScatterStatus').textContent = 'There are no usable measurements in the windows.'; field('ScatterStatus').hidden = false; }
+      }
+      field('ScatterDraw').hidden = asked;
+      field('ScatterResult').hidden = !box.shown;
+      if (box.shown) drawScatter();
+    }
+    function drawScatter() {
+      const { x, y, sets, logs } = page.scatter.shown, value = number => number === null ? 'not defined' : correlationText(number);
+      field('Scatter').innerHTML = scatterSvg(app.plotWidth('craftScatter', 270, 760), plotColors[theme()]);
+      field('ScatterTable').innerHTML = `<table class="craft-table"><thead><tr><th>Correlation</th>${sets.map(set => `<th>${escapeXml(set.name)}</th>`).join('')}</tr></thead><tbody>${[['Measurements', set => number(set.pairs.length)], [`Pearson${logs.every(Boolean) ? ', of the logarithms' : logs.some(Boolean) ? `, of the logarithm of ${lowerName(logs[0] ? x : y)}` : ''}: how close to a straight line`, set => value(set.pearson)], ['Spearman: how steadily one rises or falls with the other', set => value(set.spearman)]].map(([name, cell]) => `<tr><td>${name}</td>${sets.map(set => `<td><strong>${cell(set)}</strong></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const parts = item => measuredFrom[item.key].split(' ').flatMap(key => key === 'B' || key === 'V' ? ['x', 'y', 'z'].map(axis => key + axis) : [key]);
+      const shared = [...new Set(parts(x).filter(key => parts(y).includes(key)).map(key => measuredNames[key] || measuredNames[key[0]]))];
+      field('ScatterNotes').innerHTML = [
+        ...(shared.length ? [`Both quantities contain the ${shared.length > 1 ? `${shared.slice(0, -1).join(', ')} and the ${shared[shared.length - 1]}` : shared[0]}. A part of this correlation can therefore come from the formulas and not from the plasma.`] : []),
+        'Both numbers lie between −1 and 1. A value near 0 means that there is no such relation, but there can be another one, for example a curve that rises and falls. Neighbouring measurements resemble each other, so the usual tests of significance, which count every point, do not apply here.',
+        'A correlation does not show that one quantity causes the other.',
+      ].map(note => `<li>${escapeXml(note)}</li>`).join('');
+    }
+    function scatterSvg(width, colors) {
+      const { x, y, sets, logs } = page.scatter.shown, narrow = width < 640, left = narrow ? 62 : 82, right = narrow ? 12 : 20, top = 14, base = narrow ? 300 : 400, height = base + (sets.length > 1 ? 88 : 60);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const all = sets.flatMap(set => set.pairs), axes = [x, y].map((item, index) => {
+        const values = all.map(pair => toDisplay(item.quantity, pair[index])), low = values.reduce((a, b) => Math.min(a, b), Infinity), high = values.reduce((a, b) => Math.max(a, b), -Infinity), log = logs[index];
+        const room = log ? (high / low) ** .04 * 1.02 : (high - low) * .05 || Math.abs(high) * .05 || 1, range = log ? { minimum: low / room, maximum: high * room } : { minimum: low - room, maximum: high + room };
+        return { item, log, range, ticks: axisTicks(range, log, index ? 5 : narrow ? 3 : 6), at: app.axisTransform(range.minimum, range.maximum, index ? base : left, index ? top : width - right, log) };
+      });
+      const label = item => { const unit = unitText(item.quantity); return `${traceSymbol(item)}${unit ? `<tspan dx="4">(${svgEscape(unit)})</tspan>` : ''}`; };
+      const grid = axes[0].ticks.map(tick => `<line x1="${axes[0].at(tick).toFixed(1)}" y1="${top}" x2="${axes[0].at(tick).toFixed(1)}" y2="${base}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${Math.min(width - 18, axes[0].at(tick)).toFixed(1)}" y="${base + 20}" text-anchor="middle"`)}`).join('')
+        + axes[1].ticks.map(tick => `<line x1="${left}" y1="${axes[1].at(tick).toFixed(1)}" x2="${width - right}" y2="${axes[1].at(tick).toFixed(1)}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(axes[1].at(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('');
+      const many = all.length > 1500, place = ([a, b]) => [axes[0].at(toDisplay(x.quantity, a)), axes[1].at(toDisplay(y.quantity, b))];
+      // The windows differ in colour and in shape: filled points and open squares.
+      const half = many ? 1.8 : 2.6;
+      const mark = (set, points) => set.color ? `<path d="${points.map(([a, b]) => `M${(a - half).toFixed(1)},${(b - half).toFixed(1)}h${2 * half}v${2 * half}h${-2 * half}z`).join('')}" fill="none" stroke="${colors.series[1]}" stroke-width="${many ? 1.1 : 1.4}" stroke-opacity=".85"/>` : `<path d="${points.map(([a, b]) => `M${a.toFixed(1)},${b.toFixed(1)}h0`).join('')}" stroke="${colors.series[0]}" stroke-width="${many ? 3.4 : 5}" stroke-linecap="round" stroke-opacity=".8"/>`;
+      // Many points of two windows are drawn in turns, so that no window hides the other.
+      const turns = many && sets.length > 1 ? 24 : 1, points = Array.from({ length: turns }, (_, turn) => sets.map(set => mark(set, set.pairs.filter((_, index) => index % turns === turn).map(place))).join('')).join('');
+      const legend = sets.length > 1 ? sets.map((set, index) => `${mark({ color: set.color }, [[left + 6 + index * 130, base + 73]])}${text(svgEscape(set.name), `x="${left + 18 + index * 130}" y="${base + 78}"`)}`).join('') : '';
+      const title = `${partName(y)} against ${lowerName(x)}, ${Data.sources[page.request.sourceId].name}, ${sets.map(set => intervalText(...(set.range || [page.request.start, page.request.end]))).join(' and ')}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}"><title>${svgEscape(title)}</title><rect width="${width}" height="${height}" fill="${colors.surface}"/>${grid}${points}<rect x="${left}" y="${top}" width="${width - left - right}" height="${base - top}" fill="none" stroke="${colors.frame}"/>${text(label(x), `x="${(left + width - right) / 2}" y="${base + 45}" text-anchor="middle"`)}${text(label(y), `x="16" y="${(top + base) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(top + base) / 2})"`)}${legend}</svg>`;
+    }
+    function scatterMethods() {
+      const { x, y, sets, logs } = page.scatter.shown, logarithm = logs.every(Boolean) ? ', of the logarithms' : logs.some(Boolean) ? `, of the logarithm of ${lowerName(logs[0] ? x : y)}` : '';
+      return `The correlation of ${lowerName(x)} and ${lowerName(y)} is ${sets.map(set => set.pearson === null || set.spearman === null ? `not defined${set.range ? ` in ${set.name.toLowerCase()}` : ''}` : `${correlationText(set.pearson)} (Pearson${logarithm}) and ${correlationText(set.spearman)} (Spearman) for ${number(set.pairs.length)} measurements${set.range ? ` in ${set.name.toLowerCase()}` : ''}`).join(', and ')}.`;
+    }
+
+    /* Data for other programs: the chosen values in a file. Its columns and its check are in data-file.js. */
+    const keyNames = { B: 'Field strength', n: 'Density', V: 'Flow speed', T: 'Temperature', Tpar: 'Parallel temperature', Tperp: 'Perpendicular temperature', ne: 'Density', Te: 'Temperature', TePerp: 'Perpendicular temperature', betaPar: 'Parallel proton beta', pressure: 'Dynamic pressure', distance: 'Distance from the Sun', symH: 'SYM-H index' };
+    const keyName = key => keyNames[key] || (byKey[key].letter ? `<i>${byKey[key].letter}</i><sub>${axisNames()[byKey[key].index]}</sub>` : escapeXml(byKey[key].name));
+    const dataRange = () => page.windows[Number(field('DataTime').value) - 1] || [page.request.start, page.request.end];
+    const dataWhole = () => !page.windows[Number(field('DataTime').value) - 1];
+    // A list keeps its choice as long as the choice still exists.
+    function fillSelect(select, items) {
+      const before = select.value;
+      select.innerHTML = items.map(([value, name]) => `<option value="${value}">${escapeXml(name)}</option>`).join('');
+      select.value = items.some(([value]) => value === before) ? before : items[0][0];
+    }
+    // The rows and columns of the file. `rows` is null as long as the fast field data are not loaded.
+    function dataTable() {
+      const { sourceId } = page.request, { frame } = Data.sources[sourceId], { field: magnetic, rows: good, waves } = page.result, kind = field('DataKind').value, range = dataRange(), whole = dataWhole();
+      const marked = whole && kind !== 'waves' ? page.windows.map((item, index) => item && { key: `window${index + 1}`, range: item }).filter(Boolean) : [], kept = kind === 'fast' ? keptFast(range) : null;
+      const { rows, extra } = kind === 'fast' && !kept ? { rows: null, extra: [] } : DataFile.collect({ kind, range, everything: field('DataRows').value === 'all', marks: marked, field: magnetic, good, waves: whole || kind !== 'waves' ? waves : wavesOf(sourceId, windowRows(range), magnetic), fast: kept?.rows });
+      const keys = [...field('DataKeys').querySelectorAll('input:checked')].map(input => input.value);
+      return { kind, range, whole, marked, rows, start: page.request.start, keys, everything: extra.includes('used'), columns: [...keys, ...extra].map(key => DataFile.column(key, frame)) };
+    }
+    const dataOptions = () => ({ format: field('DataFormat').value, times: field('DataTimes').value });
+    const dataKinds = item => [['rows', page.result.rows.length ? 'Plasma and magnetic field' : 'Magnetic field'], ...(page.result.waves.length ? [['waves', 'Cross helicity and residual energy']] : []), ...(item.fast ? [['fast', 'Fast magnetic field']] : [])];
+    function dataStatus(message, kind = '') { fastStatus('Data', message, kind); }
+    function renderData() {
+      const item = Data.sources[page.request.sourceId], { field: magnetic, rows: good, waves } = page.result;
+      stopFast('Data');
+      fillSelect(field('DataKind'), dataKinds(item));
+      fillSelect(field('DataTime'), [['0', 'Whole interval'], ...page.windows.map((range, index) => range && [String(index + 1), `Window ${index + 1}`]).filter(Boolean)]);
+      const kind = field('DataKind').value, fastOnly = ['B', 'Bx', 'By', 'Bz'], has = key => kind === 'fast' ? fastOnly.includes(key) : (kind === 'waves' ? waves : [...good, ...magnetic]).some(row => Number.isFinite(row[key]));
+      field('DataRowsWrap').hidden = kind !== 'rows' || !good.length;
+      const focus = document.activeElement?.closest?.('#craftDataKeys') ? document.activeElement.value : '';
+      field('DataKeys').innerHTML = DataFile.groups.map(([name, keys]) => [name, keys.filter(has)]).filter(([, keys]) => keys.length).map(([name, keys]) => `<fieldset><legend>${name}</legend><div class="craft-panels">${keys.map(key => `<label><input type="checkbox" value="${key}"${page.save.chosen.has(key) ? ' checked' : ''}> <span>${keyName(key)}</span></label>`).join('')}</div></fieldset>`).join('');
+      if (focus) field('DataKeys').querySelector(`input[value="${focus}"]`)?.focus();
+      const table = dataTable(), options = dataOptions(), length = table.range[1] - table.range[0], long = kind === 'fast' && length > item.fast.maximumHours * hour;
+      const problem = !table.keys.length ? 'Choose at least one quantity.' : long ? `The fast magnetic field can be loaded for at most ${Data.limitText(item.fast)}. Mark a shorter window in the figure above and choose it here under “Time”.` : table.rows && !table.rows.length ? 'There are no such measurements in this time.' : '';
+      const ready = !problem && table.rows !== null;
+      field('DataDraw').hidden = Boolean(problem) || table.rows !== null;
+      field('DataSave').hidden = !ready;
+      field('DataText').hidden = !ready || field('DataAbout').checked;
+      field('DataPreview').hidden = !ready;
+      field('DataHow').hidden = !ready;
+      dataStatus(problem);
+      const empty = ready ? table.columns.filter(({ key }) => !table.rows.some(row => Number.isFinite(row[key]))).map(({ name }) => name) : [];
+      const more = magnetic.filter(row => row.time >= table.range[0] && row.time < table.range[1]).length;
+      const hints = [
+        ...(ready && kind === 'rows' && good.length && field('DataRows').value === 'used' && table.keys.every(key => fastOnly.includes(key) || key === 'symH' || key === 'distance') && more > table.rows.length ? [`You chose no plasma values. If you choose “Also with missing values”, the file has ${number(more)} rows instead of ${number(table.rows.length)}.`] : []),
+        ...(ready && empty.length ? [`${empty.length > 1 ? 'These columns have' : 'This column has'} no value in this time: ${empty.join(', ')}.`] : []),
+        ...(kind === 'waves' ? ['Each value belongs to a window of 30 minutes, and its time is the middle of this window. Neighbouring windows overlap.'] : []),
+        ...(page.other ? [`The file holds the data of ${item.name} only. For ${Data.sources[page.other.id].name}, choose it under “Your interval”.`] : []),
+      ];
+      field('DataHint').textContent = hints.join(' ');
+      field('DataHint').hidden = !hints.length;
+      if (!ready) return;
+      const names = [...DataFile.timeNames(options.format, options.times), ...table.columns.map(column => column.name)], first = DataFile.write({ ...table, rows: table.rows.slice(0, 5) }, options, DataFile.decimalsOf(table.rows));
+      field('DataCount').textContent = `${number(table.rows.length)} rows and ${names.length} columns`;
+      field('DataLines').textContent = `${options.format === 'dat' ? `# ${names.join(' ')}\n` : ''}${first}${table.rows.length > 5 ? '…' : ''}`;
+      renderDataCode(table, options, names);
+    }
+    const compactTime = time => new Date(time).toISOString().slice(0, 19).replace(/[-:]/g, '');
+    const dataName = ({ kind, range }) => `alfvenica-${page.request.sourceId}-${range.map(compactTime).join('-')}${{ rows: '', waves: '-fluctuations', fast: '-fast-field' }[kind]}`;
+    function dataDescription(table) {
+      const { sourceId, start, end, retrieved } = page.request, item = Data.sources[sourceId], { counts, quality } = page.result, { kind, range, rows, marked, whole } = table, { format, times } = dataOptions();
+      const requests = kind === 'fast' ? [item.fast] : item.requests, got = kind === 'fast' ? keptFast(range).retrieved : retrieved, full = time => DataFile.timeText(time, 3), rule = item.qualityChoices?.find(option => option.id === quality), leap = DataFile.leapSecond(times === 'date' ? range[0] : start, range[1]);
+      const gap = rows.slice(1).reduce((longest, row, index) => Math.max(longest, row.time - rows[index].time), 0), names = DataFile.timeNames(format, times), meanings = { year: 'UTC', month: 'UTC', day: 'UTC, day of the month', hour: 'UTC', minute: 'UTC', second: 'UTC, with its fraction', time_UTC: 'date and time in UTC', t_s: `seconds since ${full(start)}` };
+      const strength = kind === 'rows' && item.strength ? ` (${item.strength})` : '';
+      const list = [...names.map(name => [name, meanings[name]]), ...table.columns.map(({ key, name, meaning }) => [name, `${meaning}${key === 'B' ? strength : key === 'rhoI' && rows.some(row => row.Tperp > 0) || key === 'rhoE' && rows.some(row => row.TePerp > 0) ? '; T is the perpendicular temperature' : ''}`])];
+      return [
+        `${item.name}: ${Object.fromEntries(dataKinds(item))[kind].toLowerCase()}`,
+        `Made with Alfvenica ${meta.version}, https://doi.org/${meta.conceptDoi}`,
+        `${whole ? 'Interval' : 'This window'}: ${full(range[0])} to ${full(range[1])}; the start is included, the end is not`,
+        ...marked.map(({ key, range: [from, to] }) => `Window ${key.slice(-1)}: ${full(from)} to ${full(to)}`),
+        `Rows: ${rows.length}, from ${DataFile.timeText(rows[0].time, DataFile.decimalsOf(rows))} to ${DataFile.timeText(rows[rows.length - 1].time, DataFile.decimalsOf(rows))}; longest time between two rows: ${Number((gap / 1e3).toPrecision(6))} s`,
+        `Time: ${kind === 'waves' ? 'middle of each window of 30 minutes; the windows overlap' : kind === 'fast' ? item.fast.stamp : item.stamp}; rounded to whole microseconds`,
+        ...(leap ? [`Leap second: there is one at the end of ${leap}. ${times === 'date' ? 'A' : 'The seconds t_s do not count it, and a'} measurement within it is left out.`] : []),
+        'Missing values: NaN',
+        ...(kind === 'fast' ? ['Quality: Alfvenica does not check the quality flags of the fast magnetic field. Look at them in the original files before you publish.']
+          : counts.used ? [`Quality: ${rule ? `${rule.flags}. ` : ''}In the whole interval${whole ? '' : `, ${full(start)} to ${full(end)},`} ${countText(counts, item).replace(/^\S/, letter => letter.toLowerCase())}${kind === 'waves' ? '' : table.everything ? ` The other measurements are given here too, with NaN in place of their plasma values.${rows.some(row => !(row.B > 0)) ? ' Where the magnetic field is NaN, only the SYM-H index exists.' : ''}` : ' Only the used measurements are given here.'}`]
+          : [`Quality: there are no usable plasma values in the whole interval, so only the magnetic field${rows.some(row => Number.isFinite(row.symH)) ? ' and the SYM-H index are' : ' is'} given.`]),
+        'Columns:',
+        ...list.map(([name, meaning], index) => `${index + 1}. ${name}: ${meaning}`),
+        `Data: NASA CDAWeb, obtained on ${got.toISOString().slice(0, 10)}`,
+        ...requests.map(request => `Data set: ${request.dataset}${request.doi ? `, https://doi.org/${request.doi}` : ''}, ${request.instrument}, ${request.investigator}`),
+        ...(kind === 'fast' ? [item.fast.note] : item.notes).filter(Boolean).map(note => `Note: ${note}`),
+        ...(kind === 'waves' ? ['Note: fluctuations are differences from the mean of the window. The field is taken in Alfven units with the mean proton density.'] : []),
+        `Repeat this analysis: ${shareUrl()}`,
+      ];
+    }
+    // The text of the file, with the number of description lines in its second line.
+    function dataFile(table) {
+      const options = dataOptions();
+      if (!field('DataAbout').checked) return { options, skip: options.format === 'csv' ? 1 : 0, text: DataFile.write(table, options) };
+      const [title, ...rest] = dataDescription(table), count = rest.length + 2 + (options.format === 'dat' ? 1 : 0);
+      const description = [title, `The first ${count} lines describe the file and begin with #.${options.format === 'csv' ? ' The next line holds the names of the columns.' : ' The last of them holds the names of the columns.'}`, ...rest];
+      return { options, skip: count + (options.format === 'csv' ? 1 : 0), text: DataFile.write(table, { ...options, description }) };
+    }
+    function saveData() {
+      const table = dataTable(), { options, text } = dataFile(table), wrong = DataFile.problem(text, table, options), name = `${dataName(table)}.${options.format}`;
+      if (wrong) { dataStatus(`The file was not saved, because the check before saving failed. ${wrong} Please report this error.`, 'error'); return; }
+      downloadTextFile(name, text, options.format === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8');
+      dataStatus(`Saved as ${name}. Before saving, every value in the file was compared with this page.`);
+    }
+    function renderDataCode(table, options, names) {
+      const about = field('DataAbout').checked, file = `${dataName(table)}.${options.format}`, csv = options.format === 'csv', skip = csv || about ? dataFile({ ...table, rows: table.rows.slice(0, 1) }).skip : 0;
+      const last = table.columns[0].name, place = names.indexOf(last), dated = names[0] === 'time_UTC';
+      const code = csv ? [
+        ['Python', `import pandas as pd\ndata = pd.read_csv("${file}", comment="#"${dated ? ', parse_dates=["time_UTC"]' : ''})\nprint(data["${last}"])`],
+        ['MATLAB', names.includes('t_s') ? `data = readtable("${file}", "CommentStyle", "#");\nplot(data.t_s, data.${last})`
+          : `data = readtable("${file}", "CommentStyle", "#", "DatetimeType", "text");\ntime = datetime(data.time_UTC, "InputFormat", "uuuu-MM-dd'T'HH:mm:ss.${'S'.repeat(DataFile.decimalsOf(table.rows))}'Z'", "TimeZone", "UTC");\nplot(time, data.${last})`],
+        ['IDL', 'Choose the DAT file for IDL.'],
+      ] : [
+        ['Python', `import numpy as np\ndata = np.loadtxt("${file}", ndmin=2)   # ${last} is data[:, ${place}]`],
+        ['MATLAB', `data = readmatrix("${file}", "FileType", "text", "CommentStyle", "#");   % ${last} is data(:, ${place + 1})`],
+        ['IDL', `data = DBLARR(${names.length}, ${table.rows.length})\nline = ''\nOPENR, unit, '${file}', /GET_LUN\n${skip ? `FOR i = 1, ${skip} DO READF, unit, line\n` : ''}READF, unit, data\nFREE_LUN, unit   ; ${last} is data[${place}, *]`],
+        ['Fortran', `${skip ? `Skip the first ${skip} lines. ` : ''}Declare double precision row(${names.length}) and read each line with read(unit, *) row.`],
+      ];
+      field('DataCode').innerHTML = `${code.map(([name, lines]) => `<h3>${name}</h3>${name === 'Fortran' || csv && name === 'IDL' ? `<p>${escapeXml(lines)}</p>` : `<pre class="craft-lines" tabindex="0" aria-label="Commands for ${name}">${escapeXml(lines)}</pre>`}`).join('')}${csv ? '<h3>Excel</h3><p>Remove the tick at “Description at the top” and open the CSV file. The seconds are easier to plot than the date and time, which Excel reads as text.</p><p>If your Excel writes decimals with a comma, do not open the file directly, because it can read the numbers wrongly. Choose “Data”, “From Text/CSV”, the comma as delimiter, “Do not detect data types” and “Transform Data”. Use the first row as headers. Then select the columns with numbers and choose “Change Type”, “Using Locale”, decimal number, English (United States). Compare a few values with the rows above.</p>' : ''}`;
     }
 
     /* Taking results away */
@@ -1287,6 +1504,14 @@
       const wave = (key, label) => { const value = Data.summarise(waves, key); return value ? `${label} = ${plain(value.median, 2)} (${plain(value.low, 2)} to ${plain(value.high, 2)})` : ''; };
       const say = (key, label, unit, scale, digits = 3) => { const value = Data.summarise(rows, key); return value ? `${label} = ${[value.median, value.low, value.high].map(item => formatNumber(item * scale, digits)).join('|').replace(/^([^|]+)\|([^|]+)\|(.+)$/, '$1 ($2–$3)')}${unit ? ` ${unit}` : ''}` : ''; };
       return [say('B', 'B', 'nT', 1e9), say('n', 'n_p', 'cm⁻³', 1e-6), say('V', 'V', 'km s⁻¹', 1e-3), say('T', 'T_p', 'eV', 1), say('Te', 'T_e', 'eV', 1), say('betaI', 'β_p', '', 1), say('betaE', 'β_e', '', 1), say('vA', 'v_A', 'km s⁻¹', 1e-3), say('machA', 'M_A', '', 1), say('di', 'd_p', 'km', 1e-3), say('rhoI', 'ρ_p', 'km', 1e-3), wave('sigmaC', 'σ_c'), wave('sigmaR', 'σ_r')].filter(Boolean).join(', ');
+    }
+    function certainMethods() {
+      const parts = page.intervals.map(({ title, items }) => {
+        const sure = items.filter(item => item.low !== null).map(item => { const unit = unitText(item.quantity); return `${item.name.toLowerCase().replace('alfvén', 'Alfvén').replace('mach', 'Mach')} ${shown(item, item.low)} to ${shown(item, item.high)}${unit ? ` ${unit}` : ''}`; });
+        return `${title === 'Median' ? 'the whole interval' : title.toLowerCase().replace(/^(?!window)(.*)$/, () => title)}: ${sure.length ? sure.join(', ') : 'none'}`;
+      });
+      const count = page.intervals.reduce((sum, column) => sum + column.items.filter(item => item.low === null).length, 0);
+      return `95% intervals of the medians for ${parts.join('; ')}. They allow for the correlation of neighbouring measurements (Gastwirth and Rubin 1975)${page.intervals.ratio ? ', also in the ratio of the medians (Zou and Donner 2008)' : ''} and do not include errors of the instruments.${count ? ' For the other quantities there are fewer than 20 independent measurements, so no interval is given.' : ''}`;
     }
     // What is left without plasma values: the magnetic field, for OMNI also the SYM-H index.
     function fieldText(one, several) {
@@ -1303,17 +1528,7 @@
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.shock.shown ? ` ${shockMethods()}` : ''}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''}${page.variance.shown ? ` ${varianceMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length || page.variance.shown ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
-    }
-    // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
-    function csvText() {
-      const marked = page.windows.map((range, index) => range && { name: `window_${index + 1}`, range }).filter(Boolean);
-      const used = new Map(page.result.rows.map(row => [row.time, row])), all = page.result.field.map(row => ({ ...row, ...used.get(row.time) }));
-      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['TePerp', 'T_e_perpendicular_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
-        .filter(([key]) => all.some(row => Number.isFinite(row[key])));
-      const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), `${marked.length ? 'used = 1: the plasma values of this measurement passed the checks. window_1 and window_2: 1 when the measurement lies in this window. The medians of a window use its measurements with used = 1.' : 'used = 1: this measurement is used in the medians.'} used = 0: only ${fieldText('is', 'are')} given.`, `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
-      const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0, ...marked.map(({ range }) => row.time >= range[0] && row.time < range[1] ? 1 : 0)].join(','));
-      return [...comments, ['time_UTC', ...columns.map(column => column[1]), 'used', ...marked.map(item => item.name)].join(','), ...rows].join('\n') + '\n';
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.intervals ? ` ${certainMethods()}` : ''}${page.scatter.shown ? ` ${scatterMethods()}` : ''}${page.shock.shown ? ` ${shockMethods()}` : ''}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''}${page.variance.shown ? ` ${varianceMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length || page.variance.shown ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Real size and a font that every computer has.
     const forPrint = svg => svg.replace(/viewBox="0 0 ([\d.]+) ([\d.]+)" font-family="[^"]*"/, (all, width, height) => `width="${(width * printScale).toFixed(1)}mm" height="${(height * printScale).toFixed(1)}mm" viewBox="0 0 ${width} ${height}" font-family="Arial,Helvetica,sans-serif"`);
@@ -1410,10 +1625,21 @@
       field('Use2').addEventListener('click', () => useMedians(1));
       field('Scales').addEventListener('click', () => useMedians(first(), true));
       field('Link').addEventListener('click', () => copyText(shareUrl(), 'Link copied'));
-      field('Csv').addEventListener('click', () => downloadTextFile(`${fileStem()}.csv`, csvText(), 'text/csv;charset=utf-8'));
       field('Svg').addEventListener('click', () => downloadTextFile(`${fileStem()}.svg`, forPrint(figureSvg(1040, plotColors.light, true)), 'image/svg+xml;charset=utf-8'));
       field('Methods').addEventListener('click', () => copyText(methodsText(), 'Methods text copied'));
       field('Bibtex').addEventListener('click', () => downloadTextFile(`${fileStem()}-references.bib`, bibtex(referenceKeys()), 'text/plain;charset=utf-8'));
+      field('Below').addEventListener('change', () => { renderTable(); renderReferences(); });
+      field('ScatterDraw').addEventListener('click', () => { page.scatter.asked = page.request; renderScatter(); });
+      ['X', 'Y', 'Log'].forEach(name => field(`Scatter${name}`).addEventListener('change', renderScatter));
+      field('ScatterSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-scatter.svg`, forPrint(scatterSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
+      field('ToData').addEventListener('click', () => field('DataCard').scrollIntoView({ behavior: 'smooth' }));
+      ['Kind', 'Time', 'Rows', 'Format', 'Times', 'About'].forEach(name => field(`Data${name}`).addEventListener('change', renderData));
+      field('DataKeys').addEventListener('change', event => { page.save.chosen[event.target.checked ? 'add' : 'delete'](event.target.value); renderData(); });
+      [['DataAll', true], ['DataNone', false]].forEach(([name, on]) => field(name).addEventListener('click', () => { field('DataKeys').querySelectorAll('input').forEach(input => page.save.chosen[on ? 'add' : 'delete'](input.value)); renderData(); }));
+      field('DataDraw').addEventListener('click', () => loadFast('Data', [dataRange()]));
+      field('DataStop').addEventListener('click', () => page.save.controller?.abort('cancelled'));
+      field('DataSave').addEventListener('click', saveData);
+      field('DataText').addEventListener('click', () => { const table = dataTable(); downloadTextFile(`${dataName(table)}-description.txt`, `${dataDescription(table).map(DataFile.ascii).join('\n')}\n`); });
       field('ShockDraw').addEventListener('click', () => { page.shock.asked = page.request; renderShock(); renderReferences(); });
       field('ShockSides').addEventListener('click', () => { page.shock.asked = page.request; setWindows(shockWindows()); });
       field('ShockSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-shock.svg`, forPrint(shockSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
@@ -1449,7 +1675,7 @@
       return `<table class="craft-table stacked docs-sources"><thead><tr><th>Source</th><th>Data sets</th><th>Measurements used</th><th>Fast magnetic field</th><th>Coordinates</th></tr></thead><tbody>${Object.values(Data.sources).map(item => `<tr><td><strong>${escapeXml(item.name)}</strong><span class="craft-range">${escapeXml(dayText(item.first))}${item.last ? ` to ${escapeXml(dayText(item.last))}` : ' to now'}, at most ${Data.limitText(item)} at a time</span></td><td data-label="Data sets">${item.requests.map(set).join('<br>')}</td><td data-label="Measurements used">${each(item.cadence)}</td><td data-label="Fast magnetic field">${item.fast ? `${set(item.fast)}<span class="craft-range">${each(item.fast.cadence)}</span>` : 'not used'}</td><td data-label="Coordinates">${item.frame}</td></tr>`).join('')}</tbody></table>`;
     }
 
-    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, csvText, sourceTable });
+    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, sourceTable });
   }
 
   return Object.freeze({ create, quantities, examples, references, citation, bibtex });

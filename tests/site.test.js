@@ -270,7 +270,7 @@ assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from 
   const docs = html.slice(html.indexOf('id="docsView"'), html.indexOf('id="aboutView"'));
   const contents = [...docs.matchAll(/<li><a href="#(docs-[a-z]+)">([^<]+)<\/a><\/li>/g)].map(match => [match[1], match[2]]);
   assert.deepEqual([...docs.matchAll(/<section id="(docs-[a-z]+)"[^>]*>\s*<h2>([^<]+)<\/h2>/g)].map(match => [match[1], match[2]]), contents, 'The contents of the documentation do not agree with its sections');
-  assert.equal(contents.length, 10);
+  assert.equal(contents.length, 11);
   assert.match(docs, /own code, written in JavaScript, without a plotting library\./);
   assert.match(docs, /It does not calculate wavelets and does not show particle distributions\./);
   // Every button and heading that the documentation quotes exists on the page.

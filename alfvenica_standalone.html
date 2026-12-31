@@ -405,8 +405,20 @@ input::placeholder{color:var(--hint);opacity:1}
 .craft-slopes label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
 .craft-pick:not([hidden]){display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:600}
 .craft-pick .select{width:auto;font-weight:400}
-#craftShockTable,#craftVarianceTable{margin:10px 0 14px}
+#craftShockTable,#craftVarianceTable,#craftScatterTable{margin:10px 0 14px}
 #craftShockTable td:not(:first-child),#craftVarianceTable td{white-space:nowrap}
+.craft-second .craft-check:not([hidden]),.craft-choices .craft-check:not([hidden]){display:flex;gap:9px;align-items:center;min-width:0;min-height:44px;font-weight:400}
+.craft-check input{flex:none;width:17px;height:17px;accent-color:var(--line)}
+.craft-keys{display:grid;gap:14px;margin:16px 0}
+.craft-keys .craft-panels{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.craft-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px 18px;align-items:end;margin-bottom:12px}
+.craft-choices label:not([hidden]){display:grid;gap:6px;font-weight:600}
+.craft-choices .select{font-weight:400;width:100%;text-overflow:ellipsis}
+.craft-keys fieldset{min-width:0;margin:0;padding:0;border:0}
+.craft-keys legend{padding:0;margin-bottom:7px;font-weight:600;color:var(--heading)}
+.craft-lines{margin:8px 0 14px;padding:12px 14px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:.94em;line-height:1.55;white-space:pre}
+#craftDataCode p{margin:0 0 10px}
+#craftDataCard h3{margin:14px 0 6px}
 .craft-notes{margin:8px 0 0;padding-left:20px}
 .craft-notes li+li{margin-top:5px}
 #craftResults h3{margin-top:20px}
@@ -517,7 +529,7 @@ input::placeholder{color:var(--hint);opacity:1}
     physicsCoreSha256: 'e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756',
     formulaSmokeCount: 70,
     plotMetricCount: 28,
-    htmlIdCount: 225,
+    htmlIdCount: 261,
     repositoryUrl: 'https://github.com/mkchettri8/alfvenica',
     versionDoi: null,
     versionDoiStatus: 'PENDING',
@@ -4724,8 +4736,8 @@ input::placeholder{color:var(--hint);opacity:1}
 
 const factories = Object.create(null), cache = Object.create(null);
 const formulaIdentities = {"electron-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"36e7761c71c7fa89f28582bf3b98d233d94d52fe5a1211c62589640f2a39bcda"},"ion-gyrofrequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"74eee4caab024c779038e4be0c158ff01eb9b8cb6c4347eb4c3e04ca5367c0f6"},"electron-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"0b3a0a97ab55dd25e77e41ee837224751b2c8000e4b418a11ceb043e3da2a76d"},"ion-plasma-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7d5936730fd36c23faebc1ceb8a14139e13df48688cc67ae4cf7736ed8fc36f5"},"upper-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"07bb395d2408da4d410dd0feae2a7e5dd8eefab498bb2375b3a7e46b90773579"},"lower-hybrid-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"aeb15ff790d5b1a895dacf68ec4866ed45ce8a575cbd279d5adfcb63ed8d0792"},"electron-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9746f632ab77d62894603e619428df3f195ae2a0132b557470b373e095146021"},"total-debye-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4e913e0a2c970751c6ebd7826d60b6754a52fe918bad934f4a7bcc434c060670"},"electron-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fab375419d3d2db1e9aa3a2b5f61f533fd9dd1a62c38fb461ae4fb590e59ea2"},"ion-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"401577a59cef63344f32f43d192cd6137e350a0109039e75392af1b25ee8f291"},"electron-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b2a3a7137e79524b84405e2b6bdd7384b0549396cf321256431ce61abffa8c4a"},"ion-inertial-length":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8082e22ee2cf1a77e8aaad1f752e29087dfd900c989edbd742bf52eada4955f7"},"ion-sound-gyroradius":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5b90dad0b78796ad53f923cecbf3cd2620c29cc1eefc8a1dbe0ecc5001b8a8de"},"debye-sphere-population":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"ba6d3d858a84e9566fc6812e16b66c4c449fcc0436fa0fa926a1448ace9f31c3"},"electron-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e093f6e80f006bc65ccab842e16c707a007e2ed72ec463fb61960308f73c082"},"ion-thermal-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"af1e7d04d5e3e823f25e572fa833b2476a2cc9a98e9ca5b3cea6c168b6e92b00"},"alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b24ca535eea8dca45b0d4f14797f1e5fa2b6ada72e582bb490648acacb4b5935"},"relativistic-alfven-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f3c3416a91823524cb726933f4121c1347996e6ffd24347a0c9ce09625362ed"},"ion-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1a732158f26e9847f6c61276c07a48e95e7fd13bc45678e93f03d0a37fdc8c60"},"mhd-sound-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"66e658f18e914307433a88516f85919696404485d75fcf177de73391cfd2fc2d"},"magnetosonic-speeds":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"958c69c0afbb2fd95f7a54d1ceae89927e1824dda32d4163260cf486ac859c50"},"exb-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"bb97c59713e7b61f0f68f97d2e27cb9d170df0f6050c13d5fc383fbd617b288e"},"diamagnetic-drift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"42257172f1e0d6f580d87effffd8c41b1953e780579a598e33daa87e66ec99c1"},"species-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"25fd66f92a6d5dd4d538814897848792101d7316f36cc9f5a5d4cd9284132564"},"total-thermal-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e99d88b0de62dc23c9878c87c5bccf910753571a13e7d92b9c0ba7b63feabef0"},"magnetic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"e6c918ff2976a94e9d95a9be0530071fd2835c2c89f5deedd0024895eb73d8b4"},"dynamic-pressure":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a4a3c34ef0a4f3bc7111f9638fad2b5f95003ec1f79ab113ccbb49a1616d905e"},"field-energy-density":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b14ac8ab7245bb3e5860dcc0bee96f785465b4db6eb4a55dd620f485724559e0"},"poynting-flux":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d17172ad15fb347e6391b4026f8a8450b5cc497eddb78c7194dfa37bdf6d5865"},"pressure-balance-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a1b3d30546feb725ede090e70aab5e9f5e1a9ebbbc247cf19877ad39069aecde"},"species-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"b5bb2642b2f4429ed48e48e346660e22301ab3926feb9b8637251126edf6cf0a"},"total-beta":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2f079739fe03625d7bf9cfd7ac10e01e4853f908367873748a3f4c360a98ffc9"},"mach-numbers":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"c8f0fcdfcb61df88d72055ff557d56016f4e6601435d43180c964be4347daff5"},"magnetization-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2ed4791c298e40f447d7301287decfaf514e1c7c910f1da53db63521fd3e30f2"},"electron-magnetization-ratio":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dcaca358527e80051552cf76cbc48a91bccfd082e53862a37b98d6d75b76be0c"},"plasma-coupling":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"816028773377fe17e41ea478fb277b4e744500a8d519bb0be82c416ef4d08beb"},"electron-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72329891d3b96556530fd7d0fc9106db36c47d9cfb72c5f6b69a32ec35663100"},"ion-hall-parameter":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"efc592c41182eca8ebab0e06baea41e9e8f100b62717d8588ee4319f2d4137d2"},"knudsen-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"411dc45085f76e8919921554c5576011e1e5a9db8513727de67c27767e17d856"},"coulomb-log-ei":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dfa6ec3df684913c8aa83c860f020d44ff31aeb43ca0c70945e7d4c97f20a527"},"coulomb-log-ii":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f6e7d1bb1207d45549714bad95cb87d1e8a960572289a3b90614fbd71527dd6f"},"electron-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"138a9373f5c5227055af9ea1c785d39875724f3bcf1fe7df8a646da45f2d8319"},"ion-ion-collision-frequency":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2d484416b54e86ae88b77fa86f6e980fa6e31242d79fe9efc71c5563995adfc9"},"electron-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"6dafbfcf1e540583d248c3b9e08f6ab7413bb17061deaf28f1d02052b9f123bc"},"ion-mean-free-path":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"4aad0a689ce990099f6e41fe09a94c093a5451d97a3734105be00cf34132feac"},"spitzer-transport":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"254f84e5067f3aaa7ffe4208c28bee6ea74eb827ab161072eef157e3e777bce9"},"shock-compression":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"21d38a947f4062712961b0b48ca499cbb0db9742fd690bc9608e83d9710b25b9"},"lundquist-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"386ee50a338b2b07a9fdb532d759744bdd0a1663db9660d0d78c76bbc7270ec8"},"magnetic-reynolds-number":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"242fb859ec6155d51f2f6b8b703521b8955443c62adac89b2cfcfc021a76adde"},"sweet-parker":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"5370a002f52df3c0ec57ac53bea9ab9829cc8eb6de8757a00239c08a2378a55f"},"alfven-transit-time":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"a385de5b35a6f4fe13952ece4bd9e17639f0655c1d50c6fd085f1ad8e5265a9a"},"taylor-mapping":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"dd079c2cbdafad014796ee8530c0f335437110d92339a00eff4b19538bb851e3"},"doppler-shift":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"72f99d882b8d8311404d4a1e1d38d68e89dc44c225a71fcbc8accaf64ededd2f"},"kinetic-break-frequencies":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"d9d0f7c6cf77a6774740829738e20bb595cb1a39e9129fde4511047d77e95070"},"eb-phase-speed":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"1d9d06c6e8029f48ef1f9b30d25fcb7e3c4700a166f5c1b65a3139b21a80d1e9"},"current-sheet-crossing":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"01828db017f93d3828647e4f96a27f068b7443a8d7cbf2e79da9eda904745d96"},"current-density-sheet":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"8e855eda3aa5bf903605e2c48d6e2478b3db522498ae8458a7cdf31c35584dc8"},"alfvenicity":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"19046a7e57732bf461f5469e7e960fcc5d3a467fc3db4a293572646a5124321b"},"kaw-regime":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"743a578aca94afe165865073af71d596e26091b8f028ec85413999f96da1d8c2"},"kaw-normalizations":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"204b0386765909634329aeb4b74f96ac38e3b0836b6935ebd3c71beb77252147"},"kaw-dispersion":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"f88631d1c85cb538dc77252b60c00f01a5210cee76e9ea294d62978f72c663ad"},"kaw-landau-accessibility":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7fb4148ecfdc8b9ee8b428a134d6a01d1f5658b61f363d48dff73703d59b3c55"},"kaw-eb-diagnostic":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"2c521bff69b61accf548f26efa0b43e843f30e64ec152173ce10e5ed9fcbcb7c"},"kaw-parallel-electric-field":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"943affc1cbd066a6866105fc996e56e6fd0834cb285c3fbf520705a27850d43b"},"fluid-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"9fae2fd0c2d25f77f2103dc73584b747854fe7bbe4b25b93c73ad74454b8a7b4"},"fluid-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"da318971c8dff315928ff5c2068b4bae03072348f1b03e10631a223c4d830ca8"},"hellinger-proton-cyclotron":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"00e802c018b8e27020e6457e40639816fbaa0ffbfa36398152815b062df07d9f"},"hellinger-mirror":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"35ba91f3937516b114ca431bc80408b551ee00b48750cbb123891659c41267f3"},"hellinger-parallel-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"928590bf375d3d83c7e49fb432250d60dcff6f94bad1149245608ef31f8885eb"},"hellinger-oblique-firehose":{"kind":"FORMULA_DEFINITION_SHA256","sha256":"7f647f381c7be46d5170b4ca82131e5520e847df7f30cb7bbc51fad2e300cb1c"}};
-const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"3b8d1211debaf0380b49d004da55819e4f499b06e76e4ab02902ed5434361826","files":[{"file":"release-metadata.js","sha256":"e20b8fc7e6808f518decd987b05847071f68d63a89ce8697153c8e10704ffff7"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"8d6445a2bd720a380cbe893f39b3dc8407e067bf0866bfe93f7e73f400bb9ea4"},{"file":"formula-registry.js","sha256":"d1dd3e2b6b0c285026b522cb9a9c06aeb4ac4c2fa978427a3d25e17f81978acd"},{"file":"domain-guardrails.js","sha256":"b34133fff0a3399bcfd2e82fb068b977b09bfc48e3f1c87a9deffa2e5bbd2889"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"d486b2cd7ea9045679cc5c735d278c6e1a7f546a91f48ce8164dde7e4fb4e35e"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
-const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"1eef9becbcc39267fc1bf8b282bfad726ee8bdb0766209c9a4de5c16893511f2","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"c09955b59e882f15a7fdf5ed8e475817d5ae690e68a670fe6345086a174c5b26"},{"file":"index.html","sha256":"14bb524f338d0b62474105023f4b7621f2723b12a32d260cf2b968062072adc3"},{"file":"styles.css","sha256":"f97cfdf6e1388897b42fbf965fa5ce85a187b054a711660b899f3ec85deb74b5"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
+const calculatorSourceIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"7df396dddf096aa5d250cf6842b3a406d4dff6f223788d7c7a861abb7508ab05","files":[{"file":"release-metadata.js","sha256":"22897888e0bddcc942d4bdf841a0092e4d1c2ec5dfab969bc071d1894e197ee2"},{"file":"plasma-physics.js","sha256":"e6b039b9f18428a761fe4fd2b5616f1530ec26e875436ae616988aa52fac4756"},{"file":"unit-registry.js","sha256":"fb93cb432a2c08605657e369815f4750f268bb30900f90a0de91a28240231471"},{"file":"symbol-registry.js","sha256":"8d6445a2bd720a380cbe893f39b3dc8407e067bf0866bfe93f7e73f400bb9ea4"},{"file":"formula-registry.js","sha256":"d1dd3e2b6b0c285026b522cb9a9c06aeb4ac4c2fa978427a3d25e17f81978acd"},{"file":"domain-guardrails.js","sha256":"b34133fff0a3399bcfd2e82fb068b977b09bfc48e3f1c87a9deffa2e5bbd2889"},{"file":"validation.js","sha256":"fd19aeb32448c9a9f4a7e8ee827947140ab7c1b97e5ca64fb197e3bb0a59dec1"},{"file":"reproducible-export.js","sha256":"d486b2cd7ea9045679cc5c735d278c6e1a7f546a91f48ce8164dde7e4fb4e35e"},{"file":"research-runner.js","sha256":"71992b24f1af3141c23428e5f629504bdd680ae37514c8de5829523c88e3b9f2"},{"file":"tools/replay-record.js","sha256":"6fc8173d73680b424983945eea7abd52f0e685524a6a89f5de978cec16881a1c"},{"file":"tools/build-research.js","sha256":"4b00a87c433a16afb83ad1bfff23b9aab996ffe05fa47c53d3d3cf7658e03fbd"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of the listed local execution files; excludes source data and generated standalone HTML."};
+const buildIdentity = {"kind":"SOURCE_SET_SHA256","sha256":"05b48c37d68c47aac4dadfc531afb83836c97e7fc7566882e8e0fe60fbf41e42","files":[{"file":"interval-import.js","sha256":"65caf630cd8ca1f35d15ba9722a29bd47061d7810534003424cbe619fe74e321"},{"file":"model-compatibility.js","sha256":"fbc2cd0326c3e82415573929a20356d70f4ba7e6ebf5c15e46f59f100a50b9e1"},{"file":"interval-analysis.js","sha256":"ed29d201b2fd1a0e716599252e88f302a7946c9a996f40bdf7b9c8ff4c59f61f"},{"file":"research-sensitivity.js","sha256":"bc0b6eee0ecb4d13e18ecea274d4933bcf75b30b3f8b3456388253643b6f2b6b"},{"file":"research-uncertainty.js","sha256":"0b51ccf983e435873b2510b9a17ca4f781158e0dbfcf3da7303a2a158549e9c7"},{"file":"research-bundle.js","sha256":"715ab8f3f5ecc5fb5a86d1a337807968ab5c5d14644d736a8ed4c0927f802923"},{"file":"research-source-identity.js","sha256":"ec0086bf4208bf7525aa4ebb194425f0dd718aa209e63da1ec834fd1e179a970"},{"file":"build-research-browser.js","sha256":"aab287f277cc69086002e0f2a685d0d9f1ab85f2fb5667fe65811cf610f78cde"},{"file":"wind-workbench.js","sha256":"3966fee7850aff3a407404e4a066086310422280b6a1aa5d5faf39e748971cd2"},{"file":"app.js","sha256":"c09955b59e882f15a7fdf5ed8e475817d5ae690e68a670fe6345086a174c5b26"},{"file":"index.html","sha256":"22fe9203b9f8084ad652ead2bd37cf68656fb207bc801f6c4f7c003d09074dc4"},{"file":"styles.css","sha256":"b5d72bdfc25ee6bc84ac7d2b04fff1c14c8e5201297e5d5ba83b6e3e4ec19583"}],"sourceCommit":null,"sourceCommitStatus":"NOT_CLAIMED_CONTENT_IDENTITY_USED","scope":"Exact bytes of listed Wind workbench source files; excludes source data and generated standalone HTML."};
 factories['./research-runner.js'] = function(require, module) {
   const Registry = root.PlasmaFormulaRegistry, Units = root.PlasmaUnitRegistry;
   const Exporter = root.AlfvenicaReproducibleExport;
@@ -6225,13 +6237,14 @@ root.AlfvenicaResearch = Object.freeze({
   /*
    * Each request names one dataset. `columns` maps our names to the column labels of the CDAWeb text file, which
    * are checked when the file arrives. `cadence` is in seconds; `bin` asks CDAWeb to average before sending.
-   * `outward` is the sign that turns the first component into “away from the Sun”.
+   * `outward` is the sign that turns the first component into “away from the Sun”. `stamp` says which moment the time of a
+   * measurement is, and `strength` how its field strength was made, both from the descriptions stored with the data.
    */
   const mmsIonColumns = { n: 'N_cm^-3', Tpar: 'ET_PARA_eV', Tperp: 'ET_PERP_eV', Vx: 'VX_GSE_km/s', Vy: 'VY_GSE_km/s', Vz: 'VZ_GSE_km/s' };
   const mmsElectronColumns = { ne: 'N_cm^-3', TparE: 'ET_PARA_eV', TperpE: 'ET_PERP_eV' };
   const mmsFieldColumns = { B: 'BT_nT', Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' };
   const mmsCommon = {
-    first: '2015-09-01', electrons: true, frame: 'GSE', papers: ['burchMission', 'pollock', 'russell'],
+    first: '2015-09-01', electrons: true, frame: 'GSE', strength: 'averaged over the measurement; it can be larger than the length of the averaged vector', papers: ['burchMission', 'pollock', 'russell'],
     // Bits 2, 7 and 13: spacecraft potential above 20 V, density below 0.05 cm⁻³, penetrating radiation. All three are usual in thin, hot plasma.
     qualityChoices: [
       { id: 'strict', label: 'Only measurements without warnings', about: 'Every measurement with a quality warning from the instrument team is left out.', flags: 'ion and electron quality flags zero', test: flag => flag === 0, electrons: flag => flag === 0 },
@@ -6250,9 +6263,9 @@ root.AlfvenicaResearch = Object.freeze({
   ];
   const sources = Object.freeze({
     wind: {
-      name: 'Wind', region: 'Solar wind, near L1 since 2004', frame: 'GSE', outward: -1, papers: ['ogilvie', 'lepping'], maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
+      name: 'Wind', region: 'Solar wind, near L1 since 2004', frame: 'GSE', outward: -1, stamp: 'start of each 92-second measurement', papers: ['ogilvie', 'lepping'], maximumHours: 240, cadence: 97, support: 92, first: '1994-11-17',
       fast: {
-        packed: true, dataset: 'WI_H2_MFI', doi: '10.48322/0v0h-df27', investigator: 'A. Koval', instrument: 'fast MFI', cadence: .092, maximumHours: 4,
+        packed: true, dataset: 'WI_H2_MFI', doi: '10.48322/0v0h-df27', investigator: 'A. Koval', instrument: 'fast MFI', stamp: 'middle of each measurement', cadence: .092, maximumHours: 4,
         variables: ['BGSE'], columns: { Bx: 'BX_(GSE)_nT', By: 'BY_(GSE)_nT', Bz: 'BZ_(GSE)_nT' },
         note: 'Wind turns once in 3 seconds, so narrow peaks at 0.33 Hz and its multiples can come from the spacecraft.',
       },
@@ -6280,9 +6293,9 @@ root.AlfvenicaResearch = Object.freeze({
       ],
     },
     ace: {
-      name: 'ACE', region: 'Solar wind near L1', frame: 'GSE', outward: -1, papers: ['mccomas', 'smith'], maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
+      name: 'ACE', region: 'Solar wind near L1', frame: 'GSE', outward: -1, stamp: 'start of each 64-second measurement', strength: 'averaged over the measurement; it can be larger than the length of the averaged vector', papers: ['mccomas', 'smith'], maximumHours: 72, cadence: 64, support: 64, first: '1998-02-04', last: '2024-07-09',
       fast: {
-        packed: true, dataset: 'AC_H3_MFI', doi: '10.48322/7xyh-4z44', investigator: 'N. Ness', instrument: 'fast MAG', cadence: 1, maximumHours: 24,
+        packed: true, dataset: 'AC_H3_MFI', doi: '10.48322/7xyh-4z44', investigator: 'N. Ness', instrument: 'fast MAG', stamp: 'start of each second', cadence: 1, maximumHours: 24,
         variables: ['BGSEc'], columns: { Bx: 'BX_GSE_(@_x_component_)_nT', By: 'BY_GSE_(@_y_component_)_nT', Bz: 'BZ_GSE_(@_z_component_)_nT' },
         note: 'ACE turns five times a minute, so narrow peaks at 0.083 Hz and its multiples can come from the spacecraft. Each value is an average over one second. This lowers the curve by about 12% at 0.2 Hz and by about 60% at its end, so do not measure a slope above 0.2 Hz.',
       },
@@ -6306,7 +6319,7 @@ root.AlfvenicaResearch = Object.freeze({
       ],
     },
     omni: {
-      name: 'OMNI, 1 minute', short: 'OMNI', region: 'Solar wind shifted to the nose of the Earth’s bow shock', frame: 'GSM', papers: ['king'], maximumHours: 240, cadence: 60, support: 60, first: '1981-01-01',
+      name: 'OMNI, 1 minute', short: 'OMNI', region: 'Solar wind shifted to the nose of the Earth’s bow shock', frame: 'GSM', stamp: 'start of each minute, shifted to the bow shock', strength: 'length of the averaged vector', papers: ['king'], maximumHours: 240, cadence: 60, support: 60, first: '1981-01-01',
       requests: [{
         dataset: 'OMNI_HRO_1MIN', doi: '10.48322/45bb-8792', investigator: 'J. H. King and N. E. Papitashvili', instrument: 'several spacecraft', cadence: 60,
         variables: ['F', 'BX_GSE', 'BY_GSM', 'BZ_GSM', 'flow_speed', 'proton_density', 'T', 'Beta', 'Mach_num', 'SYM_H'],
@@ -6321,9 +6334,9 @@ root.AlfvenicaResearch = Object.freeze({
       ],
     },
     psp: {
-      name: 'Parker Solar Probe', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['kasper2016', 'livi', 'bale2016'], maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
+      name: 'Parker Solar Probe', region: 'Inner heliosphere', frame: 'RTN', outward: 1, stamp: 'middle of each measurement', papers: ['kasper2016', 'livi', 'bale2016'], maximumHours: 12, cadence: 7, support: 3.5, first: '2018-10-02',
       fast: {
-        packed: true, dataset: 'PSP_FLD_L2_MAG_RTN_4_SA_PER_CYC', doi: '10.48322/wqcs-a534', investigator: 'S. D. Bale', instrument: 'fast FIELDS', cadence: .2185, maximumHours: 8,
+        packed: true, dataset: 'PSP_FLD_L2_MAG_RTN_4_SA_PER_CYC', doi: '10.48322/wqcs-a534', investigator: 'S. D. Bale', instrument: 'fast FIELDS', stamp: 'as given by the archive, which does not say whether it is the start or the middle of a measurement', cadence: .2185, maximumHours: 8,
         variables: ['psp_fld_l2_mag_RTN_4_Sa_per_Cyc'], columns: { Bx: 'B_R_(@_1_)_nT', By: 'B_T_(@_2_)_nT', Bz: 'B_N_(@_3_)_nT' },
         note: 'The flow speed is given in the frame of the Sun. Close to the Sun the spacecraft itself moves fast, so the proton scales usually pass it at somewhat higher frequencies than marked here.',
       },
@@ -6335,10 +6348,10 @@ root.AlfvenicaResearch = Object.freeze({
       // Counter overflow, spoiler test, over-deflection, bad energy table and detector test (bits 0, 3, 8, 10, 11).
       quality: r => Number.isInteger(r.flag) && (r.flag & 0b110100001001) === 0,
       rejects: 'instrument test or fault flag',
-      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, distance: r.distance * 1e3, ...flowParts(r), ...sources.psp.field(r) }),
+      row: r => ({ n: perCc(r.n), V: kms(size(r.Vx, r.Vy, r.Vz)), T: r.T, ...flowParts(r), ...sources.psp.field(r) }),
       field(r) {
         const [Bx, By, Bz] = rotate([r.q1, r.q2, r.q3, r.q4], [r.Bx, r.By, r.Bz]);
-        return { B: nanotesla(size(r.Bx, r.By, r.Bz)), ...fieldParts({ Bx, By, Bz }) };
+        return { B: nanotesla(size(r.Bx, r.By, r.Bz)), ...fieldParts({ Bx, By, Bz }), distance: r.distance * 1e3 };
       },
       notes: [
         'These are partial moments: the heat shield can hide part of the protons from the instrument, mostly far from the closest approach. The density is then too low and the temperature is wrong. No flag marks this.',
@@ -6347,9 +6360,9 @@ root.AlfvenicaResearch = Object.freeze({
       ],
     },
     solo: {
-      name: 'Solar Orbiter', region: 'Inner heliosphere', frame: 'RTN', outward: 1, papers: ['owen', 'horbury'], maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
+      name: 'Solar Orbiter', region: 'Inner heliosphere', frame: 'RTN', outward: 1, stamp: 'middle of each minute', papers: ['owen', 'horbury'], maximumHours: 24, cadence: 60, support: 60, first: '2020-07-07',
       fast: {
-        packed: true, dataset: 'SOLO_L2_MAG-RTN-NORMAL', doi: null, investigator: 'T. Horbury', instrument: 'fast MAG', cadence: .125, maximumHours: 5,
+        packed: true, dataset: 'SOLO_L2_MAG-RTN-NORMAL', doi: null, investigator: 'T. Horbury', instrument: 'fast MAG', stamp: 'as given by the archive, which does not say whether it is the start or the middle of a measurement', cadence: .125, maximumHours: 5,
         variables: ['B_RTN'], columns: { Bx: 'B_R_nT', By: 'B_T_nT', Bz: 'B_N_nT' },
       },
       requests: [{
@@ -6371,9 +6384,9 @@ root.AlfvenicaResearch = Object.freeze({
       ],
     },
     mms: {
-      name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, ...mmsCommon,
+      name: 'MMS 1', region: 'Magnetosheath, magnetopause and magnetotail', maximumHours: 2, cadence: 4.5, support: 4.5, stamp: 'start of each 4.5-second measurement', ...mmsCommon,
       fast: {
-        packed: true, dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 16, maximumHours: 2,
+        packed: true, dataset: 'MMS1_FGM_SRVY_L2', doi: '10.48322/mxbx-r466', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', stamp: 'middle of each measurement', cadence: 1 / 16, maximumHours: 2,
         variables: ['mms1_fgm_b_gse_srvy_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
         note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
       },
@@ -6396,9 +6409,9 @@ root.AlfvenicaResearch = Object.freeze({
       ],
     },
     mmsburst: {
-      name: 'MMS 1, burst mode', short: 'MMS 1', region: 'The same regions at full plasma resolution, but only for the short times that were chosen for burst mode', maximumHours: 1 / 6, cadence: .15, support: .15, ...mmsCommon,
+      name: 'MMS 1, burst mode', short: 'MMS 1', region: 'The same regions at full plasma resolution, but only for the short times that were chosen for burst mode', maximumHours: 1 / 6, cadence: .15, support: .15, stamp: 'start of each 0.15-second measurement', ...mmsCommon,
       fast: {
-        packed: true, dataset: 'MMS1_FGM_BRST_L2', doi: '10.48322/pj0n-m695', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', cadence: 1 / 128, maximumHours: 1 / 6,
+        packed: true, dataset: 'MMS1_FGM_BRST_L2', doi: '10.48322/pj0n-m695', investigator: 'J. Burch and C. Russell', instrument: 'fast FGM', stamp: 'middle of each measurement', cadence: 1 / 128, maximumHours: 1 / 6,
         variables: ['mms1_fgm_b_gse_brst_l2_clean'], columns: { Bx: 'BX_GSE_nT', By: 'BY_GSE_nT', Bz: 'BZ_GSE_nT' },
         note: 'MMS turns about three times a minute, so narrow peaks near 0.05 Hz and its multiples can come from the spacecraft.',
       },
@@ -7328,10 +7341,275 @@ root.AlfvenicaResearch = Object.freeze({
 
   </script>
   <script>
+/* How certain a median is, and how closely two quantities change together. */
+(function initStatistics(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AlfvenicaStatistics = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildStatistics() {
+  'use strict';
+
+  const fewest = 20; // independent measurements; with fewer the interval is too often wrong
+  function quantile(sorted, fraction) {
+    const position = (sorted.length - 1) * Math.min(1, Math.max(0, fraction)), lower = Math.floor(position);
+    return sorted[lower] + (sorted[Math.min(lower + 1, sorted.length - 1)] - sorted[lower]) * (position - lower);
+  }
+
+  /*
+   * 95 % interval of the median of neighbouring measurements that resemble each other (Gastwirth and Rubin 1975).
+   * Only one thing counts: does a measurement lie above or below the median? The autocovariance of this series of signs gives the
+   * number of independent measurements. It is summed over groups of lags, 1–2, 3–6, 7–14 and so on, up to the first group that is
+   * no longer positive. A single lag would stop the sum too early, when noise lies on top of a slow change or when high and low
+   * values take turns.
+   * Gaps are kept: a pair counts only when both measurements exist. `usual` is the usual time between measurements.
+   */
+  function medianInterval(rows, key, usual) {
+    const good = rows.filter(row => Number.isFinite(row[key])), count = good.length;
+    if (!count) return null;
+    const sorted = good.map(row => row[key]).sort((a, b) => a - b), median = quantile(sorted, .5), result = { count, median, independent: 0, low: null, high: null };
+    if (count < 2 * fewest || !(usual > 0)) return result;
+    // Steps are counted from one measurement to the next, so a slightly irregular rhythm does not add up.
+    const places = [0];
+    for (let index = 1; index < count; index += 1) places.push(places[index - 1] + Math.max(1, Math.round((good[index].time - good[index - 1].time) / usual)));
+    const length = places[count - 1] + 1;
+    if (length > 3e4) return result; // more than any interval of the page holds; the time grows with the square
+    const sign = new Int8Array(length), there = new Uint8Array(length);
+    good.forEach((row, index) => { sign[places[index]] = Math.sign(row[key] - median); there[places[index]] = 1; });
+    let sum = count, pairs = count;
+    for (let first = 1; first < length; first = 2 * first + 1) {
+      let group = 0, found = 0;
+      for (let lag = first; lag < Math.min(length, 2 * first + 1); lag += 1) {
+        for (let index = 0; index + lag < length; index += 1) { group += sign[index] * sign[index + lag]; found += there[index] & there[index + lag]; }
+        if ((sum + 2 * group) * fewest > 4 * count * count) return result; // far too few already
+      }
+      // A group without any pair says nothing, for example when only every second place is filled.
+      if (found && group <= 0) break;
+      sum += 2 * group; pairs += 2 * found;
+      if (sum * fewest > count * count) return result;
+    }
+    // The median comes from the same data, which makes every product a little too small.
+    result.independent = Math.min(count, count * count * (1 - Math.min(.5, pairs / count ** 2)) / sum);
+    // A second look, for patterns that end the sum too early: the parts of the record, 4 to 32 of them, must not differ more than
+    // this number of independent measurements allows. If they do, there are fewer.
+    const spread = parts => {
+      const sums = new Array(parts).fill(0), sizes = new Array(parts).fill(0);
+      for (const place of places) { const part = Math.floor(place * parts / length); sums[part] += sign[place]; sizes[part] += 1; }
+      const mean = sums.reduce((a, b) => a + b, 0) / count, filled = sizes.filter(Boolean).length;
+      return sums.reduce((total, value, part) => total + (sizes[part] ? (value - mean * sizes[part]) ** 2 / (sizes[part] * count / result.independent) : 0), 0) / (filled - 1);
+    };
+    result.independent /= Math.max(1, ...[4, 8, 16, 32].filter(parts => count >= 4 * parts).map(spread));
+    if (result.independent < fewest) return result;
+    // Student’s t for 95 %, to first order.
+    const t = 1.96 * (1 + (1.96 ** 2 + 1) / (4 * (result.independent - 1))), half = t / 2 / Math.sqrt(result.independent);
+    const low = quantile(sorted, .5 - half), high = quantile(sorted, .5 + half);
+    if (high > low) Object.assign(result, { low, high });
+    return result;
+  }
+  // The ratio second : first of two medians of positive quantities, from both intervals (Zou and Donner 2008, on the logarithms).
+  function ratioInterval(first, second) {
+    if (!first || !second || !(first.median > 0 && second.median > 0)) return null;
+    const ratio = second.median / first.median;
+    if (!(first.low > 0 && second.low > 0)) return { ratio, low: null, high: null };
+    const down = Math.hypot(Math.log(second.median / second.low), Math.log(first.high / first.median)), up = Math.hypot(Math.log(second.high / second.median), Math.log(first.median / first.low));
+    return { ratio, low: ratio * Math.exp(-down), high: ratio * Math.exp(up) };
+  }
+
+  const complete = pairs => pairs.filter(pair => pair.every(Number.isFinite));
+  function pearson(all) {
+    const pairs = complete(all), count = pairs.length;
+    if (count < 3) return null;
+    // Values that do not change have no correlation, only rounding errors.
+    if ([0, 1].some(axis => pairs.every(pair => pair[axis] === pairs[0][axis]))) return null;
+    const mean = [0, 1].map(axis => pairs.reduce((sum, pair) => sum + pair[axis], 0) / count);
+    let xx = 0, yy = 0, xy = 0;
+    for (const [x, y] of pairs) { const a = x - mean[0], b = y - mean[1]; xx += a * a; yy += b * b; xy += a * b; }
+    if (!(xx > 1e-24 * count * mean[0] ** 2 && yy > 1e-24 * count * mean[1] ** 2) || !(xx > 0 && yy > 0)) return null;
+    return Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
+  }
+  // Equal values share their mean rank.
+  function ranks(values) {
+    const order = values.map((value, index) => index).sort((a, b) => values[a] - values[b]), result = new Array(values.length);
+    for (let from = 0; from < order.length;) {
+      let to = from;
+      while (to < order.length && values[order[to]] === values[order[from]]) to += 1;
+      for (let index = from; index < to; index += 1) result[order[index]] = (from + to + 1) / 2;
+      from = to;
+    }
+    return result;
+  }
+  function spearman(all) {
+    const pairs = complete(all);
+    if (pairs.length < 3) return null;
+    const [x, y] = [0, 1].map(axis => ranks(pairs.map(pair => pair[axis])));
+    return pearson(x.map((rank, index) => [rank, y[index]]));
+  }
+
+  return Object.freeze({ fewest, medianInterval, ratioInterval, pearson, spearman });
+}));
+
+  </script>
+  <script>
+/* Data files for other programs: which columns there are, how they are written, and a check that reads every file again. */
+(function initDataFile(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AlfvenicaDataFile = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildDataFile() {
+  'use strict';
+
+  const measured = 9, calculated = 7; // significant digits: nine give back every digit of the archive
+  const vector = 'component of the magnetic field, nT', flow = 'component of the flow velocity, km/s';
+  /*
+   * Name of the column, factor from the units of the physics core, digits, meaning. The names hold only letters, digits and
+   * underscores, so that every program can use them; "per" stands for a division. `#` is replaced by the axis and the frame.
+   */
+  const columns = Object.freeze({
+    B: ['Bmag_nT', 1e9, measured, 'strength of the magnetic field, nT'],
+    Bx: ['B#_nT', 1e9, measured, vector, 0], By: ['B#_nT', 1e9, measured, vector, 1], Bz: ['B#_nT', 1e9, measured, vector, 2],
+    n: ['np_per_cm3', 1e-6, measured, 'proton density, 1/cm^3'],
+    V: ['V_km_per_s', 1e-3, measured, 'flow speed, km/s'],
+    Vx: ['V#_km_per_s', 1e-3, measured, flow, 0], Vy: ['V#_km_per_s', 1e-3, measured, flow, 1], Vz: ['V#_km_per_s', 1e-3, measured, flow, 2],
+    T: ['Tp_eV', 1, measured, 'proton temperature, eV (1 eV = 11604.5 K)'],
+    Tpar: ['Tp_par_eV', 1, measured, 'proton temperature parallel to the magnetic field, eV'],
+    Tperp: ['Tp_perp_eV', 1, measured, 'proton temperature perpendicular to the magnetic field, eV'],
+    ne: ['ne_per_cm3', 1e-6, measured, 'electron density, 1/cm^3'],
+    Te: ['Te_eV', 1, measured, 'electron temperature, eV (1 eV = 11604.5 K)'],
+    TePerp: ['Te_perp_eV', 1, measured, 'electron temperature perpendicular to the magnetic field, eV'],
+    anisotropy: ['Tp_perp_per_Tp_par', 1, calculated, 'proton temperature anisotropy, T_perp / T_par'],
+    betaI: ['beta_p', 1, calculated, 'proton beta, n_p k_B T_p / (B^2 / (2 mu_0))'],
+    betaPar: ['beta_p_par', 1, calculated, 'proton beta with the parallel temperature'],
+    betaE: ['beta_e', 1, calculated, 'electron beta'],
+    betaTotal: ['beta_total', 1, calculated, 'proton beta + electron beta'],
+    vA: ['vA_km_per_s', 1e-3, calculated, 'Alfven speed, B / sqrt(mu_0 n_p m_p), km/s'],
+    machA: ['MA', 1, calculated, 'Alfven Mach number, V / v_A'],
+    di: ['dp_km', 1e-3, calculated, 'proton inertial length, km'],
+    rhoI: ['rhop_km', 1e-3, calculated, 'proton gyroradius with the thermal speed sqrt(k_B T / m_p), km'],
+    de: ['de_km', 1e-3, calculated, 'electron inertial length, km'],
+    rhoE: ['rhoe_km', 1e-3, calculated, 'electron gyroradius with the thermal speed sqrt(k_B T / m_e), km'],
+    fci: ['fcp_Hz', 1, calculated, 'proton gyrofrequency (not the angular one), Hz'],
+    pressure: ['Pdyn_p_nPa', 1e9, calculated, 'dynamic pressure of the protons, n_p m_p V^2, nPa'],
+    distance: ['distance_from_Sun_km', 1e-3, measured, 'distance from the Sun, km'],
+    symH: ['SYM_H_nT', 1, measured, 'SYM-H index, nT, from stations on the ground and not shifted in time'],
+    sigmaC: ['sigma_c', 1, calculated, 'normalized cross helicity, 2 <dv.db> / (<dv^2> + <db^2>) with b = B / sqrt(mu_0 n_p m_p); positive when v and B change in the same direction'],
+    sigmaR: ['sigma_r', 1, calculated, 'normalized residual energy, (<dv^2> - <db^2>) / (<dv^2> + <db^2>)'],
+    used: ['used', 1, measured, '1: the plasma values passed the quality check; 0: they did not, or there are none, so they are NaN'],
+    window1: ['window_1', 1, measured, '1: the measurement lies in window 1'],
+    window2: ['window_2', 1, measured, '1: the measurement lies in window 2'],
+  });
+  const groups = Object.freeze([
+    ['Magnetic field', ['B', 'Bx', 'By', 'Bz']],
+    ['Protons', ['V', 'Vx', 'Vy', 'Vz', 'n', 'T', 'Tpar', 'Tperp']],
+    ['Electrons', ['ne', 'Te', 'TePerp']],
+    ['Calculated values', ['anisotropy', 'betaI', 'betaPar', 'betaE', 'betaTotal', 'vA', 'machA', 'di', 'rhoI', 'de', 'rhoE', 'fci', 'pressure']],
+    ['Fluctuations', ['sigmaC', 'sigmaR']],
+    ['Other', ['distance', 'symH']],
+  ]);
+  function column(key, frame) {
+    const [name, scale, digits, meaning, index] = columns[key], axis = (frame === 'RTN' ? 'RTN' : 'xyz')[index];
+    return { key, scale, digits, name: name.replace('#', `${axis}_${frame}`), meaning: index === undefined ? meaning : `${axis} ${meaning}, in ${frame} coordinates` };
+  }
+
+  /*
+   * The rows of a file, from the start of `range` up to but not including its end. kind 'rows': `field` holds every time with a
+   * magnetic field and `good` the measurements in use; with `everything` the others stay, but only with their magnetic field.
+   * kind 'fast': `fast` holds the field in nT. kind 'waves': `waves`, already for this range. `marks`: windows shown as 0 or 1.
+   */
+  function collect({ kind, range, everything = false, marks = [], field = [], good = [], waves = [], fast = [] }) {
+    const inside = ({ time }, [from, to]) => time >= from && time < to;
+    let rows, extra = [];
+    if (kind === 'fast') rows = fast.filter(row => inside(row, range)).map(({ time, ...parts }) => ({ time, ...Object.fromEntries(['Bx', 'By', 'Bz'].map(key => [key, Number.isFinite(parts[key]) ? parts[key] : NaN])) })).map(({ time, Bx, By, Bz }) => ({ time, B: Math.hypot(Bx, By, Bz) * 1e-9, Bx: Bx * 1e-9, By: By * 1e-9, Bz: Bz * 1e-9 }));
+    else if (kind === 'waves') rows = waves;
+    else {
+      const used = new Map(good.map(row => [row.time, row]));
+      const magnetic = row => Object.fromEntries(['time', 'B', 'Bx', 'By', 'Bz', 'symH', 'distance'].filter(key => key in row).map(key => [key, row[key]]));
+      rows = field.filter(row => inside(row, range)).map(row => ({ ...magnetic(row), ...used.get(row.time), used: used.has(row.time) ? 1 : 0 }));
+      // Without any usable plasma value the magnetic field is given alone.
+      if (used.size && everything) extra = ['used']; else if (used.size) rows = rows.filter(row => row.used);
+    }
+    if (kind !== 'waves' && marks.length) {
+      rows = rows.map(row => ({ ...row, ...Object.fromEntries(marks.map(mark => [mark.key, inside(row, mark.range) ? 1 : 0])) }));
+      extra = [...extra, ...marks.map(mark => mark.key)];
+    }
+    // A measurement in use without a magnetic field at exactly its time would be lost without a word.
+    if (kind === 'rows' && rows.filter(row => row.used).length !== good.filter(row => inside(row, range)).length) throw new Error('A measurement has no magnetic field at its time.');
+    return { rows, extra };
+  }
+
+  /* Times are milliseconds since 1970 with a fraction. They are written as whole microseconds, so nothing is cut off. */
+  const micro = time => Math.round(time * 1e3);
+  const decimalsOf = rows => rows.every(row => micro(row.time) % 1e3 === 0) ? 3 : 6;
+  function parts(time, decimals) {
+    const all = micro(time), fraction = ((all % 1e6) + 1e6) % 1e6, text = new Date((all - fraction) / 1e3).toISOString();
+    return { date: text.slice(0, 10), clock: text.slice(11, 19), fraction: String(fraction).padStart(6, '0').slice(0, decimals) };
+  }
+  const timeText = (time, decimals = 6) => { const { date, clock, fraction } = parts(time, decimals); return `${date}T${clock}.${fraction}Z`; };
+  // An interval that holds the end of one of these days holds a leap second, the second 23:59:60. The data begin in 1981.
+  const leapDays = ['1981-06-30', '1982-06-30', '1983-06-30', '1985-06-30', '1987-12-31', '1989-12-31', '1990-12-31', '1992-06-30', '1993-06-30', '1994-06-30', '1995-12-31', '1997-06-30', '1998-12-31', '2005-12-31', '2008-12-31', '2012-06-30', '2015-06-30', '2016-12-31'];
+  const leapSecond = (start, end) => leapDays.find(day => { const midnight = Date.parse(`${day}T00:00:00Z`) + 86400e3; return start < midnight && end >= midnight; }) || '';
+
+  const numberText = (value, { scale, digits }) => Number.isFinite(value) ? String(Number((value * scale).toPrecision(digits))) : 'NaN';
+  const timeNames = (format, times) => [...(times === 'seconds' ? [] : format === 'dat' ? ['year', 'month', 'day', 'hour', 'minute', 'second'] : ['time_UTC']), ...(times === 'date' ? [] : ['t_s'])];
+  /*
+   * table: { rows, columns, start }; the seconds count from `start`. options: { format: 'csv' or 'dat', times: 'both', 'date' or
+   * 'seconds', description: lines }. A CSV file has one line with the names. In a DAT file every line holds numbers only;
+   * the names are the last line of its description.
+   */
+  function write({ rows, columns: chosen, start }, { format, times, description = null }, decimals = decimalsOf(rows)) {
+    const separator = format === 'dat' ? ' ' : ',', names = [...timeNames(format, times), ...chosen.map(item => item.name)], zero = micro(start);
+    const lines = description ? description.map(line => `# ${ascii(line)}`) : [];
+    if (format === 'dat') { if (description) lines.push(`# ${names.join(' ')}`); } else lines.push(names.join(','));
+    for (const row of rows) {
+      const cells = [];
+      if (times !== 'seconds') {
+        if (format === 'dat') { const { date, clock, fraction } = parts(row.time, decimals); cells.push(...date.split('-'), clock.slice(0, 2), clock.slice(3, 5), `${clock.slice(6)}.${fraction}`); }
+        else cells.push(timeText(row.time, decimals));
+      }
+      if (times !== 'date') cells.push(((micro(row.time) - zero) / 1e6).toFixed(decimals));
+      for (const item of chosen) cells.push(numberText(row[item.key], item));
+      lines.push(cells.join(separator));
+    }
+    return `${lines.join('\n')}\n`;
+  }
+
+  /* Reads a finished file like another program would, and compares every value with the original. Returns '' or the problem. */
+  function problem(text, { rows, columns: chosen, start }, { format, times }) {
+    if (/[^\x00-\x7f]/.test(text)) return 'The file holds a special character.';
+    const names = [...timeNames(format, times), ...chosen.map(item => item.name)], lines = text.split('\n').filter(line => line && !line.startsWith('#'));
+    if (new Set(names).size !== names.length) return 'Two columns have the same name.';
+    if (format === 'dat' && text.startsWith('#') && text.split('\n').filter(line => line.startsWith('#')).pop() !== `# ${names.join(' ')}`) return 'The column names are wrong.';
+    if (format === 'csv' && lines.shift() !== names.join(',')) return 'The column names are wrong.';
+    if (lines.length !== rows.length) return `The file has ${lines.length} rows instead of ${rows.length}.`;
+    for (let index = 0; index < rows.length; index += 1) {
+      const cells = lines[index].split(format === 'dat' ? ' ' : ','), row = rows[index], where = `Row ${index + 1}`;
+      if (cells.length !== names.length) return `${where} has ${cells.length} columns instead of ${names.length}.`;
+      if (cells.some(cell => cell.trim() === '')) return `${where} has an empty cell.`;
+      const at = name => cells[names.indexOf(name)];
+      // Half a microsecond is lost by rounding; the rest is the precision of the time itself.
+      if (names.includes('time_UTC')) { const [, whole, rest] = at('time_UTC').match(/^(.*\.\d{3})(\d*)Z$/) || [], read = Date.parse(`${whole}Z`); if (!Number.isFinite(read) || new Date(read).toISOString() !== `${whole}Z` || !(Math.abs(read + Number(`0.${rest || 0}`) - row.time) < 1e-3)) return `${where} has a wrong time.`; }
+      if (names.includes('year')) { const [year, month, day, hour, minute, second] = cells.map(Number), date = new Date(Date.UTC(year, month - 1, day)); if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || date.getUTCFullYear() !== year || ![hour, minute].every(Number.isInteger) || ![hour, minute, second].every(value => value >= 0) || hour > 23 || minute > 59 || second >= 60 || !(Math.abs(Date.UTC(year, month - 1, day, hour, minute) + second * 1e3 - row.time) < 1e-3)) return `${where} has a wrong time.`; }
+      if (names.includes('t_s') && !(Math.abs(Number(at('t_s')) * 1e3 - (row.time - start)) < 1e-3)) return `${where} has a wrong number of seconds.`;
+      for (let place = 0; place < chosen.length; place += 1) {
+        const { key, scale, digits, name } = chosen[place], cell = cells[names.length - chosen.length + place], value = Number.isFinite(row[key]) ? row[key] * scale : NaN;
+        if (Number.isFinite(value) ? !(Math.abs(Number(cell) - value) <= .6 * 10 ** (1 - digits) * Math.abs(value)) : cell !== 'NaN') return `${where} has a wrong value of ${name}.`;
+      }
+      if (index && !(micro(row.time) > micro(rows[index - 1].time))) return `${where} is not later than the row before.`;
+    }
+    return '';
+  }
+
+  // The description is plain ASCII, so that no program stumbles over it.
+  const letters = { '−': '-', '–': '-', '—': '-', '\u00a0': ' ', '’': "'", '‘': "'", '“': '"', '”': '"', '⁻': '-', '¹': '1', '²': '2', '³': '3', '⁵': '5', '×': 'x', '·': '.', '±': '+-', '°': ' degrees', β: 'beta', σ: 'sigma', μ: 'mu', ρ: 'rho', '⊥': '_perp', '∥': '_par', '…': '...', '₀': '0', ø: 'o', Ø: 'O', ß: 'ss' };
+  const ascii = text => String(text).replace(/([a-z0-9])([⁻¹²³⁵]+)/gi, (all, letter, power) => `${letter}^${power}`).replace(/[^\x00-\x7f]/g, letter => letters[letter] ?? letter).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x00-\x7f]/g, '?').replace(/\s+/g, ' ').trim();
+
+  return Object.freeze({ columns, groups, column, collect, timeText, decimalsOf, leapSecond, timeNames, write, problem, ascii });
+}));
+
+  </script>
+  <script>
 /* The Spacecraft data page: choose an interval, look at the data, compare windows and take the results away. */
 (function initSpacecraftPage(root, factory) {
-  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum, root.AlfvenicaBoundary);
-}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum, Boundary) {
+  root.AlfvenicaSpacecraftPage = factory(root.AlfvenicaSpacecraft, root.AlfvenicaSpacecraftExample, root.AlfvenicaSpectrum, root.AlfvenicaBoundary, root.AlfvenicaStatistics, root.AlfvenicaDataFile);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function buildSpacecraftPage(Data, Example, Spectrum, Boundary, Statistics, DataFile) {
   'use strict';
 
   // [key, symbol, quantity, name]
@@ -7400,6 +7678,8 @@ root.AlfvenicaResearch = Object.freeze({
     abraham: ['Abraham-Shrauner', 1972, 'Determination of magnetohydrodynamic shock normals', 'J. Geophys. Res.', '77', '736–739', '10.1029/ja077i004p00736', 'Abraham-Shrauner, Barbara'],
     abrahamYun: ['Abraham-Shrauner and Yun', 1976, 'Interplanetary shocks seen by Ames Plasma Probe on Pioneer 6 and 7', 'J. Geophys. Res.', '81', '2097–2102', '10.1029/ja081i013p02097', 'Abraham-Shrauner, B. and Yun, S. H.'],
     sonnerup: ['Sonnerup and Cahill', 1967, 'Magnetopause structure and attitude from Explorer 12 observations', 'J. Geophys. Res.', '72', '171', '10.1029/jz072i001p00171', 'Sonnerup, B. U. Ö and Cahill, L. J.'],
+    gastwirth: ['Gastwirth and Rubin', 1975, 'The Behavior of Robust Estimators on Dependent Data', 'Ann. Stat.', '3', '1070–1100', '10.1214/aos/1176343241', 'Gastwirth, Joseph L. and Rubin, Herman'],
+    zou: ['Zou and Donner', 2008, 'Construction of confidence limits about effect measures: A general approach', 'Stat. Med.', '27', '1693–1702', '10.1002/sim.3095', 'Zou, G. Y. and Donner, A.'],
     bruno: ['Bruno and Carbone', 2013, 'The Solar Wind as a Turbulence Laboratory', 'Living Rev. Sol. Phys.', '10', '2', '10.12942/lrsp-2013-2', 'Bruno, Roberto and Carbone, Vincenzo'],
     kasper2021: ['Kasper et al.', 2021, 'Parker Solar Probe Enters the Magnetically Dominated Solar Corona', 'Phys. Rev. Lett.', '127', '255101', '10.1103/physrevlett.127.255101', 'Kasper, J. C. and others'],
     damicis: ['D’Amicis et al.', 2026, 'Alfvénic solar wind intervals observed by Solar Orbiter: Exploiting the capability of the SWA plasma suite and source region investigation', 'Astron. Astrophys.', '714', 'A84', '10.1051/0004-6361/202558566', 'D’Amicis, R. and others'],
@@ -7460,7 +7740,7 @@ root.AlfvenicaResearch = Object.freeze({
   function create(app) {
     const { $, escapeXml, toDisplay, unitLabel, formatNumber, symbolHtml, plotSymbol, plotColors, plotFont, copyText, downloadTextFile, showToast, useInCalculators, theme, meta, hellinger, inline } = app;
     const svgEscape = escapeXml;
-    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], fast: [], spectrum: { shown: [], ranges: [null, null], controller: null }, shock: { asked: null, shown: null }, variance: { asked: null, shown: null, controller: null }, controller: null, timer: null, first: false };
+    const page = { tables: null, loaded: null, request: null, result: null, windows: [null, null], other: null, earlier: [], fast: [], spectrum: { asked: false, shown: [], ranges: [null, null], controller: null }, shock: { asked: null, shown: null }, variance: { asked: null, shown: null, controller: null }, scatter: { asked: null, shown: null }, save: { chosen: new Set(DataFile.groups.filter(([name]) => name !== 'Calculated values').flatMap(([, keys]) => keys)), controller: null }, controller: null, timer: null, first: false };
     const usual = panels.filter(panel => !panel.hidden).map(panel => panel.id);
     const visible = new Set(usual);
     const showPanels = list => { visible.clear(); (list.length ? list : usual).forEach(id => visible.add(id)); };
@@ -7782,7 +8062,6 @@ root.AlfvenicaResearch = Object.freeze({
       field('Jump').hidden = !page.first;
       markEvent(example ? example.id : '');
       field('Counts').textContent = [counts.used ? `${other ? `${nameOf(sourceId)}: ` : ''}${countText(counts, item)}` : '', other?.result.counts.used ? `${nameOf(other.id)}: ${countText(other.result.counts, Data.sources[other.id])}` : ''].filter(Boolean).join(' ');
-      field('Csv').textContent = other ? `Download CSV (${nameOf(sourceId)})` : 'Download CSV';
       const share = counts.used / counts.total, gap = Data.longestGap(rows, start, end);
       const reasons = [];
       if (page.onlyField) reasons.push(`${page.onlyField} Only ${fieldText('is', 'are')} shown.`);
@@ -7802,11 +8081,13 @@ root.AlfvenicaResearch = Object.freeze({
       renderWindows();
       renderFindings();
       field('Parameters').hidden = !counts.used;
-      if (counts.used) renderTable();
+      if (counts.used) renderTable(); else page.intervals = null;
+      renderScatter();
       renderShock();
       renderSpectrum();
       renderVariance();
       renderAnisotropy();
+      renderData();
       renderReferences();
     }
     function renderPanelChoice() {
@@ -7889,6 +8170,7 @@ root.AlfvenicaResearch = Object.freeze({
       if (page.shock.shown) keys.push('colburn', 'abraham', 'abrahamYun');
       if (page.variance.shown) keys.push('sonnerup');
       if (page.result.waves.length) keys.push('bruno');
+      if (page.intervals?.some(column => column.items.some(item => item.low !== null))) keys.push('gastwirth', ...(page.intervals.ratio ? ['zou'] : []));
       return [...new Set(keys)];
     }
     function renderReferences() {
@@ -7899,7 +8181,7 @@ root.AlfvenicaResearch = Object.freeze({
       const sets = [item, ...(page.other ? [Data.sources[page.other.id]] : [])].flatMap(entry => entry.requests);
       if (page.spectrum.shown.length || page.variance.shown) sets.push(item.fast);
       field('Datasets').innerHTML = sets.map(request => `<li>${escapeXml(request.dataset)}, ${escapeXml(request.instrument)}, ${escapeXml(request.investigator)}${request.doi ? `, ${link(`https://doi.org/${request.doi}`, `doi:${request.doi}`)}` : ''}</li>`).join('');
-      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', colburn: 'the shock direction from the magnetic field', abraham: 'the mixed methods for the shock direction', abrahamYun: 'the shock direction from the flow', sonnerup: 'the minimum variance analysis', bruno: 'cross helicity and residual energy', king: 'the OMNI data' };
+      const uses = { hellinger: 'instability contours', welch: 'the power spectrum', taylor: 'proton scales in the spectrum', colburn: 'the shock direction from the magnetic field', abraham: 'the mixed methods for the shock direction', abrahamYun: 'the shock direction from the flow', sonnerup: 'the minimum variance analysis', bruno: 'cross helicity and residual energy', gastwirth: 'the uncertainty of the medians', zou: 'the uncertainty of the ratio', king: 'the OMNI data' };
       field('References').innerHTML = referenceKeys().map(key => { const paper = citation(key), use = key === example?.ref ? 'this interval' : uses[key] || ''; return `<li>${escapeXml(paper.text)}. ${link(paper.url, paper.title)}. ${escapeXml(paper.where)}.${use ? ` For ${use}.` : ''}</li>`; }).join('');
     }
 
@@ -7911,14 +8193,29 @@ root.AlfvenicaResearch = Object.freeze({
         : [{ title: other ? nameOf(request.sourceId) : 'Median', rows: page.result.rows, range: [request.start, request.end], waves: page.result.waves }];
       const compared = !chosen.length && other?.result.rows.length;
       if (compared) columns.push({ title: nameOf(other.id), rows: other.result.rows, range: [request.start, request.end], waves: wavesOf(other.id, other.result.rows, other.result.field) });
-      const both = columns.length === 2;
-      field('TableNote').textContent = chosen.length ? `Medians in each window${other ? ` for ${nameOf(request.sourceId)}` : ''}, with the 10th and 90th percentiles below.` : 'Medians of the whole interval, with the 10th and 90th percentiles.';
+      const both = columns.length === 2, apart = both && !compared && (page.windows[0][1] <= page.windows[1][0] || page.windows[1][1] <= page.windows[0][0]), certain = field('Below').value === 'certain';
+      // The usual time between measurements is taken from the whole interval of the same spacecraft.
+      const usual = columns.map((column, index) => ({ rows: Data.spacing((compared && index ? other.result : page.result).field), waves: Data.spacing(column.waves) }));
+      const intervalOf = (column, index, key) => Statistics.medianInterval(waveKeys.has(key) ? column.waves : column.rows, key, usual[index][waveKeys.has(key) ? 'waves' : 'rows']);
+      page.intervals = certain ? Object.assign(columns.map((column, index) => ({ title: column.title, items: available().map(item => ({ ...item, ...(intervalOf(column, index, item.key) || { low: null }) })) })), { ratio: false }) : null;
+      field('TableNote').textContent = chosen.length ? `Medians in each window${other ? ` for ${nameOf(request.sourceId)}` : ''}, ${certain ? 'with their 95% intervals' : 'with the 10th and 90th percentiles'} below.` : `Medians of the whole interval, with ${certain ? 'their 95% intervals' : 'the 10th and 90th percentiles'}.`;
+      if (certain) field('TableNote').textContent += ' Neighbouring measurements resemble each other, so not every one counts. With fewer than 20 independent ones there is no such interval, and the medians of the first and the second half of the time are given instead (“halves”). An interval holds only while the plasma stays in the same state, and it does not include errors of the instruments.';
       const head = `<tr><th>Quantity</th>${columns.map(column => `<th>${column.title}</th>`).join('')}${both ? `<th>${compared ? 'Ratio' : 'Ratio 2 : 1'}</th>` : ''}</tr>`;
-      const body = available().map(item => {
+      const range = (item, low, high) => `${shown(item, low)}${low < 0 ? ' to ' : '–'}<wbr>${shown(item, high)}`;
+      const halves = (item, column) => {
+        const middle = (column.range[0] + column.range[1]) / 2, list = waveKeys.has(item.key) ? column.waves : column.rows;
+        const pair = [list.filter(row => row.time < middle), list.filter(row => row.time >= middle)].map(rows => Data.summarise(rows, item.key));
+        return pair.every(Boolean) ? `halves: ${pair.map(value => shown(item, value.median)).join(', ')}` : 'no interval';
+      };
+      const body = available().map((item, place) => {
         const stats = columns.map(column => Data.summarise(waveKeys.has(item.key) ? column.waves : column.rows, item.key));
         const unit = unitText(item.quantity);
-        const cells = stats.map(value => `<td>${value ? `<strong>${shown(item, value.median)}</strong><span class="craft-range">${shown(item, value.low)}${value.low < 0 ? ' to ' : '–'}<wbr>${shown(item, value.high)}</span>` : 'no data'}</td>`).join('');
-        return `<tr><td><span class="craft-name">${escapeXml(item.name)}</span> <span class="nowrap">${symbolHtml(item.id)}${unit ? ` (${unit})` : ''}</span></td>${cells}${both ? `<td>${stats[0] && stats[1] && !waveKeys.has(item.key) ? formatNumber(stats[1].median / stats[0].median, 3) : ''}</td>` : ''}</tr>`;
+        const sure = certain && page.intervals.map(column => column.items[place]);
+        const below = (value, index) => !certain ? range(item, value.low, value.high) : sure[index].low === null ? halves(item, columns[index]) : range(item, sure[index].low, sure[index].high);
+        const ratio = apart && certain && !waveKeys.has(item.key) && stats[0] && stats[1] ? Statistics.ratioInterval(...sure) : null;
+        if (ratio?.low > 0) page.intervals.ratio = true;
+        const cells = stats.map((value, index) => `<td>${value ? `<strong>${shown(item, value.median)}</strong><span class="craft-range">${below(value, index)}</span>` : 'no data'}</td>`).join('');
+        return `<tr><td><span class="craft-name">${escapeXml(item.name)}</span> <span class="nowrap">${symbolHtml(item.id)}${unit ? ` (${unit})` : ''}</span></td>${cells}${both ? `<td>${stats[0] && stats[1] && !waveKeys.has(item.key) ? `${formatNumber(stats[1].median / stats[0].median, 3)}${ratio?.low > 0 ? `<span class="craft-range">${formatNumber(ratio.low, 3)}–<wbr>${formatNumber(ratio.high, 3)}</span>` : ''}` : ''}</td>` : ''}</tr>`;
       }).join('');
       const used = `<tr><td>Measurements used</td>${columns.map(column => `<td>${number(column.rows.length)}</td>`).join('')}${both ? '<td></td>' : ''}</tr><tr><td>Longest time between measurements</td>${columns.map(column => `<td>${durationText(Data.longestGap(column.rows, ...column.range))}</td>`).join('')}${both ? '<td></td>' : ''}</tr>`;
       field('Table').innerHTML = `<table class="craft-table"><thead>${head}</thead><tbody>${body}${used}</tbody></table>`;
@@ -7963,9 +8260,11 @@ root.AlfvenicaResearch = Object.freeze({
       page.windows = windows;
       renderFigure(); renderWindows();
       if (page.result.counts.used) renderTable();
+      renderScatter();
       renderShock();
       renderSpectrum();
       renderVariance();
+      renderData();
       renderReferences();
       app.updateUrl();
     }
@@ -8233,8 +8532,8 @@ root.AlfvenicaResearch = Object.freeze({
     const spectrumRanges = () => { const marked = page.windows.filter(Boolean); return marked.length ? marked : [[page.request.start, page.request.end]]; };
     const spectrumName = index => page.windows.some(Boolean) ? `Window ${page.windows[0] ? index + 1 : 2}` : nameOf(page.request.sourceId);
     const spectrumColor = index => page.windows.some(Boolean) && !page.windows[0] ? 1 : index;
-    // The spectrum and the minimum variance analysis use the same fast data; each has its own card with a button and a status line.
-    const boxes = { Spectrum: page.spectrum, Variance: page.variance };
+    // The spectrum, the minimum variance analysis and the download use the same fast data; each has its own card with a button and a status line.
+    const boxes = { Spectrum: page.spectrum, Variance: page.variance, Data: page.save };
     function stopFast(card) { boxes[card].controller?.abort('cancelled'); boxes[card].controller = null; field(`${card}Busy`).hidden = true; }
     function fastStatus(card, message, kind = '') { const line = field(`${card}Status`); line.textContent = message; line.className = kind; line.hidden = !message; }
     const keptFast = ([start, end]) => page.fast.find(item => covers(item, page.request.sourceId, start, end));
@@ -8258,7 +8557,7 @@ root.AlfvenicaResearch = Object.freeze({
       let problem = long ? `The spectrum can use at most ${limit} of these data. ${page.windows.some(Boolean) ? 'Choose shorter windows.' : 'Mark a window in the figure above, or start with the middle of the interval.'}` : '';
       const before = box.shown.map(({ start, end }) => `${start} ${end}`).join();
       box.shown = [];
-      if (!problem && ranges.every(keptFast)) {
+      if (box.asked && !problem && ranges.every(keptFast)) {
         try { box.shown = ranges.map(range => ({ ...spectrumOf(range), marks: spectrumMarks(range) })); } catch (error) { problem = error.message; }
       }
       if (before !== box.shown.map(({ start, end }) => `${start} ${end}`).join()) box.ranges = usualRanges();
@@ -8291,11 +8590,11 @@ root.AlfvenicaResearch = Object.freeze({
         if (box.controller !== controller) return;
         problem = controller.signal.aborted ? controller.signal.reason === 'timeout' ? 'CDAWeb did not answer within three minutes. Try again later, or choose a shorter window.' : 'Stopped.' : error instanceof TypeError ? 'CDAWeb could not be reached. Check your internet connection and try again.' : error.message;
       } finally { clearInterval(timer); clearTimeout(limit); }
-      if (card === 'Spectrum') renderSpectrum(); else renderVariance();
+      ({ Spectrum: renderSpectrum, Variance: renderVariance, Data: renderData })[card]();
       renderReferences();
       if (problem) fastStatus(card, problem, problem === 'Stopped.' ? '' : 'error');
     }
-    const loadSpectrum = () => loadFast('Spectrum', spectrumRanges());
+    const loadSpectrum = () => { page.spectrum.asked = true; return loadFast('Spectrum', spectrumRanges()); };
     // First range: a part of the curve clearly below the proton scales. The second one is left to the user.
     function usualRanges() {
       const { shown } = page.spectrum, scales = shown.flatMap(({ marks }) => marks.di ? [marks.di, marks.rhoI] : [marks.fci]).filter(Boolean);
@@ -8609,7 +8908,203 @@ root.AlfvenicaResearch = Object.freeze({
     }
     function varianceCsv() {
       const { rows } = page.variance.shown;
-      return [`# ${varianceMethods()}`, `# Link: ${shareUrl()}`, 'time_UTC,B_L_nT,B_M_nT,B_N_nT', ...rows.map(row => [new Date(row.time).toISOString(), ...['L', 'M', 'N'].map(key => Number(row[key].toPrecision(6)))].join(','))].join('\n') + '\n';
+      return [`# ${varianceMethods()}`, `# Link: ${shareUrl()}`, 'time_UTC,B_L_nT,B_M_nT,B_N_nT', ...rows.map(row => [DataFile.timeText(row.time, DataFile.decimalsOf(rows)), ...['L', 'M', 'N'].map(key => Number(row[key].toPrecision(6)))].join(','))].join('\n') + '\n';
+    }
+
+    /* Scatter plot of two quantities, with their correlation in the interval or in each window. */
+    // The three components are measured on their own; the field strength and the flow speed contain all of them.
+    const measuredFrom = { B: 'B', Bx: 'Bx', By: 'By', Bz: 'Bz', n: 'n', ne: 'ne', V: 'V', Vx: 'Vx', Vy: 'Vy', Vz: 'Vz', T: 'T', Te: 'Te', anisotropy: 'T', betaI: 'n T B', betaE: 'ne Te B', betaTotal: 'n T ne Te B', vA: 'n B', machA: 'V n B', di: 'n', rhoI: 'T B', de: 'ne', rhoE: 'Te B', fci: 'B' };
+    const measuredNames = { B: 'magnetic field', n: 'proton density', ne: 'electron density', V: 'flow velocity', T: 'proton temperature', Te: 'electron temperature' };
+    const partName = item => item.name || `${item.letter === 'B' ? 'Magnetic field' : 'Flow velocity'}, ${axisNames()[item.index]} component`;
+    // −1.00 would look like a perfect correlation, so values close to it have a third digit.
+    const correlationText = value => value.toFixed(Math.abs(value) >= .995 && Math.abs(value) < .9995 ? 3 : 2).replace('-', '−');
+    const lowerName = item => partName(item).replace(/^[A-Z](?=[a-z])/, letter => letter.toLowerCase()).replace(/^alfvén/, 'Alfvén');
+    function scatterChoices() {
+      const has = key => page.result.rows.some(row => Number.isFinite(row[key]));
+      return [...quantities.filter(item => !waveKeys.has(item.key)), ...traces.filter(item => item.letter)].filter(item => has(item.key));
+    }
+    function renderScatter() {
+      const box = page.scatter, choices = scatterChoices();
+      field('ScatterCard').hidden = choices.length < 2;
+      box.shown = null;
+      if (choices.length < 2) return;
+      [['X', 'n'], ['Y', 'B']].forEach(([axis, first]) => {
+        const select = field(`Scatter${axis}`), before = select.value;
+        select.innerHTML = choices.map(item => `<option value="${item.key}">${escapeXml(partName(item))}</option>`).join('');
+        select.value = choices.some(item => item.key === before) ? before : first;
+      });
+      const [x, y] = ['X', 'Y'].map(axis => byKey[field(`Scatter${axis}`).value]), asked = box.asked === page.request;
+      const problem = asked && x === y ? 'Choose two different quantities.' : '';
+      field('ScatterStatus').textContent = problem;
+      field('ScatterStatus').hidden = !problem;
+      if (asked && !problem) {
+        const marked = page.windows.some(Boolean);
+        const sets = (marked ? page.windows.map((range, index) => range && { name: `Window ${index + 1}`, range, color: index }).filter(Boolean) : [{ name: nameOf(page.request.sourceId), range: null, color: 0 }]).map(set => {
+          const pairs = windowRows(set.range).filter(row => Number.isFinite(row[x.key]) && Number.isFinite(row[y.key])).map(row => [row[x.key], row[y.key]]);
+          return { ...set, pairs };
+        });
+        // A quantity that can be negative keeps its linear axis. Pearson belongs to the figure: with a logarithmic axis it uses the logarithm.
+        const logs = [0, 1].map(axis => field('ScatterLog').checked && sets.every(set => set.pairs.every(pair => pair[axis] > 0)));
+        for (const set of sets) Object.assign(set, { pearson: Statistics.pearson(set.pairs.map(pair => pair.map((value, axis) => logs[axis] ? Math.log(value) : value))), spearman: Statistics.spearman(set.pairs) });
+        if (sets.some(set => set.pairs.length)) box.shown = { x, y, sets, logs }; else { field('ScatterStatus').textContent = 'There are no usable measurements in the windows.'; field('ScatterStatus').hidden = false; }
+      }
+      field('ScatterDraw').hidden = asked;
+      field('ScatterResult').hidden = !box.shown;
+      if (box.shown) drawScatter();
+    }
+    function drawScatter() {
+      const { x, y, sets, logs } = page.scatter.shown, value = number => number === null ? 'not defined' : correlationText(number);
+      field('Scatter').innerHTML = scatterSvg(app.plotWidth('craftScatter', 270, 760), plotColors[theme()]);
+      field('ScatterTable').innerHTML = `<table class="craft-table"><thead><tr><th>Correlation</th>${sets.map(set => `<th>${escapeXml(set.name)}</th>`).join('')}</tr></thead><tbody>${[['Measurements', set => number(set.pairs.length)], [`Pearson${logs.every(Boolean) ? ', of the logarithms' : logs.some(Boolean) ? `, of the logarithm of ${lowerName(logs[0] ? x : y)}` : ''}: how close to a straight line`, set => value(set.pearson)], ['Spearman: how steadily one rises or falls with the other', set => value(set.spearman)]].map(([name, cell]) => `<tr><td>${name}</td>${sets.map(set => `<td><strong>${cell(set)}</strong></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const parts = item => measuredFrom[item.key].split(' ').flatMap(key => key === 'B' || key === 'V' ? ['x', 'y', 'z'].map(axis => key + axis) : [key]);
+      const shared = [...new Set(parts(x).filter(key => parts(y).includes(key)).map(key => measuredNames[key] || measuredNames[key[0]]))];
+      field('ScatterNotes').innerHTML = [
+        ...(shared.length ? [`Both quantities contain the ${shared.length > 1 ? `${shared.slice(0, -1).join(', ')} and the ${shared[shared.length - 1]}` : shared[0]}. A part of this correlation can therefore come from the formulas and not from the plasma.`] : []),
+        'Both numbers lie between −1 and 1. A value near 0 means that there is no such relation, but there can be another one, for example a curve that rises and falls. Neighbouring measurements resemble each other, so the usual tests of significance, which count every point, do not apply here.',
+        'A correlation does not show that one quantity causes the other.',
+      ].map(note => `<li>${escapeXml(note)}</li>`).join('');
+    }
+    function scatterSvg(width, colors) {
+      const { x, y, sets, logs } = page.scatter.shown, narrow = width < 640, left = narrow ? 62 : 82, right = narrow ? 12 : 20, top = 14, base = narrow ? 300 : 400, height = base + (sets.length > 1 ? 88 : 60);
+      const text = (content, attributes) => `<text fill="${colors.text}" font-size="14" ${attributes}>${content}</text>`;
+      const all = sets.flatMap(set => set.pairs), axes = [x, y].map((item, index) => {
+        const values = all.map(pair => toDisplay(item.quantity, pair[index])), low = values.reduce((a, b) => Math.min(a, b), Infinity), high = values.reduce((a, b) => Math.max(a, b), -Infinity), log = logs[index];
+        const room = log ? (high / low) ** .04 * 1.02 : (high - low) * .05 || Math.abs(high) * .05 || 1, range = log ? { minimum: low / room, maximum: high * room } : { minimum: low - room, maximum: high + room };
+        return { item, log, range, ticks: axisTicks(range, log, index ? 5 : narrow ? 3 : 6), at: app.axisTransform(range.minimum, range.maximum, index ? base : left, index ? top : width - right, log) };
+      });
+      const label = item => { const unit = unitText(item.quantity); return `${traceSymbol(item)}${unit ? `<tspan dx="4">(${svgEscape(unit)})</tspan>` : ''}`; };
+      const grid = axes[0].ticks.map(tick => `<line x1="${axes[0].at(tick).toFixed(1)}" y1="${top}" x2="${axes[0].at(tick).toFixed(1)}" y2="${base}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${Math.min(width - 18, axes[0].at(tick)).toFixed(1)}" y="${base + 20}" text-anchor="middle"`)}`).join('')
+        + axes[1].ticks.map(tick => `<line x1="${left}" y1="${axes[1].at(tick).toFixed(1)}" x2="${width - right}" y2="${axes[1].at(tick).toFixed(1)}" stroke="${tick === 0 ? colors.axis : colors.grid}"/>${text(svgEscape(app.tickLabel(tick)), `x="${left - 7}" y="${(axes[1].at(tick) + 4.5).toFixed(1)}" text-anchor="end"`)}`).join('');
+      const many = all.length > 1500, place = ([a, b]) => [axes[0].at(toDisplay(x.quantity, a)), axes[1].at(toDisplay(y.quantity, b))];
+      // The windows differ in colour and in shape: filled points and open squares.
+      const half = many ? 1.8 : 2.6;
+      const mark = (set, points) => set.color ? `<path d="${points.map(([a, b]) => `M${(a - half).toFixed(1)},${(b - half).toFixed(1)}h${2 * half}v${2 * half}h${-2 * half}z`).join('')}" fill="none" stroke="${colors.series[1]}" stroke-width="${many ? 1.1 : 1.4}" stroke-opacity=".85"/>` : `<path d="${points.map(([a, b]) => `M${a.toFixed(1)},${b.toFixed(1)}h0`).join('')}" stroke="${colors.series[0]}" stroke-width="${many ? 3.4 : 5}" stroke-linecap="round" stroke-opacity=".8"/>`;
+      // Many points of two windows are drawn in turns, so that no window hides the other.
+      const turns = many && sets.length > 1 ? 24 : 1, points = Array.from({ length: turns }, (_, turn) => sets.map(set => mark(set, set.pairs.filter((_, index) => index % turns === turn).map(place))).join('')).join('');
+      const legend = sets.length > 1 ? sets.map((set, index) => `${mark({ color: set.color }, [[left + 6 + index * 130, base + 73]])}${text(svgEscape(set.name), `x="${left + 18 + index * 130}" y="${base + 78}"`)}`).join('') : '';
+      const title = `${partName(y)} against ${lowerName(x)}, ${Data.sources[page.request.sourceId].name}, ${sets.map(set => intervalText(...(set.range || [page.request.start, page.request.end]))).join(' and ')}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${plotFont}" role="img" aria-label="${svgEscape(title)}"><title>${svgEscape(title)}</title><rect width="${width}" height="${height}" fill="${colors.surface}"/>${grid}${points}<rect x="${left}" y="${top}" width="${width - left - right}" height="${base - top}" fill="none" stroke="${colors.frame}"/>${text(label(x), `x="${(left + width - right) / 2}" y="${base + 45}" text-anchor="middle"`)}${text(label(y), `x="16" y="${(top + base) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(top + base) / 2})"`)}${legend}</svg>`;
+    }
+    function scatterMethods() {
+      const { x, y, sets, logs } = page.scatter.shown, logarithm = logs.every(Boolean) ? ', of the logarithms' : logs.some(Boolean) ? `, of the logarithm of ${lowerName(logs[0] ? x : y)}` : '';
+      return `The correlation of ${lowerName(x)} and ${lowerName(y)} is ${sets.map(set => set.pearson === null || set.spearman === null ? `not defined${set.range ? ` in ${set.name.toLowerCase()}` : ''}` : `${correlationText(set.pearson)} (Pearson${logarithm}) and ${correlationText(set.spearman)} (Spearman) for ${number(set.pairs.length)} measurements${set.range ? ` in ${set.name.toLowerCase()}` : ''}`).join(', and ')}.`;
+    }
+
+    /* Data for other programs: the chosen values in a file. Its columns and its check are in data-file.js. */
+    const keyNames = { B: 'Field strength', n: 'Density', V: 'Flow speed', T: 'Temperature', Tpar: 'Parallel temperature', Tperp: 'Perpendicular temperature', ne: 'Density', Te: 'Temperature', TePerp: 'Perpendicular temperature', betaPar: 'Parallel proton beta', pressure: 'Dynamic pressure', distance: 'Distance from the Sun', symH: 'SYM-H index' };
+    const keyName = key => keyNames[key] || (byKey[key].letter ? `<i>${byKey[key].letter}</i><sub>${axisNames()[byKey[key].index]}</sub>` : escapeXml(byKey[key].name));
+    const dataRange = () => page.windows[Number(field('DataTime').value) - 1] || [page.request.start, page.request.end];
+    const dataWhole = () => !page.windows[Number(field('DataTime').value) - 1];
+    // A list keeps its choice as long as the choice still exists.
+    function fillSelect(select, items) {
+      const before = select.value;
+      select.innerHTML = items.map(([value, name]) => `<option value="${value}">${escapeXml(name)}</option>`).join('');
+      select.value = items.some(([value]) => value === before) ? before : items[0][0];
+    }
+    // The rows and columns of the file. `rows` is null as long as the fast field data are not loaded.
+    function dataTable() {
+      const { sourceId } = page.request, { frame } = Data.sources[sourceId], { field: magnetic, rows: good, waves } = page.result, kind = field('DataKind').value, range = dataRange(), whole = dataWhole();
+      const marked = whole && kind !== 'waves' ? page.windows.map((item, index) => item && { key: `window${index + 1}`, range: item }).filter(Boolean) : [], kept = kind === 'fast' ? keptFast(range) : null;
+      const { rows, extra } = kind === 'fast' && !kept ? { rows: null, extra: [] } : DataFile.collect({ kind, range, everything: field('DataRows').value === 'all', marks: marked, field: magnetic, good, waves: whole || kind !== 'waves' ? waves : wavesOf(sourceId, windowRows(range), magnetic), fast: kept?.rows });
+      const keys = [...field('DataKeys').querySelectorAll('input:checked')].map(input => input.value);
+      return { kind, range, whole, marked, rows, start: page.request.start, keys, everything: extra.includes('used'), columns: [...keys, ...extra].map(key => DataFile.column(key, frame)) };
+    }
+    const dataOptions = () => ({ format: field('DataFormat').value, times: field('DataTimes').value });
+    const dataKinds = item => [['rows', page.result.rows.length ? 'Plasma and magnetic field' : 'Magnetic field'], ...(page.result.waves.length ? [['waves', 'Cross helicity and residual energy']] : []), ...(item.fast ? [['fast', 'Fast magnetic field']] : [])];
+    function dataStatus(message, kind = '') { fastStatus('Data', message, kind); }
+    function renderData() {
+      const item = Data.sources[page.request.sourceId], { field: magnetic, rows: good, waves } = page.result;
+      stopFast('Data');
+      fillSelect(field('DataKind'), dataKinds(item));
+      fillSelect(field('DataTime'), [['0', 'Whole interval'], ...page.windows.map((range, index) => range && [String(index + 1), `Window ${index + 1}`]).filter(Boolean)]);
+      const kind = field('DataKind').value, fastOnly = ['B', 'Bx', 'By', 'Bz'], has = key => kind === 'fast' ? fastOnly.includes(key) : (kind === 'waves' ? waves : [...good, ...magnetic]).some(row => Number.isFinite(row[key]));
+      field('DataRowsWrap').hidden = kind !== 'rows' || !good.length;
+      const focus = document.activeElement?.closest?.('#craftDataKeys') ? document.activeElement.value : '';
+      field('DataKeys').innerHTML = DataFile.groups.map(([name, keys]) => [name, keys.filter(has)]).filter(([, keys]) => keys.length).map(([name, keys]) => `<fieldset><legend>${name}</legend><div class="craft-panels">${keys.map(key => `<label><input type="checkbox" value="${key}"${page.save.chosen.has(key) ? ' checked' : ''}> <span>${keyName(key)}</span></label>`).join('')}</div></fieldset>`).join('');
+      if (focus) field('DataKeys').querySelector(`input[value="${focus}"]`)?.focus();
+      const table = dataTable(), options = dataOptions(), length = table.range[1] - table.range[0], long = kind === 'fast' && length > item.fast.maximumHours * hour;
+      const problem = !table.keys.length ? 'Choose at least one quantity.' : long ? `The fast magnetic field can be loaded for at most ${Data.limitText(item.fast)}. Mark a shorter window in the figure above and choose it here under “Time”.` : table.rows && !table.rows.length ? 'There are no such measurements in this time.' : '';
+      const ready = !problem && table.rows !== null;
+      field('DataDraw').hidden = Boolean(problem) || table.rows !== null;
+      field('DataSave').hidden = !ready;
+      field('DataText').hidden = !ready || field('DataAbout').checked;
+      field('DataPreview').hidden = !ready;
+      field('DataHow').hidden = !ready;
+      dataStatus(problem);
+      const empty = ready ? table.columns.filter(({ key }) => !table.rows.some(row => Number.isFinite(row[key]))).map(({ name }) => name) : [];
+      const more = magnetic.filter(row => row.time >= table.range[0] && row.time < table.range[1]).length;
+      const hints = [
+        ...(ready && kind === 'rows' && good.length && field('DataRows').value === 'used' && table.keys.every(key => fastOnly.includes(key) || key === 'symH' || key === 'distance') && more > table.rows.length ? [`You chose no plasma values. If you choose “Also with missing values”, the file has ${number(more)} rows instead of ${number(table.rows.length)}.`] : []),
+        ...(ready && empty.length ? [`${empty.length > 1 ? 'These columns have' : 'This column has'} no value in this time: ${empty.join(', ')}.`] : []),
+        ...(kind === 'waves' ? ['Each value belongs to a window of 30 minutes, and its time is the middle of this window. Neighbouring windows overlap.'] : []),
+        ...(page.other ? [`The file holds the data of ${item.name} only. For ${Data.sources[page.other.id].name}, choose it under “Your interval”.`] : []),
+      ];
+      field('DataHint').textContent = hints.join(' ');
+      field('DataHint').hidden = !hints.length;
+      if (!ready) return;
+      const names = [...DataFile.timeNames(options.format, options.times), ...table.columns.map(column => column.name)], first = DataFile.write({ ...table, rows: table.rows.slice(0, 5) }, options, DataFile.decimalsOf(table.rows));
+      field('DataCount').textContent = `${number(table.rows.length)} rows and ${names.length} columns`;
+      field('DataLines').textContent = `${options.format === 'dat' ? `# ${names.join(' ')}\n` : ''}${first}${table.rows.length > 5 ? '…' : ''}`;
+      renderDataCode(table, options, names);
+    }
+    const compactTime = time => new Date(time).toISOString().slice(0, 19).replace(/[-:]/g, '');
+    const dataName = ({ kind, range }) => `alfvenica-${page.request.sourceId}-${range.map(compactTime).join('-')}${{ rows: '', waves: '-fluctuations', fast: '-fast-field' }[kind]}`;
+    function dataDescription(table) {
+      const { sourceId, start, end, retrieved } = page.request, item = Data.sources[sourceId], { counts, quality } = page.result, { kind, range, rows, marked, whole } = table, { format, times } = dataOptions();
+      const requests = kind === 'fast' ? [item.fast] : item.requests, got = kind === 'fast' ? keptFast(range).retrieved : retrieved, full = time => DataFile.timeText(time, 3), rule = item.qualityChoices?.find(option => option.id === quality), leap = DataFile.leapSecond(times === 'date' ? range[0] : start, range[1]);
+      const gap = rows.slice(1).reduce((longest, row, index) => Math.max(longest, row.time - rows[index].time), 0), names = DataFile.timeNames(format, times), meanings = { year: 'UTC', month: 'UTC', day: 'UTC, day of the month', hour: 'UTC', minute: 'UTC', second: 'UTC, with its fraction', time_UTC: 'date and time in UTC', t_s: `seconds since ${full(start)}` };
+      const strength = kind === 'rows' && item.strength ? ` (${item.strength})` : '';
+      const list = [...names.map(name => [name, meanings[name]]), ...table.columns.map(({ key, name, meaning }) => [name, `${meaning}${key === 'B' ? strength : key === 'rhoI' && rows.some(row => row.Tperp > 0) || key === 'rhoE' && rows.some(row => row.TePerp > 0) ? '; T is the perpendicular temperature' : ''}`])];
+      return [
+        `${item.name}: ${Object.fromEntries(dataKinds(item))[kind].toLowerCase()}`,
+        `Made with Alfvenica ${meta.version}, https://doi.org/${meta.conceptDoi}`,
+        `${whole ? 'Interval' : 'This window'}: ${full(range[0])} to ${full(range[1])}; the start is included, the end is not`,
+        ...marked.map(({ key, range: [from, to] }) => `Window ${key.slice(-1)}: ${full(from)} to ${full(to)}`),
+        `Rows: ${rows.length}, from ${DataFile.timeText(rows[0].time, DataFile.decimalsOf(rows))} to ${DataFile.timeText(rows[rows.length - 1].time, DataFile.decimalsOf(rows))}; longest time between two rows: ${Number((gap / 1e3).toPrecision(6))} s`,
+        `Time: ${kind === 'waves' ? 'middle of each window of 30 minutes; the windows overlap' : kind === 'fast' ? item.fast.stamp : item.stamp}; rounded to whole microseconds`,
+        ...(leap ? [`Leap second: there is one at the end of ${leap}. ${times === 'date' ? 'A' : 'The seconds t_s do not count it, and a'} measurement within it is left out.`] : []),
+        'Missing values: NaN',
+        ...(kind === 'fast' ? ['Quality: Alfvenica does not check the quality flags of the fast magnetic field. Look at them in the original files before you publish.']
+          : counts.used ? [`Quality: ${rule ? `${rule.flags}. ` : ''}In the whole interval${whole ? '' : `, ${full(start)} to ${full(end)},`} ${countText(counts, item).replace(/^\S/, letter => letter.toLowerCase())}${kind === 'waves' ? '' : table.everything ? ` The other measurements are given here too, with NaN in place of their plasma values.${rows.some(row => !(row.B > 0)) ? ' Where the magnetic field is NaN, only the SYM-H index exists.' : ''}` : ' Only the used measurements are given here.'}`]
+          : [`Quality: there are no usable plasma values in the whole interval, so only the magnetic field${rows.some(row => Number.isFinite(row.symH)) ? ' and the SYM-H index are' : ' is'} given.`]),
+        'Columns:',
+        ...list.map(([name, meaning], index) => `${index + 1}. ${name}: ${meaning}`),
+        `Data: NASA CDAWeb, obtained on ${got.toISOString().slice(0, 10)}`,
+        ...requests.map(request => `Data set: ${request.dataset}${request.doi ? `, https://doi.org/${request.doi}` : ''}, ${request.instrument}, ${request.investigator}`),
+        ...(kind === 'fast' ? [item.fast.note] : item.notes).filter(Boolean).map(note => `Note: ${note}`),
+        ...(kind === 'waves' ? ['Note: fluctuations are differences from the mean of the window. The field is taken in Alfven units with the mean proton density.'] : []),
+        `Repeat this analysis: ${shareUrl()}`,
+      ];
+    }
+    // The text of the file, with the number of description lines in its second line.
+    function dataFile(table) {
+      const options = dataOptions();
+      if (!field('DataAbout').checked) return { options, skip: options.format === 'csv' ? 1 : 0, text: DataFile.write(table, options) };
+      const [title, ...rest] = dataDescription(table), count = rest.length + 2 + (options.format === 'dat' ? 1 : 0);
+      const description = [title, `The first ${count} lines describe the file and begin with #.${options.format === 'csv' ? ' The next line holds the names of the columns.' : ' The last of them holds the names of the columns.'}`, ...rest];
+      return { options, skip: count + (options.format === 'csv' ? 1 : 0), text: DataFile.write(table, { ...options, description }) };
+    }
+    function saveData() {
+      const table = dataTable(), { options, text } = dataFile(table), wrong = DataFile.problem(text, table, options), name = `${dataName(table)}.${options.format}`;
+      if (wrong) { dataStatus(`The file was not saved, because the check before saving failed. ${wrong} Please report this error.`, 'error'); return; }
+      downloadTextFile(name, text, options.format === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8');
+      dataStatus(`Saved as ${name}. Before saving, every value in the file was compared with this page.`);
+    }
+    function renderDataCode(table, options, names) {
+      const about = field('DataAbout').checked, file = `${dataName(table)}.${options.format}`, csv = options.format === 'csv', skip = csv || about ? dataFile({ ...table, rows: table.rows.slice(0, 1) }).skip : 0;
+      const last = table.columns[0].name, place = names.indexOf(last), dated = names[0] === 'time_UTC';
+      const code = csv ? [
+        ['Python', `import pandas as pd\ndata = pd.read_csv("${file}", comment="#"${dated ? ', parse_dates=["time_UTC"]' : ''})\nprint(data["${last}"])`],
+        ['MATLAB', names.includes('t_s') ? `data = readtable("${file}", "CommentStyle", "#");\nplot(data.t_s, data.${last})`
+          : `data = readtable("${file}", "CommentStyle", "#", "DatetimeType", "text");\ntime = datetime(data.time_UTC, "InputFormat", "uuuu-MM-dd'T'HH:mm:ss.${'S'.repeat(DataFile.decimalsOf(table.rows))}'Z'", "TimeZone", "UTC");\nplot(time, data.${last})`],
+        ['IDL', 'Choose the DAT file for IDL.'],
+      ] : [
+        ['Python', `import numpy as np\ndata = np.loadtxt("${file}", ndmin=2)   # ${last} is data[:, ${place}]`],
+        ['MATLAB', `data = readmatrix("${file}", "FileType", "text", "CommentStyle", "#");   % ${last} is data(:, ${place + 1})`],
+        ['IDL', `data = DBLARR(${names.length}, ${table.rows.length})\nline = ''\nOPENR, unit, '${file}', /GET_LUN\n${skip ? `FOR i = 1, ${skip} DO READF, unit, line\n` : ''}READF, unit, data\nFREE_LUN, unit   ; ${last} is data[${place}, *]`],
+        ['Fortran', `${skip ? `Skip the first ${skip} lines. ` : ''}Declare double precision row(${names.length}) and read each line with read(unit, *) row.`],
+      ];
+      field('DataCode').innerHTML = `${code.map(([name, lines]) => `<h3>${name}</h3>${name === 'Fortran' || csv && name === 'IDL' ? `<p>${escapeXml(lines)}</p>` : `<pre class="craft-lines" tabindex="0" aria-label="Commands for ${name}">${escapeXml(lines)}</pre>`}`).join('')}${csv ? '<h3>Excel</h3><p>Remove the tick at “Description at the top” and open the CSV file. The seconds are easier to plot than the date and time, which Excel reads as text.</p><p>If your Excel writes decimals with a comma, do not open the file directly, because it can read the numbers wrongly. Choose “Data”, “From Text/CSV”, the comma as delimiter, “Do not detect data types” and “Transform Data”. Use the first row as headers. Then select the columns with numbers and choose “Change Type”, “Using Locale”, decimal number, English (United States). Compare a few values with the rows above.</p>' : ''}`;
     }
 
     /* Taking results away */
@@ -8617,6 +9112,14 @@ root.AlfvenicaResearch = Object.freeze({
       const wave = (key, label) => { const value = Data.summarise(waves, key); return value ? `${label} = ${plain(value.median, 2)} (${plain(value.low, 2)} to ${plain(value.high, 2)})` : ''; };
       const say = (key, label, unit, scale, digits = 3) => { const value = Data.summarise(rows, key); return value ? `${label} = ${[value.median, value.low, value.high].map(item => formatNumber(item * scale, digits)).join('|').replace(/^([^|]+)\|([^|]+)\|(.+)$/, '$1 ($2–$3)')}${unit ? ` ${unit}` : ''}` : ''; };
       return [say('B', 'B', 'nT', 1e9), say('n', 'n_p', 'cm⁻³', 1e-6), say('V', 'V', 'km s⁻¹', 1e-3), say('T', 'T_p', 'eV', 1), say('Te', 'T_e', 'eV', 1), say('betaI', 'β_p', '', 1), say('betaE', 'β_e', '', 1), say('vA', 'v_A', 'km s⁻¹', 1e-3), say('machA', 'M_A', '', 1), say('di', 'd_p', 'km', 1e-3), say('rhoI', 'ρ_p', 'km', 1e-3), wave('sigmaC', 'σ_c'), wave('sigmaR', 'σ_r')].filter(Boolean).join(', ');
+    }
+    function certainMethods() {
+      const parts = page.intervals.map(({ title, items }) => {
+        const sure = items.filter(item => item.low !== null).map(item => { const unit = unitText(item.quantity); return `${item.name.toLowerCase().replace('alfvén', 'Alfvén').replace('mach', 'Mach')} ${shown(item, item.low)} to ${shown(item, item.high)}${unit ? ` ${unit}` : ''}`; });
+        return `${title === 'Median' ? 'the whole interval' : title.toLowerCase().replace(/^(?!window)(.*)$/, () => title)}: ${sure.length ? sure.join(', ') : 'none'}`;
+      });
+      const count = page.intervals.reduce((sum, column) => sum + column.items.filter(item => item.low === null).length, 0);
+      return `95% intervals of the medians for ${parts.join('; ')}. They allow for the correlation of neighbouring measurements (Gastwirth and Rubin 1975)${page.intervals.ratio ? ', also in the ratio of the medians (Zou and Donner 2008)' : ''} and do not include errors of the instruments.${count ? ' For the other quantities there are fewer than 20 independent measurements, so no interval is given.' : ''}`;
     }
     // What is left without plasma values: the magnetic field, for OMNI also the SYM-H index.
     function fieldText(one, several) {
@@ -8633,17 +9136,7 @@ root.AlfvenicaResearch = Object.freeze({
       const papers = Data.sources[sourceId].papers.map(key => { const paper = citation(key); return `${paper.text}, ${paper.where}`; }).join('; ');
       const rule = (entry, id) => { const used = entry.qualityChoices?.find(option => option.id === id); return used ? ` (${used.flags})` : ''; };
       const second = other ? ` ${Data.sources[other.id].name} data for ${intervalText(start - other.shift * 60e3, end - other.shift * 60e3)} (${sets(Data.sources[other.id])})${isoDay(other.retrieved) === isoDay(retrieved) ? '' : `, obtained on ${isoDay(other.retrieved)},`} were used for comparison${other.shift ? `, with their times moved ${Math.abs(other.shift)} minutes ${other.shift > 0 ? 'later' : 'earlier'}` : ''}: ${other.result.counts.used ? `${number(other.result.counts.used)} of ${number(other.result.counts.total)} measurements${rule(Data.sources[other.id], other.result.quality)}` : 'only the magnetic field'}. ${Data.sources[other.id].notes.map(note => `${nameOf(other.id)}: ${note}`).join(' ')}` : '';
-      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.shock.shown ? ` ${shockMethods()}` : ''}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''}${page.variance.shown ? ` ${varianceMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length || page.variance.shown ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
-    }
-    // Every measurement with a magnetic field, as in the figure; the plasma values are there for those used in the medians.
-    function csvText() {
-      const marked = page.windows.map((range, index) => range && { name: `window_${index + 1}`, range }).filter(Boolean);
-      const used = new Map(page.result.rows.map(row => [row.time, row])), all = page.result.field.map(row => ({ ...row, ...used.get(row.time) }));
-      const columns = [['B', 'B_nT', 1e9], ['n', 'n_p_cm-3', 1e-6], ['V', 'V_km_s-1', 1e-3], ...['x', 'y', 'z'].flatMap((axis, index) => [[`B${axis}`, `B_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_nT`, 1e9]]), ...['x', 'y', 'z'].map((axis, index) => [`V${axis}`, `V_${axisNames()[index]}_${Data.sources[page.request.sourceId].frame}_km_s-1`, 1e-3]), ['T', 'T_p_eV', 1], ['Tpar', 'T_p_parallel_eV', 1], ['Tperp', 'T_p_perpendicular_eV', 1], ['ne', 'n_e_cm-3', 1e-6], ['Te', 'T_e_eV', 1], ['TePerp', 'T_e_perpendicular_eV', 1], ['betaI', 'beta_p', 1], ['betaPar', 'beta_p_parallel', 1], ['betaE', 'beta_e', 1], ['betaTotal', 'beta_total', 1], ['vA', 'v_A_km_s-1', 1e-3], ['machA', 'M_A', 1], ['di', 'd_p_km', 1e-3], ['rhoI', 'rho_p_km', 1e-3], ['de', 'd_e_km', 1e-3], ['rhoE', 'rho_e_km', 1e-3], ['fci', 'f_cp_Hz', 1], ['distance', 'distance_from_Sun_km', 1e-3], ['symH', 'SYM_H_nT', 1]]
-        .filter(([key]) => all.some(row => Number.isFinite(row[key])));
-      const comments = [methodsText(), ...(page.other ? [`This file holds the ${Data.sources[page.request.sourceId].name} data only.`] : []), `${marked.length ? 'used = 1: the plasma values of this measurement passed the checks. window_1 and window_2: 1 when the measurement lies in this window. The medians of a window use its measurements with used = 1.' : 'used = 1: this measurement is used in the medians.'} used = 0: only ${fieldText('is', 'are')} given.`, `Link: ${shareUrl()}`].map(line => `# ${line.replace(/\s+/g, ' ')}`);
-      const rows = all.map(row => [new Date(row.time).toISOString(), ...columns.map(([key, , scale]) => Number.isFinite(row[key]) ? Number((row[key] * scale).toPrecision(7)) : ''), used.has(row.time) ? 1 : 0, ...marked.map(({ range }) => row.time >= range[0] && row.time < range[1] ? 1 : 0)].join(','));
-      return [...comments, ['time_UTC', ...columns.map(column => column[1]), 'used', ...marked.map(item => item.name)].join(','), ...rows].join('\n') + '\n';
+      return `${item.name} data for ${intervalText(start, end)} were obtained from NASA CDAWeb on ${isoDay(retrieved)} (${sets(item)}) and analysed with Alfvenica ${meta.version} (https://doi.org/${meta.conceptDoi}). The instruments are described by ${papers}. ${counts.used ? `${number(counts.used)} of ${number(counts.total)} measurements were used${rule(item, quality)}. Medians, with the 10th and 90th percentiles in brackets: ${parts} The Alfvén speed includes protons only, and the gyroradius uses the thermal speed (k_B T/m_p)^(1/2)${rows.some(row => row.Tperp > 0) ? ' with the perpendicular temperature' : ''}.` : `Only ${fieldText('was', 'were')} used.`}${/σ_c/.test(parts) ? ' σ_c and σ_r are the normalized cross helicity and residual energy in windows of 30 minutes.' : ''} ${item.notes.filter(note => !(quality === 'strict' && note.startsWith('Flags'))).join(' ')}${second}${page.intervals ? ` ${certainMethods()}` : ''}${page.scatter.shown ? ` ${scatterMethods()}` : ''}${page.shock.shown ? ` ${shockMethods()}` : ''}${page.spectrum.shown.length ? ` ${spectrumMethods()}` : ''}${page.variance.shown ? ` ${varianceMethods()}` : ''} We acknowledge ${[...new Set([item, ...(other ? [Data.sources[other.id]] : [])].flatMap(entry => entry.requests.map(request => request.investigator)).concat(page.spectrum.shown.length || page.variance.shown ? [item.fast.investigator] : []))].join('; ')} and NASA’s Space Physics Data Facility (https://doi.org/10.17616/R3P301) for the data.`;
     }
     // Real size and a font that every computer has.
     const forPrint = svg => svg.replace(/viewBox="0 0 ([\d.]+) ([\d.]+)" font-family="[^"]*"/, (all, width, height) => `width="${(width * printScale).toFixed(1)}mm" height="${(height * printScale).toFixed(1)}mm" viewBox="0 0 ${width} ${height}" font-family="Arial,Helvetica,sans-serif"`);
@@ -8740,10 +9233,21 @@ root.AlfvenicaResearch = Object.freeze({
       field('Use2').addEventListener('click', () => useMedians(1));
       field('Scales').addEventListener('click', () => useMedians(first(), true));
       field('Link').addEventListener('click', () => copyText(shareUrl(), 'Link copied'));
-      field('Csv').addEventListener('click', () => downloadTextFile(`${fileStem()}.csv`, csvText(), 'text/csv;charset=utf-8'));
       field('Svg').addEventListener('click', () => downloadTextFile(`${fileStem()}.svg`, forPrint(figureSvg(1040, plotColors.light, true)), 'image/svg+xml;charset=utf-8'));
       field('Methods').addEventListener('click', () => copyText(methodsText(), 'Methods text copied'));
       field('Bibtex').addEventListener('click', () => downloadTextFile(`${fileStem()}-references.bib`, bibtex(referenceKeys()), 'text/plain;charset=utf-8'));
+      field('Below').addEventListener('change', () => { renderTable(); renderReferences(); });
+      field('ScatterDraw').addEventListener('click', () => { page.scatter.asked = page.request; renderScatter(); });
+      ['X', 'Y', 'Log'].forEach(name => field(`Scatter${name}`).addEventListener('change', renderScatter));
+      field('ScatterSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-scatter.svg`, forPrint(scatterSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
+      field('ToData').addEventListener('click', () => field('DataCard').scrollIntoView({ behavior: 'smooth' }));
+      ['Kind', 'Time', 'Rows', 'Format', 'Times', 'About'].forEach(name => field(`Data${name}`).addEventListener('change', renderData));
+      field('DataKeys').addEventListener('change', event => { page.save.chosen[event.target.checked ? 'add' : 'delete'](event.target.value); renderData(); });
+      [['DataAll', true], ['DataNone', false]].forEach(([name, on]) => field(name).addEventListener('click', () => { field('DataKeys').querySelectorAll('input').forEach(input => page.save.chosen[on ? 'add' : 'delete'](input.value)); renderData(); }));
+      field('DataDraw').addEventListener('click', () => loadFast('Data', [dataRange()]));
+      field('DataStop').addEventListener('click', () => page.save.controller?.abort('cancelled'));
+      field('DataSave').addEventListener('click', saveData);
+      field('DataText').addEventListener('click', () => { const table = dataTable(); downloadTextFile(`${dataName(table)}-description.txt`, `${dataDescription(table).map(DataFile.ascii).join('\n')}\n`); });
       field('ShockDraw').addEventListener('click', () => { page.shock.asked = page.request; renderShock(); renderReferences(); });
       field('ShockSides').addEventListener('click', () => { page.shock.asked = page.request; setWindows(shockWindows()); });
       field('ShockSvg').addEventListener('click', () => downloadTextFile(`${fileStem()}-shock.svg`, forPrint(shockSvg(760, plotColors.light)), 'image/svg+xml;charset=utf-8'));
@@ -8779,7 +9283,7 @@ root.AlfvenicaResearch = Object.freeze({
       return `<table class="craft-table stacked docs-sources"><thead><tr><th>Source</th><th>Data sets</th><th>Measurements used</th><th>Fast magnetic field</th><th>Coordinates</th></tr></thead><tbody>${Object.values(Data.sources).map(item => `<tr><td><strong>${escapeXml(item.name)}</strong><span class="craft-range">${escapeXml(dayText(item.first))}${item.last ? ` to ${escapeXml(dayText(item.last))}` : ' to now'}, at most ${Data.limitText(item)} at a time</span></td><td data-label="Data sets">${item.requests.map(set).join('<br>')}</td><td data-label="Measurements used">${each(item.cadence)}</td><td data-label="Fast magnetic field">${item.fast ? `${set(item.fast)}<span class="craft-range">${each(item.fast.cadence)}</span>` : 'not used'}</td><td data-label="Coordinates">${item.frame}</td></tr>`).join('')}</tbody></table>`;
     }
 
-    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, csvText, sourceTable });
+    return Object.freeze({ bind, render, openFromUrl, urlParameters, methodsText, sourceTable });
   }
 
   return Object.freeze({ create, quantities, examples, references, citation, bibtex });
@@ -10418,7 +10922,7 @@ root.AlfvenicaResearch = Object.freeze({
             <p id="craftInterval" class="card-line"></p>
             <p id="craftStory" class="card-line" hidden></p>
             <p id="craftWarning" class="plot-warning" hidden></p>
-            <div class="craft-tools"><button id="craftEarlier" class="button" type="button">Earlier</button><button id="craftLater" class="button" type="button">Later</button><button id="craftQuantities" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftPanelBox">Choose quantities</button><button id="craftSecond" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftSecondBox">Add a spacecraft</button><button id="craftBack" class="button" type="button" hidden>Back</button></div>
+            <div class="craft-tools"><button id="craftEarlier" class="button" type="button">Earlier</button><button id="craftLater" class="button" type="button">Later</button><button id="craftQuantities" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftPanelBox">Choose quantities</button><button id="craftSecond" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftSecondBox">Add a spacecraft</button><button id="craftToData" class="button" type="button">Download data</button><button id="craftBack" class="button" type="button" hidden>Back</button></div>
             <div id="craftPanelBox" class="craft-box" hidden>
               <div id="craftPanels" class="craft-panels"></div>
               <p id="craftPanelNote"></p>
@@ -10454,10 +10958,28 @@ root.AlfvenicaResearch = Object.freeze({
           </section>
           <section id="craftParameters" class="card" aria-label="Plasma parameters">
             <h2>Plasma parameters</h2>
+            <label class="craft-pick">Below each median <select id="craftBelow" class="select"><option value="spread">10th and 90th percentiles</option><option value="certain">Uncertainty of the median</option></select></label>
             <p id="craftTableNote" class="card-line"></p>
             <p id="craftTableWarning" class="plot-warning" hidden></p>
             <div id="craftTable" class="craft-table-wrap"></div>
             <div class="plot-actions"><button id="craftUse" class="button button-main" type="button">Use these medians in the calculators</button><button id="craftUse2" class="button" type="button" hidden>Use window 2 in the calculators</button><button id="craftScales" class="button" type="button">Show all plasma scales</button></div>
+          </section>
+          <section id="craftScatterCard" class="card" aria-label="Scatter plot" hidden>
+            <h2>Scatter plot</h2>
+            <p class="card-line">Shows whether two quantities change together. Each point is one measurement. With one or two windows marked in the figure above, only their measurements are shown.</p>
+            <div class="craft-second">
+              <label>Horizontal axis <select id="craftScatterX" class="select"></select></label>
+              <label>Vertical axis <select id="craftScatterY" class="select"></select></label>
+              <label class="craft-check"><input id="craftScatterLog" type="checkbox"> Logarithmic axes</label>
+            </div>
+            <p id="craftScatterStatus" role="status" hidden></p>
+            <div class="plot-actions"><button id="craftScatterDraw" class="button button-main" type="button">Draw the scatter plot</button></div>
+            <div id="craftScatterResult" hidden>
+              <div id="craftScatter" class="plot-canvas craft-anisotropy"></div>
+              <div id="craftScatterTable" class="craft-table-wrap" role="region" aria-label="Correlation" tabindex="0"></div>
+              <ul id="craftScatterNotes" class="craft-notes"></ul>
+              <div class="plot-actions"><button id="craftScatterSvg" class="button" type="button">Download SVG</button></div>
+            </div>
           </section>
           <section id="craftShockCard" class="card" aria-label="Shock analysis" hidden>
             <h2>Shock analysis</h2>
@@ -10511,10 +11033,37 @@ root.AlfvenicaResearch = Object.freeze({
             <div id="craftAnisotropy" class="plot-canvas craft-anisotropy"></div>
             <div class="plot-actions"><button id="craftAnisotropySvg" class="button" type="button">Download SVG</button></div>
           </section>
+          <section id="craftDataCard" class="card" aria-label="Download data">
+            <h2>Download data</h2>
+            <p class="card-line">Choose the values that you need for your own analysis or for other software. They are the same values as on this page.</p>
+            <div class="craft-choices">
+              <label>Data <select id="craftDataKind" class="select"></select></label>
+              <label>Time <select id="craftDataTime" class="select"></select></label>
+              <label id="craftDataRowsWrap">Measurements <select id="craftDataRows" class="select"><option value="used">With good plasma values</option><option value="all">Also with missing values</option></select></label>
+            </div>
+            <div id="craftDataKeys" class="craft-keys"></div>
+            <div class="craft-tools"><button id="craftDataAll" class="button" type="button">Choose all</button><button id="craftDataNone" class="button" type="button">Clear all</button></div>
+            <div class="craft-choices">
+              <label>File <select id="craftDataFormat" class="select"><option value="csv">CSV, separated by commas</option><option value="dat">DAT, separated by spaces</option></select></label>
+              <label>Time in the file <select id="craftDataTimes" class="select"><option value="both">Date and time, and seconds</option><option value="date">Only date and time</option><option value="seconds">Only seconds since the start</option></select></label>
+              <label class="craft-check"><input id="craftDataAbout" type="checkbox" checked> Description at the top</label>
+            </div>
+            <p id="craftDataHint" class="card-line" hidden></p>
+            <div id="craftDataPreview" hidden>
+              <h3 id="craftDataCount"></h3>
+              <pre id="craftDataLines" class="craft-lines" tabindex="0" aria-label="First rows of the file"></pre>
+            </div>
+            <p id="craftDataStatus" role="status" hidden></p>
+            <div class="plot-actions"><button id="craftDataDraw" class="button button-main" type="button" hidden>Load the fast magnetic field</button><button id="craftDataSave" class="button button-main" type="button">Download the file</button><button id="craftDataText" class="button" type="button" hidden>Download the description</button><span id="craftDataBusy" hidden><button id="craftDataStop" class="button" type="button">Stop</button></span></div>
+            <details id="craftDataHow" class="fold">
+              <summary>How to read the file in other programs</summary>
+              <div id="craftDataCode"></div>
+            </details>
+          </section>
           <section class="card" aria-label="Save and share">
             <h2>Save and share</h2>
-            <p class="card-line">The link opens the same interval and windows again. The archive may revise its data later; the CSV file keeps the values used here.</p>
-            <div class="plot-actions"><button id="craftLink" class="button" type="button">Copy link</button><button id="craftCsv" class="button" type="button">Download CSV</button><button id="craftSvg" class="button" type="button">Download figure (SVG)</button><button id="craftMethods" class="button" type="button">Copy methods text</button><button id="craftBibtex" class="button" type="button">Download references (BibTeX)</button></div>
+            <p class="card-line">The link opens the same interval and windows again. The archive may revise its data later; a data file from “Download data” keeps the values used here.</p>
+            <div class="plot-actions"><button id="craftLink" class="button" type="button">Copy link</button><button id="craftSvg" class="button" type="button">Download figure (SVG)</button><button id="craftMethods" class="button" type="button">Copy methods text</button><button id="craftBibtex" class="button" type="button">Download references (BibTeX)</button></div>
           </section>
           <section class="card" aria-label="Data, methods and references">
             <h2>Data, methods and references</h2>
@@ -10642,6 +11191,7 @@ root.AlfvenicaResearch = Object.freeze({
             <li><a href="#docs-methods">Methods and equations</a></li>
             <li><a href="#docs-reading">How to read the results</a></li>
             <li><a href="#docs-saving">Save and repeat an analysis</a></li>
+            <li><a href="#docs-files">Data files for other software</a></li>
             <li><a href="#docs-checks">How it was checked</a></li>
             <li><a href="#docs-problems">Problems and solutions</a></li>
             <li><a href="#docs-citing">What to cite</a></li>
@@ -10657,7 +11207,7 @@ root.AlfvenicaResearch = Object.freeze({
             <li>The two shaded windows show the plasma before and after the shock. The table “Plasma parameters” gives the medians in both windows and their ratio.</li>
             <li>Go to “Shock analysis” and press “Use short windows at the largest change”.</li>
             <li>Compare the last line of the table. The third mixed method should give an angle of 74 ± 4° between the normal of the shock and the magnetic field, and a speed of 329 ± 7 km/s. The <a href="https://lweb.cfa.harvard.edu/shocks/wi_data/00510/wi_00510.html">shock database of the Center for Astrophysics</a> (Harvard and Smithsonian), which uses even shorter windows, gives 82 ± 1° and 326 ± 2 km/s for the same method.</li>
-            <li>Under “Save and share” you can save the figure, the values, the references and a methods text.</li>
+            <li>Under “Download data” you can save the values in a file. Under “Save and share” you can save the figure, the references and a methods text.</li>
           </ol>
           <h3>Your own interval</h3>
           <ol class="about-steps">
@@ -10672,7 +11222,7 @@ root.AlfvenicaResearch = Object.freeze({
           <h2>Data sources</h2>
           <p>The data come from CDAWeb, NASA’s public archive of space physics data. The known events open quickly because their data are already stored with the site.</p>
           <div id="docsSources" class="craft-table-wrap" role="region" aria-label="Data sources" tabindex="0"></div>
-          <p>The fast magnetic field is used for the power spectrum and the minimum variance analysis.</p>
+          <p>The fast magnetic field is used for the power spectrum and the minimum variance analysis. You can also download it.</p>
           <h3>Coordinates</h3>
           <ul class="craft-notes">
             <li>GSE: x points from the Earth to the Sun, and z points north, at a right angle to the plane of the Earth’s orbit.</li>
@@ -10709,6 +11259,12 @@ root.AlfvenicaResearch = Object.freeze({
           <div id="docsEquations" class="craft-table-wrap" role="region" aria-label="Equations" tabindex="0"></div>
           <p>Here <i>ω</i><sub>pi</sub> is the proton plasma frequency, <i>Ω</i><sub>ci</sub> = 2π<i>f</i><sub>ci</sub> the angular gyrofrequency, <i>v</i><sub>Ti</sub> = (<i>k</i><sub>B</sub><i>T</i>/<i>m</i><sub>p</sub>)<sup>1/2</sup> the thermal speed, <i>ρ</i> = <i>n</i><i>m</i><sub>p</sub> the mass density, <i>c</i><sub>s</sub> the sound speed and <i>v</i><sub>f</sub> the speed of the fast wave. The index s stands for a species, here the protons or the electrons.</p>
           <p>Protons stand for all ions. The gyroradius uses the perpendicular temperature where it is measured. The calculations and the figures are made by Alfvenica’s own code, written in JavaScript, without a plotting library.</p>
+          <h3>Uncertainty of a median</h3>
+          <p>In the table “Plasma parameters” you can choose to see the 95% interval of each median. Neighbouring measurements resemble each other, so a thousand measurements can hold much less information than a thousand independent ones. The number of independent measurements follows from the autocorrelation of one simple series: whether a measurement lies above or below the median (<a href="https://doi.org/10.1214/aos/1176343241">Gastwirth and Rubin 1975</a>). Gaps in the data are taken into account. As a second check, larger parts of the record are compared with each other; if they differ too much, the number is reduced. The interval of a ratio is made from the intervals of both medians (<a href="https://doi.org/10.1002/sim.3095">Zou and Donner 2008</a>).</p>
+          <p>With fewer than 20 independent measurements, no interval is given. This is common in space, because the plasma often changes within the interval. The table then shows the medians of the first and the second half of the time.</p>
+          <p>Look at the figure as well. A slow change that is weaker than the noise cannot be recognised in a short record, and the interval is then too narrow. The same can happen when a long gap leaves only short parts of the record. The ratio has an interval only when the two windows do not overlap, and it assumes that they are independent of each other.</p>
+          <h3>Scatter plot and correlation</h3>
+          <p>The value of Pearson describes how close the points are to a straight line. With logarithmic axes it uses the logarithms, as in the figure. The value of Spearman uses only the order of the values, so it also finds a curved relation, as long as one quantity only rises or only falls with the other, and it depends less on single extreme points.</p>
           <h3>Cross helicity and residual energy</h3>
           <p>Both are calculated in windows of 30 minutes. The fluctuations are the differences from the mean of the window, and the magnetic field is taken in Alfvén units with the mean proton density: <b>b</b> = <b>B</b>/(<i>μ</i><sub>0</sub><i>ρ</i>)<sup>1/2</sup>. With ⟨ ⟩ for the mean over the window,</p>
           <ul class="craft-notes">
@@ -10733,7 +11289,8 @@ root.AlfvenicaResearch = Object.freeze({
         <section id="docs-reading" class="card about-text">
           <h2>How to read the results</h2>
           <ul class="craft-notes">
-            <li>The 10th and 90th percentiles show how much the plasma varies. They are not the uncertainty of the median.</li>
+            <li>The 10th and 90th percentiles show how much the plasma varies. They are not the uncertainty of the median. For that, choose “Uncertainty of the median” above the table.</li>
+            <li>A correlation is partly built in when both quantities are calculated from the same measurement, for example density and Alfvén speed. A note below the scatter plot says so.</li>
             <li>A point beyond an instability contour does not prove that the plasma is unstable.</li>
             <li>The ± value of a spectral slope describes only how well the straight line fits. Do not measure a slope at the highest frequencies, where the noise of the instrument can make the curve flat.</li>
             <li>A shock result depends on the windows. Start with about eight measurements on each side, close to the shock, and then try others. Trust the result more when the methods agree.</li>
@@ -10746,22 +11303,41 @@ root.AlfvenicaResearch = Object.freeze({
         <section id="docs-saving" class="card about-text">
           <h2>Save and repeat an analysis</h2>
           <ul class="craft-notes">
-            <li>“Copy link” gives an address that opens the same data, quality choice and windows again. A colleague can use it to repeat your analysis. The spectrum, the shock analysis and the minimum variance analysis then need one more click.</li>
-            <li>The CSV files hold the values. Keep them for a paper, because the archive may revise its data later.</li>
+            <li>“Copy link” gives an address that opens the same data, quality choice and windows again. A colleague can use it to repeat your analysis. The scatter plot, the spectrum, the shock analysis and the minimum variance analysis then need one more click.</li>
+            <li>Keep a data file for a paper, because the archive may revise its data later.</li>
             <li>The figures are SVG files, which can be enlarged without loss. The time series is 183 mm wide and its text is about 7 points high, for two columns of a journal.</li>
             <li>“Copy methods text” describes the data, the methods and the results in full sentences. Please check it and adapt it to your paper.</li>
             <li>“Download references (BibTeX)” holds the papers about the instruments and the methods that you used.</li>
           </ul>
         </section>
+        <section id="docs-files" class="card about-text">
+          <h2>Data files for other software</h2>
+          <p>With “Download data” you choose the data, the time, the quantities and the kind of file. The first rows are shown before you save. The card also gives the commands that read the file in Python, MATLAB and IDL.</p>
+          <ul class="craft-notes">
+            <li>CSV has a line with the names of the columns, for example Bx_GSE_nT or np_per_cm3. The unit is part of each name.</li>
+            <li>DAT holds only numbers, separated by spaces, so that Fortran and similar programs can read it. The date and time are six numbers: year, month, day, hour, minute and second.</li>
+            <li>The description at the top says where the data come from and what each column means. Its lines begin with #. For Excel, leave it out and save it as a separate file.</li>
+            <li>For IDL, take the DAT file. It is not certain how the CSV reader of IDL treats NaN.</li>
+            <li>A missing value is written as NaN, never as 0 or as an empty cell.</li>
+            <li>If you choose “With good plasma values”, the file holds the measurements that are used in the table, so you can calculate the same medians from it. If you choose “Also with missing values”, the other times are kept too. Their plasma values are NaN, and the column “used” is 0.</li>
+            <li>The magnetic field, the densities, the velocities and the temperatures have up to 9 digits, enough for every digit of the archive. Calculated values have 7.</li>
+          </ul>
+          <h3>What the time means</h3>
+          <p>The time of a row is the time that the archive gives. For Wind, ACE, OMNI and MMS it is the start of the measurement, for Parker Solar Probe and Solar Orbiter its middle. The fast magnetic field has its own times, which are described in the file. The seconds are counted from the start of the interval, also in the file of a window.</p>
+          <p>The values are not averaged or interpolated for the file, and the coordinates are not changed. Before a file is saved, Alfvenica reads it again and compares every value with the page.</p>
+        </section>
         <section id="docs-checks" class="card about-text">
           <h2>How it was checked</h2>
-          <p>These results of Alfvenica are compared with values that others published, or with other software.</p>
+          <p>These results of Alfvenica are compared with values that others published, with other software, or with artificial data.</p>
           <div class="craft-table-wrap" role="region" aria-label="Comparison with published values" tabindex="0"><table class="craft-table"><thead><tr><th>Case</th><th>Published or other software</th><th>Alfvenica</th></tr></thead><tbody>
             <tr><td>Shock at Wind, 21 January 2012, three measurements on each side, third mixed method</td><td><a href="https://lweb.cfa.harvard.edu/shocks/wi_data/00510/wi_00510.html">82 ± 1°, 326 ± 2 km/s</a></td><td>82°, 327 km/s</td></tr>
             <tr><td>Shock at Solar Orbiter, 3 November 2021, third mixed method</td><td><a href="https://doi.org/10.1093/mnras/stad104">45°, 692 km/s, field ratio 2.62</a></td><td>42 ± 7°, 645 ± 42 km/s, field ratio 2.63</td></tr>
             <tr><td>Magnetopause, 16 October 2015, 13:05:40 to 13:06:09, minimum variance analysis</td><td><a href="https://doi.org/10.1126/science.aaf2939"><i>N</i> = (0.736, 0.644, −0.208)</a></td><td><i>N</i> = (0.726, 0.659, −0.199), 1.1° away</td></tr>
             <tr><td>Slope of the magnetic spectrum, 31 May 2017, 0.37 to 2 Hz</td><td><a href="https://doi.org/10.1016/j.jastp.2026.106920">−3.48 ± 0.13</a></td><td>−3.39 ± 0.16</td></tr>
             <tr><td>Power spectrum of the same segments</td><td>SciPy</td><td>equal to about 8 digits</td></tr>
+            <tr><td>The data files of all 16 known events, about 470,000 values</td><td>calculated again from the files of NASA with NumPy and SciPy</td><td>equal within the rounding of the files</td></tr>
+            <tr><td>The same files, read with other programs</td><td>pandas, NumPy, Fortran, Octave and GDL; MATLAB, IDL and Excel themselves were not tested</td><td>the same values, times and gaps</td></tr>
+            <tr><td>95% interval of a median, artificial data with a known median</td><td>95%</td><td>91 to 98% when the record is long compared with the memory of the data</td></tr>
           </tbody></table></div>
           <p>The shock at Solar Orbiter was analysed with averages of one minute, the published one with faster data. The published direction of the magnetopause is from MMS 2, the one of Alfvenica from MMS 1.</p>
           <p>The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how the calculators are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change.</p>
