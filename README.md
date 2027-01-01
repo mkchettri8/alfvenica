@@ -7,7 +7,7 @@ It also has a searchable set of calculators for your own values. Each formula co
 Every calculator has a **Symbols and units** table, and the application has a searchable **Symbols** page. Names, symbols and units come from `symbol-registry.js`; the short meanings shown on the page are in `page-text.js`, and a test checks that every symbol and calculator has one. Equations are drawn by `math-display.js`, and a test reads each drawn equation back and compares its value with the calculator.
 
 - **Live site:** [alfvenica.org](https://alfvenica.org/)
-- **Current version:** 2.3.1 (released 2026-12-30; DOI for all versions [10.5281/zenodo.23061642](https://doi.org/10.5281/zenodo.23061642))
+- **Current version:** 2.4.0 (released 2027-01-01; DOI for all versions [10.5281/zenodo.23061642](https://doi.org/10.5281/zenodo.23061642))
 - **Creator and maintainer:** [Mani K Chettri](https://mkchettri.in/) ([ORCID](https://orcid.org/0009-0000-1368-9263))
 
 All calculations are done on the user's own device. Alfvenica needs no server-side
@@ -171,7 +171,7 @@ identically. No digest is currently claimed; a standard hash can be layered on
 this canonical serialization when the release build has a verified fingerprint
 path. The browser build does not embed a self-referential source commit, so the
 field is explicitly null and marked unavailable rather than inferred from a
-checkout. The v2.3.1 Git tag identifies the release source;
+checkout. The v2.4.0 Git tag identifies the release source;
 the historical v1.1.0 tag remains immutable.
 
 For formulas using μ, the record identifies the canonical semantic ID
@@ -197,14 +197,14 @@ Scientific corrections, independent benchmarks, documentation improvements, and 
 ## Citation
 
 GitHub displays a **Cite this repository** panel from `CITATION.cff`. The current
-metadata identifies Alfvenica v2.3.1, dated 2026-12-30. The DOI
+metadata identifies Alfvenica v2.4.0, dated 2027-01-01. The DOI
 `10.5281/zenodo.23061642` covers all versions since 2.0.0 and leads to the newest
 one; the Zenodo page lists the DOI of each version. The v1.1.0 DOI belongs only
 to that release.
 
 Suggested citation:
 
-> Chettri, M. K. (2026). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.3.1) [Computer software]. https://doi.org/10.5281/zenodo.23061642
+> Chettri, M. K. (2027). *Alfvenica: Interactive Space Plasma Toolkit* (Version 2.4.0) [Computer software]. https://doi.org/10.5281/zenodo.23061642
 
 Previous v1.1.0 archive: [https://zenodo.org/records/22061119](https://zenodo.org/records/22061119)
 

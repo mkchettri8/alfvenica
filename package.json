@@ -1,6 +1,6 @@
 {
   "name": "alfvenica",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "private": true,
   "description": "Browser toolkit that turns public spacecraft data into plasma parameters, with calculators for space and astrophysical plasma physics.",
   "homepage": "https://alfvenica.org/",

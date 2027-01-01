@@ -2,7 +2,10 @@
 
 All notable changes to Alfvenica are recorded here.
 
-## Unreleased
+## 2.4.0 — 2027-01-01
+
+No constant and no calculation of the 70 calculators changed. This version adds analyses to
+the Spacecraft data page. They were already on the website, but without a version number.
 
 ### Added
 
@@ -33,7 +36,7 @@ All notable changes to Alfvenica are recorded here.
   Solar Probe, Solar Orbiter and MMS. It is drawn for the interval or for each window,
   with the proton gyrofrequency, inertial length and gyroradius marked, and dragging
   across the curve measures a slope. The figure and the values can be saved.
-- The CSV file has the perpendicular electron temperature of MMS.
+- The data files have the perpendicular electron temperature of MMS.
 
 ### Fixed
 

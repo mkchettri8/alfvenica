@@ -1,6 +1,6 @@
 # Release 2 verification checklist
 
-This checklist was written for v2.0.0 and names that release throughout. Version 2.1.0 (2026-12-30) changes the presentation only, version 2.2.0 of the same date adds the Spacecraft page, and version 2.3.0 of the same date extends it and makes it the first page, and version 2.3.1 of the same date corrects texts and details; `CITATION.cff` and `release-metadata.js` now identify v2.3.1.
+This checklist was written for v2.0.0 and names that release throughout. Version 2.1.0 (2026-12-30) changes the presentation only, version 2.2.0 of the same date adds the Spacecraft page, version 2.3.0 of the same date extends it and makes it the first page, version 2.3.1 of the same date corrects texts and details, and version 2.4.0 (2027-01-01) adds analyses to the Spacecraft page; `CITATION.cff` and `release-metadata.js` now identify v2.4.0.
 
 This checklist records the tested Wind pathway and the identity checks needed for a Release 2 publication. The designated version is v2.0.0, dated 2026-09-30, with source tag `v2.0.0` and [version DOI](https://doi.org/10.5281/zenodo.23061643). The immutable `v1.1.0` tag and its [version DOI](https://doi.org/10.5281/zenodo.22061119) remain the previous release. Do not cite the Wind pathway as part of that historical archive.
 

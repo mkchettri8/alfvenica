@@ -49,11 +49,11 @@ const expectedHashes = {
 for (const [file, expected] of Object.entries(expectedHashes)) assert.equal(sha256(file), expected, `${file}: protected SHA-256 changed`);
 
 assert.equal(Meta.applicationName, 'Alfvenica');
-assert.equal(Meta.version, '2.3.1');
+assert.equal(Meta.version, '2.4.0');
 assert.equal(packageMetadata.version, Meta.version);
 assert.equal(Meta.releaseStatus, 'RELEASED');
-assert.equal(Meta.releaseDate, '2026-12-30');
-assert.equal(Meta.releaseTag, 'v2.3.1');
+assert.equal(Meta.releaseDate, '2027-01-01');
+assert.equal(Meta.releaseTag, 'v2.4.0');
 assert.equal(Meta.versionDoi, null);
 assert.equal(Meta.versionDoiStatus, 'PENDING');
 assert.equal(Meta.versionDoiUrl, null);
@@ -61,7 +61,7 @@ assert.equal(Meta.zenodoRecordUrl, null);
 assert.equal(Meta.conceptDoi, '10.5281/zenodo.23061642');
 assert.equal(Meta.baseApplicationVersion, '1.1.0');
 assert.equal(Meta.baseVersionDoi, '10.5281/zenodo.22061119');
-assert.equal(Meta.validationDate, '2026-12-30');
+assert.equal(Meta.validationDate, '2027-01-01');
 assert.equal(Meta.sourceCommit, null, 'Released metadata fabricates a source commit');
 assert.equal(Meta.sourceCommitStatus, 'UNAVAILABLE_NOT_EMBEDDED');
 assert.equal(Meta.physicsCoreBaselineStatus, 'V1_1_0_RELEASED_FROZEN');
@@ -71,11 +71,11 @@ assert.match(citation, /^cff-version: 1\.2\.0$/m);
 assert.match(citation, /^type: software$/m);
 assert.match(citation, /^\s+given-names: Mani Kumar$/m);
 assert.match(citation, /^\s+- family-names: Chettri$/m);
-assert.match(citation, /^version: 2\.3\.1$/m);
+assert.match(citation, /^version: 2\.4\.0$/m);
 assert.match(citation, /repository-code: "https:\/\/github\.com\/mkchettri8\/alfvenica"/);
 assert.match(citation, /^url: "https:\/\/alfvenica\.org\/"$/m);
-assert.match(citation, /^date-released: 2026-12-30$/m);
-assert.doesNotMatch(citation, /^doi:/m, 'Unminted v2.3.1 DOI was invented');
+assert.match(citation, /^date-released: 2027-01-01$/m);
+assert.doesNotMatch(citation, /^doi:/m, 'Unminted v2.4.0 DOI was invented');
 assert.match(citation, /^  - type: doi\n    value: 10\.5281\/zenodo\.23061642$/m);
 assert.match(fs.readFileSync(path.join(root, 'LICENSE'), 'utf8'), /^MIT License/);
 
@@ -83,11 +83,12 @@ const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
 const readiness = fs.readFileSync(path.join(root, 'RELEASE_READINESS.md'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert.match(readme, /Current version:\*\* 2\.3\.1 \(released 2026-12-30/);
+assert.match(readme, /Current version:\*\* 2\.4\.0 \(released 2027-01-01/);
 assert.ok(readme.replace(/[\r\n*]+/g, ' ').replace(/\s+/g, ' ').includes(Meta.citation));
 assert.match(readme, /Previous v1\.1\.0 archive: \[https:\/\/zenodo\.org\/records\/22061119\]/);
 assert.match(readme, /no institutional endorsement is claimed/i);
 assert.match(readme, /killing a\s+mutation demonstrates sensitivity/i);
+assert.match(changelog, /^## 2\.4\.0 — 2027-01-01$/m);
 assert.match(changelog, /^## 2\.3\.1 — 2026-12-30$/m);
 assert.match(changelog, /^## 2\.3\.0 — 2026-12-30$/m);
 assert.match(changelog, /^## 2\.2\.0 — 2026-12-30$/m);
@@ -111,15 +112,15 @@ assert.ok(jsonLdMatch, 'SoftwareApplication JSON-LD missing');
 const jsonLd = JSON.parse(jsonLdMatch[1]);
 assert.equal(jsonLd.softwareVersion, Meta.version);
 assert.equal(jsonLd.dateModified, Meta.validationDate);
-assert.match(html, /Version 2\.3\.1 · Released 30 December 2026/);
+assert.match(html, /Version 2\.4\.0 · Released 1 January 2027/);
 assert.match(html, /DOI for all versions <a href="https:\/\/doi\.org\/10\.5281\/zenodo\.23061642">/);
 assert.doesNotMatch(html, /DOI pending/i);
 assert.ok(Meta.citation.endsWith(`https://doi.org/${Meta.conceptDoi}`) && Meta.bibtex.includes(`doi     = {${Meta.conceptDoi}}`));
 assert.doesNotMatch(html, /22061118/, 'The all-versions DOI of the separate v1.1.0 record is shown');
-assert.doesNotMatch(html, /release candidate/i, 'Current UI still describes v2.3.1 as a release candidate');
-assert.doesNotMatch(html, /tag[^<\n]*pending/i, 'Current UI says the v2.3.1 tag is pending');
-assert.match(html, /Alfvenica · Developed and maintained by <a href="https:\/\/mkchettri\.in\/">Mani K Chettri<\/a><br>Version 2\.3\.1 · Released 30 December 2026 · Source tag <a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/releases\/tag\/v2\.3\.1">v2\.3\.1<\/a>/);
-assert.doesNotMatch(html, /22061119/, 'v1.1.0 DOI is presented as the v2.3.1 DOI');
+assert.doesNotMatch(html, /release candidate/i, 'Current UI still describes v2.4.0 as a release candidate');
+assert.doesNotMatch(html, /tag[^<\n]*pending/i, 'Current UI says the v2.4.0 tag is pending');
+assert.match(html, /Alfvenica · Developed and maintained by <a href="https:\/\/mkchettri\.in\/">Mani K Chettri<\/a><br>Version 2\.4\.0 · Released 1 January 2027 · Source tag <a href="https:\/\/github\.com\/mkchettri8\/alfvenica\/releases\/tag\/v2\.4\.0">v2\.4\.0<\/a>/);
+assert.doesNotMatch(html, /22061119/, 'v1.1.0 DOI is presented as the v2.4.0 DOI');
 assert.match(html, /<footer class="site-footer">\s*<span>Alfvenica · Developed and maintained by <a href="https:\/\/mkchettri\.in\/">Mani K Chettri<\/a><\/span>\s*<\/footer>/);
 assert.match(fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8'), new RegExp(`<lastmod>${Meta.validationDate}<\\/lastmod>`));
 
@@ -138,10 +139,10 @@ for (const formula of Registry.formulas) {
     numericOutputs += 1;
   }
   const record = Exporter.createRecord({formula, canonicalInputs:defaults(formula), exportedAt:'2026-08-22T00:00:00.000Z'});
-  assert.equal(record.application.version, '2.3.1');
+  assert.equal(record.application.version, '2.4.0');
   assert.equal(record.application.releaseStatus, 'RELEASED');
-  assert.equal(record.application.releaseDate, '2026-12-30');
-  assert.equal(record.application.releaseTag, 'v2.3.1');
+  assert.equal(record.application.releaseDate, '2027-01-01');
+  assert.equal(record.application.releaseTag, 'v2.4.0');
   assert.equal(record.application.build.sourceCommit, null);
   assert.equal(record.schema.name, 'org.alfvenica.reproducible-calculation-record');
   assert.equal(record.schema.version, '1.0.0');
@@ -228,15 +229,17 @@ const boundaryStandaloneHash = '53f796c5fa883bf3e272a59ad60bfa8d24ded1d86e4ea849
 const dataFilesStandaloneHash = '11748474550b3fea3265cd3bfa6eab322ff92974edd7d24276845feef10a02dc';
 // A shorter About page and two clearer texts; on the website without a release of its own.
 const preparedStandaloneHash = '943d19d547a930773408a254ab4b3a807ebe7a49741de723fc8cca3925568825';
-// The version in preparation: shock results for other window lengths; no 95% interval of a median any more.
+// The website with shock results for other window lengths; no 95% interval of a median any more.
 const beforePaperStandaloneHash = '613f01ad7d6115754d479accc1f4484b09893f75b00c02d0d1de66e422c5ac21';
+// Release 2.4.0: the analyses of the last days with a version number; the calculators are the same.
+const v240StandaloneHash = '4f9d995a57a8cf651bed6beeb2aa571565348c71514c5ec2ee2ef07d9c1ffd13';
 const committedStandalone = childProcess.execFileSync('git', ['show', 'HEAD:alfvenica_standalone.html'], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
 const committedHash = crypto.createHash('sha256').update(committedStandalone).digest('hex');
-assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, spectrumStandaloneHash, boundaryStandaloneHash, dataFilesStandaloneHash, preparedStandaloneHash, beforePaperStandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
+assert.ok([recordedStandaloneHash[1], postReleaseWebsiteHash, v2StandaloneHash, v210StandaloneHash, v220StandaloneHash, v230StandaloneHash, v231StandaloneHash, nextStandaloneHash, spectrumStandaloneHash, boundaryStandaloneHash, dataFilesStandaloneHash, preparedStandaloneHash, beforePaperStandaloneHash, v240StandaloneHash].includes(committedHash), 'Committed standalone SHA differs from the protected release/website artifact');
 const developmentStandalone = fs.readFileSync(path.join(root, 'alfvenica_standalone.html'), 'utf8');
 assert.equal(developmentStandalone, require(path.join(root, 'build-standalone.js')).render(), 'Development standalone differs from current source generation');
-assert.equal(sha256('alfvenica_standalone.html'), beforePaperStandaloneHash, 'Standalone SHA differs from the generated release artifact');
-assert.match(developmentStandalone, /Version 2\.3\.1/);
+assert.equal(sha256('alfvenica_standalone.html'), v240StandaloneHash, 'Standalone SHA differs from the generated release artifact');
+assert.match(developmentStandalone, /Version 2\.4\.0/);
 assert.match(developmentStandalone, /Wind interval workbench/);
 
 console.log(`Alfvenica release audit passed: v${Meta.version} released, ${Registry.formulas.length} calculators, ${numericOutputs} frozen numeric outputs, ${Object.keys(Symbols.symbols).length} symbols, ${Units.quantityFamilies.length} unit families, ${exportRecords} exports, ${markdownFiles.length} Markdown files, and protected/standalone hashes verified.`);
