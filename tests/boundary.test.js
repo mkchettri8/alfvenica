@@ -111,6 +111,41 @@ for (const [index, given] of [
   // A field that changes along one line only has no direction of least change.
   assert.throws(() => Boundary.minimumVariance(Array.from({ length: 30 }, (_, index) => ({ time: index, Bx: index % 2 ? 1 : -1, By: 5, Bz: 0 }))), /one line only/);
 }
+// Windows of other lengths.
+{
+  const made = madeShock({ n: 5e6, B: 5e-9, theta: 1.2, T: 8, mach: 3, normal: [-.9, .3, -.2], speed: 480e3, wind: 40e3 }), step = 60e3, at = (index, side) => ({ ...side, time: index * step });
+  const rows = [...Array.from({ length: 50 }, (_, index) => at(index, made.up)), ...Array.from({ length: 50 }, (_, index) => at(50 + index, made.down))], windows = [[39 * step, 49 * step], [51 * step, 61 * step]], whole = [0, 100 * step];
+  const list = Boundary.shockLengths(rows, windows, whole);
+  // Steady plasma on both sides: every length gives the shock that was put in.
+  for (const { results } of list) { near(results.change.speed, 480e3, 1, 'speed at another length'); near(results.change.theta, 1.2 * 180 / Math.PI, 1e-4, 'angle at another length'); }
+  assert.deepEqual(list[0].counts, [3, 3], 'The shortest windows do not have three measurements'); assert.deepEqual(list[list.length - 1].counts, [40, 40], 'The longest windows are not four times as long');
+  assert.ok(list.every((item, index) => !index || item.scale > list[index - 1].scale && String(item.counts) !== String(list[index - 1].counts)), 'A length is listed twice');
+  // The order of the windows does not matter, and the interval is a limit.
+  assert.deepEqual(Boundary.shockLengths(rows, [...windows].reverse(), whole), list); assert.deepEqual(Boundary.shockLengths(rows, windows, [30 * step, 100 * step]).pop().counts, [19, 19]);
+  // Windows of different length keep their relative length.
+  for (const { counts } of Boundary.shockLengths(rows, [[29 * step, 49 * step], windows[1]], whole)) assert.ok(Math.abs(counts[0] - 2 * counts[1]) <= 2, `Unequal windows: ${counts}`);
+  // Denser plasma farther in front: the front would change sides, and there is no result. With a gap the counts follow.
+  const turned = rows.map(row => row.time < 30 * step ? { ...row, n: 40e6 } : row), other = Boundary.shockLengths(turned, windows, whole);
+  assert.ok(other[0].results && other.at(-1).results === null && other.at(-1).ratio === null, 'A front on the other side gives a result');
+  assert.deepEqual(Boundary.shockLengths(rows.filter(row => row.time < 41 * step || row.time > 44 * step), windows, whole).find(item => item.scale === 1).counts, [6, 10]);
+  assert.deepEqual(Boundary.shockLengths(rows, [[47 * step, 49 * step], windows[1]], whole), [], 'Two measurements are enough for other lengths');
+}
+// A mean field of zero has no direction: no result instead of wrong numbers.
+{
+  const row = (time, By, n, Vx) => ({ time, n: n * 1e6, T: 10, Bx: 0, By: By * 1e-9, Bz: 0, Vx: Vx * 1e3, Vy: 0, Vz: 0 }), rows = [...Array.from({ length: 12 }, (_, index) => row(index, index % 2 ? 4 : -4, 5, -400)), ...Array.from({ length: 12 }, (_, index) => row(12 + index, 8, 10, -500))];
+  assert.throws(() => Boundary.shock(rows.slice(4, 12), rows.slice(12, 20)), /magnetic field is zero/);
+  for (const { counts, results } of Boundary.shockLengths(rows, [[5, 12], [12, 19]], [0, 24])) assert.ok(counts[0] % 2 ? results && Object.values(results).every(result => !result || [result.theta, result.speed, result.machA, result.machFast, ...Object.values(result.change || {})].every(Number.isFinite)) : results === null, 'A mean field of zero gives wrong numbers');
+}
+// The windows themselves give exactly the values of the table.
+{
+  const { rows } = Data.analyse('wind', [Data.parseCsv(fs.readFileSync(path.join(__dirname, 'spacecraft', 'wind.csv'), 'utf8'), Data.sources.wind.requests[0])], { quality: 'strict' }), t = Date.parse;
+  const windows = [[t('2012-01-21T03:44:41Z'), t('2012-01-21T03:58:35Z')], [t('2012-01-21T04:02:38Z'), t('2012-01-21T04:16:32Z')]], cut = ([from, to]) => rows.filter(row => row.time >= from && row.time < to);
+  const list = Boundary.shockLengths(rows, windows, [t('2012-01-21T01:00:00Z'), t('2012-01-21T07:00:00Z')]), own = list.filter(item => item.scale === 1);
+  assert.equal(own.length, 1); assert.deepEqual(own[0].results, Boundary.shock(...windows.map(cut)).results, 'The curve does not go through the table');
+  // The edges of the shock database, one measurement away from the shock: 82° with three measurements on each side, and about 20° less with the longest windows.
+  const shock = Date.UTC(2012, 0, 21) + 14521.5e3, step = 97e3, near97 = Boundary.shockLengths(rows, [[shock - 9 * step, shock - step], [shock + step, shock + 9 * step]], [t('2012-01-21T01:00:00Z'), t('2012-01-21T07:00:00Z')]);
+  assert.deepEqual(near97[0].counts, [3, 3]); near(near97[0].results.change.theta, 81.8, .5, 'angle with three measurements'); near(near97[0].results.change.speed / 1e3, 327, 1.5, 'speed with three measurements'); near(near97.at(-1).results.change.theta, 60.5, 1, 'angle with the longest windows');
+}
 // Too few measurements, or no difference.
 assert.throws(() => Boundary.shock([], []), /at least 2/);
 

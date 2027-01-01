@@ -12,8 +12,12 @@ All notable changes to Alfvenica are recorded here.
   meaning of its time and its source. Every file is read again and compared with the page
   before it is saved. It replaces the former CSV file of the measurements; the names of
   the columns are new, and missing values are written as NaN.
-- The 95% interval of each median and of the ratio of two medians, which allows for the
-  correlation of neighbouring measurements.
+- The medians of the first and the second half of the time can be shown below each median.
+- A figure of the shock angle and the shock speed for shorter and longer windows, with a
+  CSV file of all five methods.
+- A button that also uses Wind fits with uncertain values of the alpha particles, when
+  the strict rule leaves out more than half of the data.
+- A table of other tools in the Documentation.
 - A scatter plot of any two quantities, with the correlations of Pearson and Spearman.
 - Shock analysis from two windows: the normal of the shock with magnetic coplanarity,
   velocity coplanarity and three mixed methods, its angle to the magnetic field, its
@@ -46,6 +50,13 @@ All notable changes to Alfvenica are recorded here.
   of the reader.
 - The documentation gives the right reason why the speed of the shock at Solar Orbiter
   differs from the published one: the windows, not the averages of one minute.
+
+### Removed
+
+- The 95% interval of each median, which was on the website for one day. Within a few
+  hours the solar wind often gives too few independent measurements, and a short record
+  does not show how many there are. Tests with artificial data showed that the interval
+  was then often wrong.
 
 ### Changed
 

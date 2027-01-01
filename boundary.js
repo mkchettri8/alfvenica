@@ -56,7 +56,7 @@
 
   function shockWith(method, up, down) {
     const dB = minus(down.B, up.B), dV = minus(down.V, up.V), vector = methods[method](up, down, dB, dV), length = size(vector);
-    if (!(length > negligible * scales[method](up, down, dB, dV))) return null;
+    if (!(length > negligible * scales[method](up, down, dB, dV)) || !(size(up.B) > 0 && size(down.B) > 0)) return null;
     let normal = times(vector, 1 / length);
     // The mass that enters the shock leaves it again. The normal points to the side in front of the shock.
     const speedAlong = direction => (down.n * dot(down.V, direction) - up.n * dot(up.V, direction)) / (down.n - up.n);
@@ -82,6 +82,7 @@
     if (sides.some(rows => rows.length < 2)) throw new Error('Each window needs at least 2 used measurements with density, velocity, temperature and magnetic field.');
     const measuredElectrons = sides.every(rows => rows.every(row => row.Te > 0)), both = sides.map(rows => means(rows, measuredElectrons)), front = both[0].n <= both[1].n ? 0 : 1, up = both[front], down = both[1 - front];
     if (up.n === down.n) throw new Error('The density is the same in both windows.');
+    if (!(size(up.B) > 0 && size(down.B) > 0)) throw new Error('The mean magnetic field is zero in one of the windows.');
     const pieces = sides.every(rows => rows.length >= 4) ? sides.map(rows => halves(rows).map(part => means(part, measuredElectrons))) : null;
     const results = {};
     for (const method of Object.keys(methods)) {
@@ -105,6 +106,29 @@
       results[method] = result;
     }
     return { front, up, down, results, ratios: { n: down.n / up.n, B: size(down.B) / size(up.B), T: down.T / up.T }, measuredElectrons };
+  }
+
+  /* The same analysis for windows of other lengths. The two edges next to the shock stay where they are and the outer edges move; both
+   * windows are made longer or shorter by the same factor `scale`, which is 1 for the windows themselves. Each window keeps at least
+   * three measurements and becomes at most `most` times as long, as far as the interval goes. A length has no result when the density
+   * would put the front on the other side. */
+  function shockLengths(rows, windows, [start, end], most = 4, steps = 40) {
+    const good = usable(rows), early = windows[0][0] < windows[1][0] ? 0 : 1, [[from, inner], [outer, to]] = [windows[early], windows[1 - early]], long = [inner - from, to - outer];
+    const sides = scale => [good.filter(row => row.time >= inner - scale * long[0] && row.time < inner), good.filter(row => row.time >= outer && row.time < outer + scale * long[1])];
+    const before = good.filter(row => row.time < inner && row.time >= start), after = good.filter(row => row.time >= outer && row.time < end), own = sides(1);
+    if (own.some(part => part.length < 3)) return [];
+    // One millisecond more, because a window ends before its last moment.
+    const shortest = Math.max((inner - before[before.length - 3].time) / long[0], (after[2].time + 1 - outer) / long[1]), longest = Math.max(1, Math.min(most, (inner - start) / long[0], (end - outer) / long[1]));
+    const scales = [...new Set([...Array.from({ length: steps + 1 }, (_, index) => shortest + (longest - shortest) * index / steps), 1])].sort((a, b) => a - b), front = shock(...own).front, list = [];
+    for (const scale of scales) {
+      const parts = sides(scale), last = list[list.length - 1], same = last && parts.every((part, side) => part.length === last.counts[side]);
+      if (same && scale !== 1) continue; // the same measurements as before
+      if (same) list.pop();
+      let found = null;
+      try { found = shock(...parts); } catch (error) { /* no density step at this length */ }
+      list.push({ scale, length: scale * (long[0] + long[1]) / 2, counts: parts.map(part => part.length), ratio: found && found.front === front ? found.ratios.n : null, results: found && found.front === front ? found.results : null });
+    }
+    return list;
   }
 
   /* Field and flow in the plane of the normal and the field in front of the shock, for the drawing.
@@ -163,5 +187,5 @@
     return { ...result, ratio: result.values[1] / result.values[2], change, rows: turned, spread: Math.sqrt(result.values[2]) };
   }
 
-  return Object.freeze({ shock, shockPlane, minimumVariance, eigen, methods: Object.freeze(Object.keys(methods)) });
+  return Object.freeze({ shock, shockLengths, shockPlane, minimumVariance, eigen, methods: Object.freeze(Object.keys(methods)) });
 }));

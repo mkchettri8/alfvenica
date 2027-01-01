@@ -203,7 +203,7 @@ assert.equal((footerMatch[1].match(/<span>/g) || []).length, 1, 'Global footer c
 assert.doesNotMatch(html, /Author and independence/, 'Old authorship heading remains');
 assert.doesNotMatch(html, /final-year PhD candidate/, 'Old PhD-candidate biography remains');
 assert.doesNotMatch(html, /Sikkim University/, 'Old institutional affiliation remains in the authorship presentation');
-assert.match(html, /ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks\./, 'Current AI disclosure is missing');
+assert.match(html, /ChatGPT and Codex \(OpenAI\), Claude \(Anthropic\) and Gemini \(Google\) assisted with software development, documentation, testing, and technical consistency checks\./, 'Current AI disclosure is missing');
 assert.match(html, /All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable\./, 'AI author-review statement is missing');
 assert.ok(html.includes(Meta.formulaAuditUrl), 'Formula-audit link missing');
 assert.ok(html.includes(Meta.ciUrl), 'CI link missing');
@@ -270,7 +270,7 @@ assert.ok(standalone.includes(Meta.citation), 'Standalone citation differs from 
   const docs = html.slice(html.indexOf('id="docsView"'), html.indexOf('id="aboutView"'));
   const contents = [...docs.matchAll(/<li><a href="#(docs-[a-z]+)">([^<]+)<\/a><\/li>/g)].map(match => [match[1], match[2]]);
   assert.deepEqual([...docs.matchAll(/<section id="(docs-[a-z]+)"[^>]*>\s*<h2>([^<]+)<\/h2>/g)].map(match => [match[1], match[2]]), contents, 'The contents of the documentation do not agree with its sections');
-  assert.equal(contents.length, 11);
+  assert.equal(contents.length, 12);
   assert.match(docs, /own code, written in JavaScript, without a plotting library\./);
   assert.match(docs, /It does not calculate wavelets and does not show particle distributions\./);
   // Every button and heading that the documentation quotes exists on the page.

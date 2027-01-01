@@ -309,6 +309,7 @@
             <p id="craftInterval" class="card-line"></p>
             <p id="craftStory" class="card-line" hidden></p>
             <p id="craftWarning" class="plot-warning" hidden></p>
+            <div id="craftWider" class="craft-wider" hidden><p id="craftWiderText"></p><button id="craftWiderUse" class="button" type="button"></button></div>
             <div class="craft-tools"><button id="craftEarlier" class="button" type="button">Earlier</button><button id="craftLater" class="button" type="button">Later</button><button id="craftQuantities" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftPanelBox">Choose quantities</button><button id="craftSecond" class="button craft-more" type="button" aria-expanded="false" aria-controls="craftSecondBox">Add a spacecraft</button><button id="craftToData" class="button" type="button">Download data</button><button id="craftBack" class="button" type="button" hidden>Back</button></div>
             <div id="craftPanelBox" class="craft-box" hidden>
               <div id="craftPanels" class="craft-panels"></div>
@@ -345,7 +346,7 @@
           </section>
           <section id="craftParameters" class="card" aria-label="Plasma parameters">
             <h2>Plasma parameters</h2>
-            <label class="craft-pick">Below each median <select id="craftBelow" class="select"><option value="spread">10th and 90th percentiles</option><option value="certain">Uncertainty of the median</option></select></label>
+            <label class="craft-pick">Below each median <select id="craftBelow" class="select"><option value="spread">10th and 90th percentiles</option><option value="halves">Medians of both halves</option></select></label>
             <p id="craftTableNote" class="card-line"></p>
             <p id="craftTableWarning" class="plot-warning" hidden></p>
             <div id="craftTable" class="craft-table-wrap"></div>
@@ -378,8 +379,17 @@
               <p id="craftShockWarning" class="plot-warning" hidden></p>
               <div id="craftShockTable" class="craft-table-wrap" role="region" aria-label="Results of the five methods" tabindex="0"></div>
               <div id="craftShockFigure" class="plot-canvas craft-anisotropy"></div>
-              <ul id="craftShockNotes" class="craft-notes"></ul>
               <div class="plot-actions"><button id="craftShockSvg" class="button" type="button">Download SVG</button><button id="craftShockCsv" class="button" type="button">Download CSV</button></div>
+              <div id="craftLengths" hidden>
+                <h3>Other window lengths</h3>
+                <p id="craftLengthText" class="card-line"></p>
+                <label class="craft-pick">Method <select id="craftLengthMethod" class="select"></select></label>
+                <div id="craftLengthFigure" class="plot-canvas craft-anisotropy"></div>
+                <p id="craftLengthAbout" class="card-line">The dashed line marks your windows. The shaded band is the ± value of each result. Where the band is missing, this value cannot be calculated.</p>
+                <div class="plot-actions"><button id="craftLengthSvg" class="button" type="button">Download SVG</button><button id="craftLengthCsv" class="button" type="button">Download CSV</button></div>
+              </div>
+              <h3>Notes</h3>
+              <ul id="craftShockNotes" class="craft-notes"></ul>
             </div>
           </section>
           <section id="craftSpectrumCard" class="card" aria-label="Magnetic power spectrum" hidden>
@@ -581,6 +591,7 @@
             <li><a href="#docs-files">Data files for other software</a></li>
             <li><a href="#docs-checks">How it was checked</a></li>
             <li><a href="#docs-problems">Problems and solutions</a></li>
+            <li><a href="#docs-tools">Other tools</a></li>
             <li><a href="#docs-citing">What to cite</a></li>
           </ol>
         </nav>
@@ -646,10 +657,9 @@
           <div id="docsEquations" class="craft-table-wrap" role="region" aria-label="Equations" tabindex="0"></div>
           <p>Here <i>ω</i><sub>pi</sub> is the proton plasma frequency, <i>Ω</i><sub>ci</sub> = 2π<i>f</i><sub>ci</sub> the angular gyrofrequency, <i>v</i><sub>Ti</sub> = (<i>k</i><sub>B</sub><i>T</i>/<i>m</i><sub>p</sub>)<sup>1/2</sup> the thermal speed, <i>ρ</i> = <i>n</i><i>m</i><sub>p</sub> the mass density, <i>c</i><sub>s</sub> the sound speed and <i>v</i><sub>f</sub> the speed of the fast wave. The index s stands for a species, here the protons or the electrons.</p>
           <p>Protons stand for all ions. The gyroradius uses the perpendicular temperature where it is measured. The calculations and the figures are made by Alfvenica’s own code, written in JavaScript, without a plotting library.</p>
-          <h3>Uncertainty of a median</h3>
-          <p>In the table “Plasma parameters” you can choose to see the 95% interval of each median. Neighbouring measurements resemble each other, so a thousand measurements can hold much less information than a thousand independent ones. The number of independent measurements follows from the autocorrelation of one simple series: whether a measurement lies above or below the median (<a href="https://doi.org/10.1214/aos/1176343241">Gastwirth and Rubin 1975</a>). Gaps in the data are taken into account. As a second check, larger parts of the record are compared with each other; if they differ too much, the number is reduced. The interval of a ratio is made from the intervals of both medians (<a href="https://doi.org/10.1002/sim.3095">Zou and Donner 2008</a>).</p>
-          <p>With fewer than 20 independent measurements, no interval is given. This is common in space, because the plasma often changes within the interval. The table then shows the medians of the first and the second half of the time.</p>
-          <p>Look at the figure as well. A slow change that is weaker than the noise cannot be recognised in a short record, and the interval is then too narrow. The same can happen when a long gap leaves only short parts of the record. The ratio has an interval only when the two windows do not overlap, and it assumes that they are independent of each other.</p>
+          <h3>How reliable a median is</h3>
+          <p>In the table “Plasma parameters” you can choose to see the medians of the first and the second half of the time. If they differ clearly, the plasma may have changed within the interval, and one median may not describe it well. Two equal halves do not show that the median is exact.</p>
+          <p>Alfvenica gives no 95% interval for a median. Neighbouring measurements in the solar wind resemble each other. In Wind data of 24 test days this lasted about one to three and a half hours, depending on the quantity. Within a few hours there are then only a few independent measurements, and a short record does not show how few. In tests with artificial data of this kind, intervals calculated from records of 2 to 8 hours were often wrong.</p>
           <h3>Scatter plot and correlation</h3>
           <p>The value of Pearson describes how close the points are to a straight line. With logarithmic axes it uses the logarithms, as in the figure. The value of Spearman uses only the order of the values, so it also finds a curved relation, as long as one quantity only rises or only falls with the other, and it depends less on single extreme points.</p>
           <h3>Cross helicity and residual energy</h3>
@@ -669,18 +679,19 @@
             <li>Velocity coplanarity: <b>N</b> is parallel to Δ<b>V</b> (<a href="https://doi.org/10.1029/ja081i013p02097">Abraham-Shrauner and Yun 1976</a>).</li>
             <li>Mixed methods 1, 2 and 3: <b>N</b> is parallel to (<b>B</b><sub>1</sub> × Δ<b>V</b>) × Δ<b>B</b>, (<b>B</b><sub>2</sub> × Δ<b>V</b>) × Δ<b>B</b> and (Δ<b>B</b> × Δ<b>V</b>) × Δ<b>B</b> (<a href="https://doi.org/10.1029/ja077i004p00736">Abraham-Shrauner 1972</a>).</li>
           </ul>
-          <p>The speed of the shock along <b>N</b> follows from the conservation of mass: it is Δ(<i>n</i> <b>V</b>·<b>N</b>)/Δ<i>n</i>. The ± values show how much a result typically changes when only one half of each window is used.</p>
+          <p>The speed of the shock along <b>N</b> follows from the conservation of mass: it is Δ(<i>n</i> <b>V</b>·<b>N</b>)/Δ<i>n</i>. The ± values show how much a result typically changes when only half of the measurements of each window are used: up to six overlapping halves in front of the shock are combined with up to six behind it, and the root mean square change is given. Speeds are compared along the same direction of the normal. This needs four measurements on each side.</p>
+          <p>The figure “Other window lengths” makes both windows longer or shorter by the same factor. The edges next to the shock stay the same. A length has no result when the density would put the front of the shock on the other side.</p>
           <h3>Minimum variance analysis</h3>
           <p>The directions <i>L</i>, <i>M</i> and <i>N</i> are those in which the magnetic field varies most, in between and least. They are the eigenvectors of the covariance matrix of its three components (<a href="https://doi.org/10.1029/jz072i001p00171">Sonnerup and Cahill 1967</a>). The analysis is repeated with up to a fifth of the window cut off at either end, and the page says how far the directions turn.</p>
         </section>
         <section id="docs-reading" class="card about-text">
           <h2>How to read the results</h2>
           <ul class="craft-notes">
-            <li>The 10th and 90th percentiles show how much the plasma varies. They are not the uncertainty of the median. For that, choose “Uncertainty of the median” above the table.</li>
+            <li>The 10th and 90th percentiles show how much the plasma varies. They are not the uncertainty of the median. “Medians of both halves” above the table helps to see whether the plasma changed.</li>
             <li>A correlation is partly built in when both quantities are calculated from the same measurement, for example density and Alfvén speed. A note below the scatter plot says so.</li>
             <li>A point beyond an instability contour does not prove that the plasma is unstable.</li>
             <li>The ± value of a spectral slope describes only how well the straight line fits. Do not measure a slope at the highest frequencies, where the noise of the instrument can make the curve flat.</li>
-            <li>A shock result depends on the windows. Start with about eight measurements on each side, close to the shock, and then try others. Trust the result more when the methods agree.</li>
+            <li>A shock result depends on the windows. Start with about eight measurements on each side, close to the shock. The figure “Other window lengths” then shows how the angle and the speed change with the length. All five methods use the same mean values, so agreement between them is not a proof.</li>
             <li>The direction <i>N</i> of the minimum variance analysis is well determined only when the middle variance is much larger than the smallest one and <i>N</i> hardly turns with a shorter window.</li>
             <li>Characteristic scales are guides, not sharp limits.</li>
           </ul>
@@ -720,11 +731,12 @@
             <tr><td>Shock at Wind, 21 January 2012, three measurements on each side, third mixed method</td><td><a href="https://lweb.cfa.harvard.edu/shocks/wi_data/00510/wi_00510.html">82 ± 1°, 326 ± 2 km/s</a></td><td>82°, 327 km/s</td></tr>
             <tr><td>Shock at Solar Orbiter, 3 November 2021, third mixed method</td><td><a href="https://doi.org/10.1093/mnras/stad104">45°, 692 km/s, field ratio 2.62</a></td><td>42 ± 7°, 645 ± 42 km/s, field ratio 2.63</td></tr>
             <tr><td>Magnetopause, 16 October 2015, 13:05:40 to 13:06:09, minimum variance analysis</td><td><a href="https://doi.org/10.1126/science.aaf2939"><i>N</i> = (0.736, 0.644, −0.208)</a></td><td><i>N</i> = (0.726, 0.659, −0.199), 1.1° away</td></tr>
-            <tr><td>Slope of the magnetic spectrum, 31 May 2017, 0.37 to 2 Hz</td><td><a href="https://doi.org/10.1016/j.jastp.2026.106920">−3.48 ± 0.13</a></td><td>−3.39 ± 0.16</td></tr>
+            <tr><td>Slope of the magnetic spectrum, 31 May 2017</td><td><a href="https://doi.org/10.1016/j.jastp.2026.106920">−3.48 ± 0.13</a>, components perpendicular to the mean field, 0.18 to 2 Hz</td><td>−3.39 ± 0.16, all three components, 0.37 to 2 Hz</td></tr>
+            <tr><td>Magnetopause, 16 October 2015, the same analysis with other software</td><td>PySPEDAS 2.1.1</td><td>directions equal within 0.00001°</td></tr>
+            <tr><td>Both shocks above, the same measurements in 36 pairs of windows each, four methods</td><td>SerPyShock</td><td>normals and speeds equal within rounding</td></tr>
             <tr><td>Power spectrum of the same segments</td><td>SciPy</td><td>equal to about 8 digits</td></tr>
             <tr><td>The data files of all 16 known events, about 470,000 values</td><td>calculated again from the files of NASA with NumPy and SciPy</td><td>equal within the rounding of the files</td></tr>
             <tr><td>The same files, read with other programs</td><td>pandas, NumPy, Fortran, Octave and GDL; MATLAB, IDL and Excel themselves were not tested</td><td>the same values, times and gaps</td></tr>
-            <tr><td>95% interval of a median, artificial data with a known median</td><td>95%</td><td>91 to 98% when the record is long compared with the memory of the data</td></tr>
           </tbody></table></div>
           <p>Behind the shock at Solar Orbiter the density keeps rising for several minutes, so the speed depends on the windows. Alfvenica used one window on each side, from 1 to 6 minutes from the shock. The published speed is the mean of many windows between about 30 seconds and 5 minutes. With such windows and faster plasma data, the same formulas give 667 to 707 km/s, depending on how much is left out next to the shock.</p>
           <p>The published direction of the magnetopause is from MMS 2, the one of Alfvenica from MMS 1.</p>
@@ -740,6 +752,16 @@
             <li>The shock analysis is missing: it needs the three components of the velocity, which are not loaded for OMNI. Choose Wind or ACE for the same time.</li>
           </ul>
           <p>If something looks wrong, please <a href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">report it</a> and add the link of your analysis.</p>
+        </section>
+        <section id="docs-tools" class="card about-text">
+          <h2>Other tools</h2>
+          <p>Alfvenica is made for the first analysis of one interval. These tools do more in their own field.</p>
+          <div class="craft-table-wrap" role="region" aria-label="Other tools" tabindex="0"><table class="craft-table"><thead><tr><th>Tool</th><th>Use it for</th></tr></thead><tbody>
+            <tr><td><a href="https://cdaweb.gsfc.nasa.gov/">CDAWeb</a></td><td>Data, plots and descriptions of many more missions and instruments.</td></tr>
+            <tr><td><a href="https://amda.cdpp.eu/">AMDA</a></td><td>Searching for events, statistics over lists of intervals, and your own formulas (<a href="https://doi.org/10.1016/j.pss.2021.105214">Génot et al. 2021</a>).</td></tr>
+            <tr><td><a href="https://pyspedas.readthedocs.io/">PySPEDAS</a></td><td>Analyses written in Python, particle distributions and wavelets (<a href="https://doi.org/10.3389/fspas.2022.1020815">Grimes et al. 2022</a>).</td></tr>
+            <tr><td><a href="https://github.com/trottadom/SerPyShock">SerPyShock</a></td><td>Shock parameters in Python, as the mean over many pairs of windows (<a href="https://doi.org/10.3389/fspas.2022.1005672">Trotta et al. 2022</a>).</td></tr>
+          </tbody></table></div>
         </section>
         <section id="docs-citing" class="card about-text">
           <h2>What to cite</h2>
@@ -766,7 +788,7 @@
           <h2>Sources and privacy</h2>
           <p>Constants are from CODATA 2022 and standard formulas from the 2023 NRL Plasma Formulary; model-specific formulas cite their own papers. The <a href="https://github.com/mkchettri8/alfvenica/blob/main/FORMULA_AUDIT.md">formula audit</a> describes how they are checked, and <a href="https://github.com/mkchettri8/alfvenica/actions/workflows/tests.yml">automatic tests</a> run after every change. All calculations are done on your own computer or phone, and the values you type are not sent anywhere. The Spacecraft data page asks NASA CDAWeb for the data you choose, unless they are stored with the site. The request only says which data are wanted: the data sets, the variables, the time interval and any averaging. The website also loads its text fonts from Google Fonts.</p>
           <h2>AI-assisted development</h2>
-          <p>ChatGPT and Anthropic Claude assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
+          <p>ChatGPT and Codex (OpenAI), Claude (Anthropic) and Gemini (Google) assisted with software development, documentation, testing, and technical consistency checks. All AI-assisted outputs incorporated into Alfvenica were reviewed and verified by the author against the source code, scientific references, and numerical tests, as applicable.</p>
           <h2>Corrections and contributions</h2>
           <p>Corrections, independent benchmarks, code and research collaboration are welcome. <a href="https://github.com/mkchettri8/alfvenica/issues/new?template=scientific_correction.yml">Report a scientific issue</a> or read the <a href="https://github.com/mkchettri8/alfvenica/blob/main/CONTRIBUTING.md">contribution guide</a>.</p>
         </div>
